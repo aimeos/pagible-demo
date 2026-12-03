@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "조회수 및 방문 수"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "조회수"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "방문 수"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "전환"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "방문 시간(분)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "체류 시간"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google 검색: 노출 및 클릭 수"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "노출 수"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "클릭 수"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google 검색: 클릭률"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "백분율"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "페이지 조회수"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "페이지 방문 수"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "방문 시간(분)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google 노출 수"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google 클릭 수"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google 클릭률"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "왕복 시간"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "첫 바이트까지의 시간"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "최초 콘텐츠풀 페인트"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "최대 콘텐츠풀 페인트"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "다음 페인트에 대한 상호작용"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "누적 레이아웃 이동"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "통계를 가져오는 중 오류가 발생했습니다"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "페이지 메트릭"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "일수"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "주간 인사이트"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "리퍼러"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "국가"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "페이지 속도"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google 검색: 쿼리"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "퍼센트"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "메트릭"

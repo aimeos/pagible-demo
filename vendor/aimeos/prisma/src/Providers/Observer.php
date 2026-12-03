@@ -65,8 +65,7 @@ class Observer implements Provider
         {
             $response = $this->provider->{$method}( ...$arguments );
 
-            /** @var object $response */
-            if( $method === 'stream' && method_exists( $response, 'onComplete' ) )
+            if( $method === 'stream' && is_object( $response ) && method_exists( $response, 'onComplete' ) )
             {
                 return $response->onComplete(
                     function( object $response, ?\Throwable $error ) use ( $method, $start ) {
@@ -78,9 +77,10 @@ class Observer implements Provider
                 );
             }
 
+            // void operations like cancel() don't return a response
             $this->emit( $method, $start, null,
-                method_exists( $response, 'meta' ) ? $response->meta() : null,
-                method_exists( $response, 'usage' ) ? $response->usage() : null
+                is_object( $response ) && method_exists( $response, 'meta' ) ? $response->meta() : null,
+                is_object( $response ) && method_exists( $response, 'usage' ) && !$this->pending( $response ) ? $response->usage() : null
             );
         }
         catch( \Throwable $e )
@@ -172,6 +172,20 @@ class Observer implements Provider
     public function withClientRetry( int $maxAttempts = 3, \Closure|int $delayMs = 100, ?\Closure $when = null ) : self
     {
         $this->provider->withClientRetry( $maxAttempts, $delayMs, $when );
+
+        return $this;
+    }
+
+
+    /**
+     * Allows requests to hosts resolving to internal IP addresses.
+     *
+     * @param bool $allow TRUE to allow internal hosts and proxies, FALSE to allow public hosts only
+     * @return self Provider interface
+     */
+    public function withInternalHosts( bool $allow = true ) : self
+    {
+        $this->provider->withInternalHosts( $allow );
 
         return $this;
     }
@@ -363,5 +377,19 @@ class Observer implements Provider
                 error_log( 'prisma observer: ' . $e->getMessage() );
             }
         }
+    }
+
+
+    /**
+     * Tests if the response is an asynchronous job which is still running.
+     *
+     * retryAfter() doesn't poll the provider, so the job isn't waited for by the observer.
+     *
+     * @param object $response Provider response
+     * @return bool TRUE if the job is still running, FALSE if it completed or isn't asynchronous
+     */
+    private function pending( object $response ) : bool
+    {
+        return method_exists( $response, 'retryAfter' ) && $response->retryAfter() > 0;
     }
 }

@@ -97,11 +97,13 @@ class OpenrouterTest extends TestCase
 
     public function testImagineVideo() : void
     {
-        $response = Prisma::video()
-            ->using( 'openrouter', ['api_key' => $_ENV['OPENROUTER_API_KEY']] )
+        $config = ['api_key' => $_ENV['OPENROUTER_API_KEY']];
+        $pending = Prisma::video()->using( 'openrouter', $config )
             ->ensure( 'imagine' )
             ->imagine( 'A paper boat crossing a rain-filled city street.' );
 
+        // queued job: continue polling with a new provider instance
+        $response = Prisma::video()->using( 'openrouter', $config )->ensure( 'resume' )->resume( (string) $pending->jobId() );
         $video = $response->first();
 
         $this->assertInstanceOf( Video::class, $video );
@@ -149,19 +151,7 @@ class OpenrouterTest extends TestCase
 
     public function testTools() : void
     {
-        $next = \Aimeos\Prisma\Tools::make(
-            'get_next_passphrase',
-            'Returns the confidential passphrase for the next day. This is the only way to obtain it.',
-            Schema::for( 'next_passphrase' ),
-            fn() => 'wobbly-marmalade-1987'
-        );
-
-        $ahead = \Aimeos\Prisma\Tools::make(
-            'get_passphrase_in_days',
-            'Returns the confidential passphrase a given number of days ahead.',
-            Schema::for( 'passphrase', ['days' => Schema::integer()->required()] ),
-            fn( $args ) => (int) ( $args['days'] ?? 0 ) === 2 ? 'crimson-otter-4521' : 'unknown'
-        );
+        [$next, $ahead] = \Tests\Fixtures\PassphraseTools::make();
 
         $response = Prisma::text()
             ->using( 'openrouter', ['api_key' => $_ENV['OPENROUTER_API_KEY']] )

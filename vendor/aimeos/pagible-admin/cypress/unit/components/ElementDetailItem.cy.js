@@ -31,13 +31,10 @@ function setupSchemaPlugin() {
 
 function mountDetail(props = {}, perms = {}) {
   return cy.mount(ElementDetailItem, {
-    props: { item: { ...item }, assets: {}, ...props },
+    props: { item: { ...item }, ...props },
     global: {
       stubs,
       plugins: [setupSchemaPlugin()],
-      provide: {
-        locales: (all) => all ? ['', 'en', 'de'] : ['en', 'de'],
-      },
     },
   }).then(() => {
     const user = useUserStore()
@@ -77,26 +74,25 @@ describe('ElementDetailItem', () => {
     cy.get('input').first().should('not.have.attr', 'readonly')
   })
 
-  it('emits update:item when name is changed', () => {
+  it('emits a patch when name is changed', () => {
     const onUpdate = cy.spy().as('update')
+    const original = { ...item }
     cy.mount(ElementDetailItem, {
       props: {
-        item: { ...item },
-        assets: {},
-        'onUpdate:item': onUpdate,
+        item: original,
+        onPatch: onUpdate,
       },
       global: {
         stubs,
         plugins: [setupSchemaPlugin()],
-        provide: {
-          locales: () => ['en', 'de'],
-        },
       },
     }).then(() => {
       const user = useUserStore()
       user.me = { permission: { 'element:save': true } }
     })
     cy.get('input').first().clear().type('New Name')
-    cy.get('@update').should('have.been.called')
+    cy.get('@update').should('have.been.calledWith', { name: 'New Name' }).then(() => {
+      expect(original.name).to.equal(item.name)
+    })
   })
 })

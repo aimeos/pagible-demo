@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: bg\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "volt::business"
+msgstr "Фирма"
+
+#. config.business.emergency
+#: schema.json
+msgctxt "fn"
+msgid "24/7 service"
+msgstr "Денонощна услуга"
+
+#. config.business.emergency
+#: schema.json
+msgctxt "fh"
+msgid "Emergency service is available around the clock"
+msgstr "Аварийната служба е на разположение денонощно"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "volt::theme"
+msgstr "Тема"

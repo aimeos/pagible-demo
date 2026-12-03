@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: nl\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "solid::business"
+msgstr "Bedrijf"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "General contractor"
+msgstr "Hoofdaannemer"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Roofing contractor"
+msgstr "Dakdekker"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Plumber"
+msgstr "Loodgieter"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "House painter"
+msgstr "Huisschilder"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Locksmith"
+msgstr "Slotenmaker"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Moving company"
+msgstr "Verhuisbedrijf"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "solid::theme"
+msgstr "Thema"

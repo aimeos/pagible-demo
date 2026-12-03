@@ -1,14 +1,10 @@
-import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
-import router, { guard } from '../../../js/routes'
+import router, { guard, panels } from '../../../js/routes'
 import gettext, { ready } from '../../../js/i18n'
-import { useUserStore } from '../../../js/stores'
+import { useMessageStore, useSessionStore, useUserStore, useViewStack } from '../../../js/stores'
+import { ask, close, modal } from '../../../js/modal'
 
 describe('guard()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   afterEach(() => {
     gettext.translations = {}
     gettext.current = 'en'
@@ -28,9 +24,58 @@ describe('guard()', () => {
     expect(document.title).to.equal('Neue Anmeldung — PagibleAI CMS')
   })
 
+  it('dismisses all open dialogs after navigating', async () => {
+    const results = [ask({}, {}), ask({}, {})]
+
+    await router.push({ path: '/', query: { test: 'dismiss-dialog' } })
+    expect(await Promise.all(results)).to.deep.equal([false, false])
+    expect(modal.show).to.equal(false)
+  })
+
+  it('keeps the views and dialogs if the navigation is cancelled', async () => {
+    const stack = useViewStack()
+    const view = { dirty: true }
+    const result = ask({}, {})
+    document.title = 'Unchanged'
+    cy.stub(stack, 'confirm').resolves(false)
+    stack.stack = [view]
+
+    try {
+      await router.push({ path: '/', query: { test: 'cancelled' } })
+
+      expect(stack.stack).to.deep.equal([view])
+      expect(document.title).to.equal('Unchanged')
+      expect(modal.show).to.equal(true)
+    } finally {
+      stack.stack = []
+      close()
+    }
+
+    expect(await result).to.equal(false)
+  })
+
+  it('closes the dialog in front instead of navigating back', async () => {
+    const state = window.history.state
+    const results = [ask({}, {}), ask({}, {})]
+
+    // the browser already changed the history entry when the guard runs for Back/Forward
+    window.history.replaceState({ ...state, current: '/pages' }, '')
+
+    try {
+      const result = await guard({ fullPath: '/pages', matched: [], meta: {} }, { matched: [{}] })
+
+      expect(result).to.equal(false)
+      expect(await results[1]).to.equal(false)
+      expect(modal.show).to.equal(true)
+    } finally {
+      window.history.replaceState(state, '')
+      close()
+    }
+  })
+
   it('allows public routes without authentication or permission checks', async () => {
     const user = useUserStore()
-    const isAuthenticated = cy.stub(user, 'isAuthenticated').resolves(false)
+    const isAuthenticated = cy.stub(useSessionStore(), 'isAuthenticated').resolves(false)
     const can = cy.stub(user, 'can').returns(false)
 
     const result = await guard({
@@ -47,8 +92,8 @@ describe('guard()', () => {
 
   it('redirects unauthenticated protected routes to login', async () => {
     const user = useUserStore()
-    const intended = cy.stub(user, 'intended')
-    cy.stub(user, 'isAuthenticated').resolves(false)
+    const intended = cy.stub(useSessionStore(), 'intended')
+    cy.stub(useSessionStore(), 'isAuthenticated').resolves(false)
 
     const result = await guard({
       fullPath: '/pages',
@@ -59,5 +104,87 @@ describe('guard()', () => {
 
     expect(intended).to.have.been.calledOnceWith('/pages')
     expect(result).to.deep.equal({ name: 'login' })
+  })
+
+  it('stays on the current page if the server is not reachable', async () => {
+    const intended = cy.stub(useSessionStore(), 'intended')
+    cy.stub(useSessionStore(), 'isAuthenticated').rejects(new TypeError('Failed to fetch'))
+    const to = { fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }
+
+    expect(await guard(to, { matched: [{ meta: {} }] })).to.equal(false)
+    expect(useMessageStore().queue.at(-1)?.text).to.equal('Connection failed, please try again')
+    expect(intended).not.to.have.been.called
+
+    // nothing to stay on when the admin is opened
+    expect(await guard(to, { matched: [] })).to.deep.equal({ name: 'login' })
+    expect(intended).to.have.been.calledOnceWith('/pages')
+  })
+
+  it('stays on the current page if the session check fails', async () => {
+    const intended = cy.stub(useSessionStore(), 'intended')
+    cy.stub(useSessionStore(), 'isAuthenticated').rejects(new Error('Too many requests'))
+    const to = { fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }
+
+    expect(await guard(to, { matched: [{ meta: {} }] })).to.equal(false)
+    expect(useMessageStore().queue.at(-1)?.text).to.equal('Error checking the session, please try again')
+    expect(intended).not.to.have.been.called
+  })
+
+  it('cancels the navigation when unsaved changes are kept', async () => {
+    const confirm = cy.stub(useViewStack(), 'confirm').resolves(false)
+    cy.stub(useSessionStore(), 'isAuthenticated').resolves(true)
+    cy.stub(useUserStore(), 'can').returns(true)
+
+    const result = await guard({ fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' })
+
+    expect(confirm).to.have.been.calledOnce
+    expect(result).to.equal(false)
+  })
+
+  it('keeps unsaved changes if the target page is not permitted', async () => {
+    const confirm = cy.stub(useViewStack(), 'confirm').resolves(true)
+    cy.stub(useSessionStore(), 'isAuthenticated').resolves(true)
+    const can = cy.stub(useUserStore(), 'can').returns(false)
+
+    const result = await guard({ fullPath: '/access', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'access:view' })
+
+    expect(can).to.have.been.calledWith('access:view')
+    expect(confirm).not.to.have.been.called
+    expect(result).to.equal(false)
+  })
+
+  it('keeps unsaved changes if the server is not reachable', async () => {
+    const confirm = cy.stub(useViewStack(), 'confirm').resolves(true)
+    cy.stub(useSessionStore(), 'isAuthenticated').rejects(new TypeError('Failed to fetch'))
+
+    const result = await guard({ fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }, { matched: [{ meta: {} }] })
+
+    expect(confirm).not.to.have.been.called
+    expect(result).to.equal(false)
+  })
+
+  it('asks for unsaved changes before leaving to public routes', async () => {
+    const confirm = cy.stub(useViewStack(), 'confirm').resolves(false)
+
+    expect(await guard({ fullPath: '/login', matched: [{ meta: {} }], meta: {}, name: 'login' })).to.equal(false)
+    expect(confirm).to.have.been.calledOnce
+  })
+})
+
+describe('panels()', () => {
+  it('returns the permitted panels in declaration order with plugin panels last', () => {
+    const remove = router.addRoute({ path: '/shop', name: 'shop', component: {}, meta: { permission: 'shop:view', title: 'Shop', nav: { svg: '<svg/>' } } })
+    useUserStore().me = { permission: { 'page:view': true, 'element:view': true, 'access:view': true, 'shop:view': true } }
+
+    try {
+      const list = panels()
+
+      expect(list.map((panel) => panel.name)).to.deep.equal(['page:view', 'element:view', 'access:view', 'shop'])
+      expect(list[0]).to.include({ key: 'p', path: '/pages', title: 'Pages', label: 'Go to pages' })
+      expect(list[0].keys).to.deep.equal(['G', 'P'])
+      expect(list[3]).to.include({ svg: '<svg/>', title: 'Shop', keys: null })
+    } finally {
+      remove()
+    }
   })
 })

@@ -7,18 +7,22 @@
 namespace Aimeos\Cms\Models;
 
 use Aimeos\Cms\Access;
-use Aimeos\Cms\Concerns\Tenancy;
+use Aimeos\Cms\Concerns\Connection;
+use Aimeos\Cms\Concerns\Tenancy as HasTenancy;
+use Aimeos\Cms\DB;
 use Aimeos\Cms\Exception;
-use Aimeos\Cms\Events\PageInvalidated;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Utils;
 use Aimeos\Nestedset\NestedSet;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query\Expression;
+use Aimeos\Cms\Tenancy;
 
 
 /**
@@ -32,11 +36,12 @@ use Illuminate\Database\Query\Expression;
  * @property string $tenant_id
  * @property string $value
  * @property string $editor
- * @property-read Page $page
+ * @property-read PageView $page
  */
 class PageAccess extends Model
 {
-    use Tenancy;
+    use Connection;
+    use HasTenancy;
 
     public const CHUNK_SIZE = 250;
     public $incrementing = false;
@@ -50,7 +55,7 @@ class PageAccess extends Model
     /**
      * Adds frontend access decisions to a page query without loading rule rows.
      *
-     * @param Builder<covariant Page> $query
+     * @param Builder<covariant PageView> $query
      */
     public static function flags( Builder $query, ?Authenticatable $user ) : void
     {
@@ -73,7 +78,7 @@ class PageAccess extends Model
     /**
      * Limits a query to pages visible to the frontend user.
      *
-     * @param Builder<covariant Page> $query
+     * @param Builder<covariant PageView> $query
      */
     public static function apply( Builder $query, ?Authenticatable $user ) : void
     {
@@ -90,22 +95,27 @@ class PageAccess extends Model
 
 
     /**
-     * Returns the configured CMS database connection.
+     * Rejects the request if the page loaded with flags() is restricted for the frontend user.
+     *
+     * @throws AuthenticationException If no user is authenticated
+     * @throws \Symfony\Component\HttpKernel\Exception\HttpException If the user isn't allowed
      */
-    public function getConnectionName() : string
+    public static function check( PageView $page, ?Authenticatable $user ) : void
     {
-        return config( 'cms.db', 'sqlite' );
+        if( $page->access_exists && !$page->access_allowed ) {
+            $user ? abort( 403 ) : throw new AuthenticationException();
+        }
     }
 
 
     /**
      * Returns the page owning this explicit frontend access rule.
      *
-     * @return BelongsTo<Page, $this>
+     * @return BelongsTo<PageView, $this>
      */
     public function page() : BelongsTo
     {
-        return $this->belongsTo( Page::class, 'page_id' );
+        return $this->belongsTo( PageView::class, 'page_id' );
     }
 
 
@@ -121,11 +131,10 @@ class PageAccess extends Model
     public static function set( iterable $ids, ?array $access, ?Authenticatable $user = null,
         bool $descendants = false ) : int
     {
-        if( $user && !Permission::can( 'page:access', $user ) ) {
-            throw new Exception( 'Insufficient permissions' );
-        }
+        Permission::check( 'page:access', $user );
 
-        $ids = self::ids( $ids );
+        $ids = PageView::bulkIds( $ids );
+        sort( $ids, SORT_STRING );
 
         if( $descendants && count( $ids ) !== 1 ) {
             throw new Exception( 'Descendant access changes require exactly one root page.' );
@@ -133,43 +142,21 @@ class PageAccess extends Model
 
         $values = $access === null ? null : self::normalize( $access );
 
-        [$pages, $changed, $reindex] = Utils::transaction( function() use ( $descendants, $ids, $user, $values ) {
+        [$pages, $changed, $reindex] = DB::transaction( function() use ( $descendants, $ids, $user, $values ) {
             $pages = $descendants ? self::subtree( $ids[0] ) : self::pages( $ids );
-            Page::checkBulk( count( $pages ) );
+            PageView::checkBulk( count( $pages ) );
 
-            $pageIds = array_map( fn( Nav $page ) => (string) $page->id, $pages );
+            [$changed, $reindex, $existing] = self::changes( $pages, $values );
 
-            if( !$pageIds ) {
-                return [$pages, [], []];
+            if( $values !== null && count( $changed ) * max( 1, count( $values ) ) > PageView::MAX_BULK ) {
+                throw new Exception( sprintf( 'No more than %d page access assignments may be changed at once.', PageView::MAX_BULK ) );
             }
 
-            $current = self::currentValues( $pageIds );
-            $restricted = $values !== null;
-            $changed = $changedIds = $reindex = [];
-
-            foreach( $pages as $page )
-            {
-                $id = (string) $page->id;
-
-                if( ( $current[$id] ?? null ) === $values ) {
-                    continue;
-                }
-
-                $changed[] = $page;
-                $changedIds[] = $id;
-
-                if( array_key_exists( $id, $current ) !== $restricted ) {
-                    $reindex[] = $id;
-                }
+            if( $changed && $values === null ) {
+                self::deleteAccess( $changed );
             }
-
-            self::checkAssignments( $changedIds, $values );
-
-            if( $changedIds && $values === null ) {
-                self::deleteAccess( $changedIds );
-            }
-            elseif( $changedIds ) {
-                self::replaceAccess( $changedIds, $values, Utils::editor( $user ) );
+            elseif( $changed ) {
+                self::replaceAccess( $changed, $existing, $values, Utils::editor( $user ) );
             }
 
             return [$pages, $changed, $reindex];
@@ -177,18 +164,10 @@ class PageAccess extends Model
 
         if( $changed )
         {
-            $paths = [];
-
-            foreach( $changed as $page ) {
-                $paths[(string) $page->domain][] = (string) $page->path;
-            }
-
-            foreach( $paths as $domain => $items ) {
-                PageInvalidated::dispatch( (string) $domain, $items );
-            }
+            Invalidation::pages( self::variants( $changed ) );
 
             if( Scout::usesExternalSearch() ) {
-                Scout::reindex( Page::class, $reindex );
+                Scout::index( PageView::class, $reindex );
             }
         }
 
@@ -208,10 +187,6 @@ class PageAccess extends Model
 
         foreach( $rules as $rule )
         {
-            if( !$rule instanceof self ) {
-                continue;
-            }
-
             if( $rule->value === '' ) {
                 return [];
             }
@@ -231,21 +206,37 @@ class PageAccess extends Model
 
 
     /**
-     * Rejects access mutations that exceed the bounded assignment count.
+     * Returns the pages whose access state differs from the new one.
      *
-     * @param list<string> $ids
-     * @param array<int, string>|null $values
+     * @param list<string> $pages IDs of the pages to update
+     * @param array<int, string>|null $values New access state
+     * @return array{0: list<string>, 1: list<string>, 2: list<string>} IDs of the changed pages, of the pages switching
+     *  between public and restricted and of the changed pages which have access rows
      */
-    private static function checkAssignments( array $ids, ?array $values ) : void
+    private static function changes( array $pages, ?array $values ) : array
     {
-        $count = count( $ids ) * max( 1, count( $values ?? [] ) );
+        $current = self::currentValues( $pages );
+        $restricted = $values !== null;
+        $changed = $reindex = $existing = [];
 
-        if( $values !== null && $count > Page::MAX_BULK ) {
-            throw new Exception( sprintf(
-                'No more than %d page access assignments may be changed at once.',
-                Page::MAX_BULK,
-            ) );
+        foreach( $pages as $id )
+        {
+            if( ( $current[$id] ?? null ) === $values ) {
+                continue;
+            }
+
+            $changed[] = $id;
+
+            if( array_key_exists( $id, $current ) ) {
+                $existing[] = $id;
+            }
+
+            if( array_key_exists( $id, $current ) !== $restricted ) {
+                $reindex[] = $id;
+            }
         }
+
+        return [$changed, $reindex, $existing];
     }
 
 
@@ -263,15 +254,8 @@ class PageAccess extends Model
 
         foreach( array_chunk( $ids, self::CHUNK_SIZE ) as $chunk )
         {
-            /** @var array<string, list<PageAccess>> $groups */
-            $groups = [];
-
-            foreach( self::whereIn( 'page_id', $chunk )->get( ['page_id', 'value'] ) as $rule ) {
-                $groups[(string) $rule->page_id][] = $rule;
-            }
-
-            foreach( $groups as $id => $rules ) {
-                $result[$id] = self::values( $rules ) ?? [];
+            foreach( self::whereIn( 'page_id', $chunk )->get( ['page_id', 'value'] )->groupBy( 'page_id' ) as $id => $rules ) {
+                $result[(string) $id] = (array) self::values( $rules );
             }
         }
 
@@ -289,30 +273,6 @@ class PageAccess extends Model
         foreach( array_chunk( $ids, self::CHUNK_SIZE ) as $chunk ) {
             self::whereIn( 'page_id', $chunk )->delete();
         }
-    }
-
-
-    /**
-     * Returns unique, sorted page IDs within the bulk-operation limit.
-     *
-     * @param iterable<string> $ids
-     * @return list<string>
-     */
-    private static function ids( iterable $ids ) : array
-    {
-        $keys = [];
-
-        foreach( $ids as $id ) {
-            if( is_string( $id ) ) {
-                $keys[$id] = true;
-                Page::checkBulk( count( $keys ) );
-            }
-        }
-
-        $ids = array_keys( $keys );
-        sort( $ids, SORT_STRING );
-
-        return $ids;
     }
 
 
@@ -343,25 +303,17 @@ class PageAccess extends Model
 
 
     /**
-     * Loads the affected lightweight page projections in bounded chunks.
+     * Returns the IDs of the existing pages in bounded chunks.
      *
      * @param list<string> $ids
-     * @return list<Nav>
+     * @return list<string>
      */
     private static function pages( array $ids ) : array
     {
         $pages = [];
 
-        foreach( array_chunk( $ids, self::CHUNK_SIZE ) as $chunk )
-        {
-            $query = Nav::select( 'id', 'domain', 'path' )
-                ->withoutGlobalScope( 'jsonapi' )
-                ->whereIn( 'id', $chunk )
-                ->orderBy( 'id' );
-
-            /** @var list<Nav> $results */
-            $results = $query->get()->all();
-            array_push( $pages, ...$results );
+        foreach( array_chunk( $ids, self::CHUNK_SIZE ) as $chunk ) {
+            array_push( $pages, ...Nav::whereIn( 'id', $chunk )->orderBy( 'id' )->pluck( 'id' )->map( strval( ... ) )->all() );
         }
 
         return $pages;
@@ -369,19 +321,20 @@ class PageAccess extends Model
 
 
     /**
-     * Replaces access rows for the supplied pages in bounded inserts.
+     * Replaces access rows for the supplied pages.
      *
      * @param list<string> $ids
+     * @param list<string> $existing IDs of the pages which have access rows
      * @param array<int, string> $values
      */
-    private static function replaceAccess( array $ids, array $values, string $editor ) : void
+    private static function replaceAccess( array $ids, array $existing, array $values, string $editor ) : void
     {
         $now = now()->startOfSecond();
         $model = new self();
         $table = $model->getConnection()->table( $model->getTable() );
-        $tenant = \Aimeos\Cms\Tenancy::value();
+        $tenant = Tenancy::value();
 
-        self::deleteAccess( $ids );
+        self::deleteAccess( $existing );
 
         $rows = [];
 
@@ -397,17 +350,10 @@ class PageAccess extends Model
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
-
-                if( count( $rows ) >= self::CHUNK_SIZE ) {
-                    $table->insert( $rows );
-                    $rows = [];
-                }
             }
         }
 
-        if( $rows ) {
-            $table->insert( $rows );
-        }
+        DB::insertRows( $table, $rows );
     }
 
 
@@ -418,7 +364,7 @@ class PageAccess extends Model
      */
     private static function rules( ?Authenticatable $user ) : ?\Closure
     {
-        if( !$user || !\Aimeos\Cms\Tenancy::allows( $user, \Aimeos\Cms\Tenancy::value() ) ) {
+        if( !$user || !Tenancy::allows( $user, Tenancy::value() ) ) {
             return null;
         }
 
@@ -435,29 +381,39 @@ class PageAccess extends Model
 
 
     /**
-     * Loads a bounded subtree for a recursive access mutation.
+     * Returns the page IDs of a bounded subtree for a recursive access mutation.
      *
-     * @return list<Nav>
+     * @return list<string>
      */
     private static function subtree( string $id ) : array
     {
-        $root = Page::query()
-            ->withoutGlobalScope( 'jsonapi' )
+        $root = PageView::query()
             ->select( 'id', 'tenant_id', NestedSet::LFT, NestedSet::RGT )
             ->whereKey( $id )
             ->firstOrFail();
 
-        $query = Nav::query()
-            ->select( 'id', 'tenant_id', 'domain', 'path', NestedSet::LFT )
-            ->withoutGlobalScope( 'jsonapi' )
-            ->where( NestedSet::LFT, '>=', $root->getLft() )
-            ->where( NestedSet::RGT, '<=', $root->getRgt() )
+        return array_values( Nav::query()
+            ->whereDescendantOrSelf( $root )
             ->orderBy( NestedSet::LFT )
-            ->limit( Page::MAX_BULK + 1 );
+            ->limit( PageView::MAX_BULK + 1 )
+            ->pluck( 'id' )->map( strval( ... ) )->all() );
+    }
 
-        /** @var list<Nav> $pages */
-        $pages = $query->get()->all();
 
-        return $pages;
+    /**
+     * Loads the routes of all language variants of the pages, whose cached responses must be invalidated.
+     *
+     * @param list<string> $ids Page IDs
+     * @return list<PageVariant> Variants with their domain and path
+     */
+    private static function variants( array $ids ) : array
+    {
+        $variants = [];
+
+        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
+            array_push( $variants, ...PageVariant::whereIn( 'page_id', $chunk )->get( ['domain', 'path'] )->all() );
+        }
+
+        return $variants;
     }
 }

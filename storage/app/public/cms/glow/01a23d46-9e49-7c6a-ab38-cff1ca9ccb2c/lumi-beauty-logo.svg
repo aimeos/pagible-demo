@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-labelledby="title desc">
+  <title id="title">Lumi Beauty Studio logo</title>
+  <desc id="desc">Four-pointed sparkle with a small second sparkle beside the italic Lumi wordmark</desc>
+  <path d="M24 6c1.6 9.6 5.4 13.4 15 15-9.6 1.6-13.4 5.4-15 15-1.6-9.6-5.4-13.4-15-15 9.6-1.6 13.4-5.4 15-15z" fill="#A2456B"/>
+  <path d="M42 36c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7z" fill="#E4A9B4"/>
+  <text x="64" y="40" fill="#2E2230" font-family="'Bodoni Moda', 'Bodoni 72', Didot, 'Playfair Display', Georgia, serif" font-size="38" font-style="italic">Lumi</text>
+  <text x="66" y="57" fill="#A2456B" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" letter-spacing="3.6">BEAUTY STUDIO</text>
+</svg>

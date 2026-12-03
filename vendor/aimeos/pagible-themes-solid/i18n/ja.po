@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "solid::business"
+msgstr "事業者"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "General contractor"
+msgstr "総合建設業"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Roofing contractor"
+msgstr "屋根工事業"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Plumber"
+msgstr "配管工事業"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "House painter"
+msgstr "塗装業"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Locksmith"
+msgstr "鍵屋"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Moving company"
+msgstr "引越し業者"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "solid::theme"
+msgstr "テーマ"

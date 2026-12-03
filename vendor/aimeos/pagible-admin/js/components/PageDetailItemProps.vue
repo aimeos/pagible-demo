@@ -2,17 +2,12 @@
 
 <script>
 import gql from 'graphql-tag'
-import {
-  useAppStore,
-  useUserStore,
-  useSchemaStore,
-  useLanguageStore,
-  useSideStore
-} from '../stores'
-import { debounce, locales, slugify } from '../utils'
+import { domain, MAX_FIELD_LENGTH } from '../rules'
+import { useAppStore, useMessageStore, useUserStore, useSchemaStore } from '../stores'
+import { cacheItems, localeItems, statusItems } from '../options'
+import { debounce, INPUT_DELAY, latest, REQUEST_DELAY, slugify } from '../utils'
 
-const DOMAIN_REGEX = /^([0-9a-z]+[.-])*[0-9a-z]+\.[a-z]{2,}$/
-const REDIRECT_REGEX = /^((https?:)?\/\/([^\s/:@]+(:[^\s/:@]+)?@)?([0-9a-z]+(\.|-))*[0-9a-z]+\.[a-z]{2,}(:[0-9]{1,5})?)?(\/[^\s]*)?$/
+const REDIRECT_REGEX = /^((https?:)?\/\/([^\s/:@]+(:[^\s/:@]+)?@)?([0-9a-z]+(\.|-))*[0-9a-z]+\.[a-z]{2,}(:[0-9]{1,5})?)?(\/[^\s]*)?$/i
 
 const CHECK_PATH = gql`
   query ($filter: PageFilter) {
@@ -26,68 +21,63 @@ const CHECK_PATH = gql`
 
 export default {
   props: {
-    item: { type: Object, required: true },
-    assets: { type: Object, default: () => {} }
+    item: { type: Object, required: true }
   },
 
-  emits: ['change', 'error'],
+  emits: ['patch', 'error'],
 
   data: () => ({
-    cacheItems: [],
-    statusItems: [],
-    errors: {},
-    messages: {}
+    fieldMessages: {},
+    // sequence number of the latest path check
+    pathSeq: 0
   }),
 
   setup() {
-    const languages = useLanguageStore()
     const schemas = useSchemaStore()
-    const side = useSideStore()
     const user = useUserStore()
     const app = useAppStore()
+    const messages = useMessageStore()
 
-    return { app, user, side, schemas, languages, debounce, slugify, locales }
+    return { app, messages, user, schemas, slugify, localeItems, cacheItems: cacheItems(), statusItems: statusItems(), MAX_FIELD_LENGTH }
   },
 
   created() {
-    this.checkPathd = this.debounce(this.checkPath, 500)
-    this.validated = this.debounce(() => this.validate(true), 300)
-    this.cacheItems = [
-      { key: 0, val: this.$gettext('No cache') },
-      { key: 1, val: this.$ngettext('%{num} minute', '%{num} minutes', 1, { num: 1 }) },
-      { key: 5, val: this.$ngettext('%{num} minute', '%{num} minutes', 5, { num: 5 }) },
-      { key: 15, val: this.$ngettext('%{num} minute', '%{num} minutes', 15, { num: 15 }) },
-      { key: 30, val: this.$ngettext('%{num} minute', '%{num} minutes', 30, { num: 30 }) },
-      { key: 60, val: this.$ngettext('%{num} hour', '%{num} hours', 1, { num: 1 }) },
-      { key: 180, val: this.$ngettext('%{num} hour', '%{num} hours', 3, { num: 3 }) },
-      { key: 360, val: this.$ngettext('%{num} hour', '%{num} hours', 6, { num: 6 }) },
-      { key: 720, val: this.$ngettext('%{num} hour', '%{num} hours', 12, { num: 12 }) },
-      { key: 1440, val: this.$ngettext('%{num} hour', '%{num} hours', 24, { num: 24 }) }
-    ]
-    this.statusItems = [
-      { key: 0, val: this.$gettext('Disabled') },
-      { key: 1, val: this.$gettext('Enabled') },
-      { key: 2, val: this.$gettext('Hidden in navigation') }
-    ]
+    this.latest = latest()
+    this.debouncedCheckPath = debounce(this.checkPath, REQUEST_DELAY)
+    this.validated = debounce(() => this.validate(true), INPUT_DELAY)
+    this.defaultLanguage()
+  },
+
+  mounted() {
+    // the form shows its errors when it opens, the field refs exist from now on
+    this.validated()
+  },
+
+  beforeUnmount() {
+    this.debouncedCheckPath.cancel()
+    this.validated.cancel()
+    this.latest.cancel()
   },
 
   computed: {
+    // values whose changes revalidate the form
+    validatedValues() {
+      const { title, path, domain, status, theme, type, to, cache, tag, name } = this.item
+      return [title, path, domain, status, theme, type, to, cache, tag, name]
+    },
 
     domainRules() {
-      return [
-        (v) => !!v || this.$gettext('Field is required'),
-        (v) => !v || DOMAIN_REGEX.test(v) || this.$gettext('Domain name is invalid')
-      ]
+      return [...this.requiredRules, domain(this.$gettext)]
     },
 
     pathRules() {
       return [
-        (v) => !v || (v && v[0] !== '/') || this.$gettext('Path must not start with a slash (/)')
+        (v) => !v || v[0] !== '/' || this.$gettext('Path must not start with a slash (/)')
       ]
     },
 
     readonly() {
-      return !this.user.can('page:save')
+      return !this.user.canLang('page:save', this.item.lang)
     },
 
     redirectRules() {
@@ -96,51 +86,67 @@ export default {
       ]
     },
 
-    titleRules() {
+    requiredRules() {
       return [(v) => !!v || this.$gettext('Field is required')]
     },
 
-    langRules() {
-      return [(v) => !!v || this.$gettext('Field is required')]
+    // schemas without page types only add elements and aren't selectable as themes
+    themeItems() {
+      return Object.keys(this.schemas.themes).filter((name) => this.schemas.themes[name].types)
+    },
+
+    // the only configured language, there's nothing to choose from then
+    defaultLang() {
+      const list = this.localeItems()
+      return list.length === 1 ? list[0].value : null
     }
   },
 
   methods: {
+    // resolves to the messages of the latest path check, older responses wait for the latest one
     checkPath() {
-      return (
-        this.$apollo
-          ?.query({
-            query: CHECK_PATH,
-            variables: {
-              filter: {
-                path: this.item.path || '',
-                domain: this.item.domain || ''
-              }
-            }
-          })
-          .then((result) => {
-            if (
-              result?.data?.pages?.data?.some((page) => page.id !== this.item.id)
-            ) {
-              this.messages.path = [this.$gettext('The path is already in use by another page')]
-            } else {
-              this.messages.path = []
-            }
+      const seq = ++this.pathSeq
 
-            this.$emit('error', !!this.messages.path.length)
-            return this.messages.path
-          })
-          .catch((error) => {
-            this.$log('PageDetailItemProps::checkPath: Error checking path', error)
-          }) || []
-      )
+      this.pathCheck = this.$apollo
+        ?.query({
+          query: CHECK_PATH,
+          variables: {
+            filter: {
+              path: this.item.path || '',
+              domain: this.item.domain || ''
+            }
+          }
+        })
+        .then((result) => {
+          if (seq !== this.pathSeq) {
+            return this.pathCheck
+          }
+
+          this.fieldMessages.path = result?.data?.pages?.data?.some((page) => page.id !== this.item.id)
+            ? [this.$gettext('The path is already in use by another page')]
+            : []
+
+          return this.fieldMessages.path
+        })
+        .catch((error) => {
+          this.$log('PageDetailItemProps::checkPath: Error checking path', error)
+          return []
+        })
+
+      return this.pathCheck || []
     },
 
-    reset() {
-      this.errors = {}
+    // sets the only configured language if none is chosen
+    defaultLanguage() {
+      if (!this.item.lang && this.defaultLang && !this.readonly) {
+        this.update('lang', this.defaultLang)
+      }
     },
 
+    // derives the path from the title on blur, silently skipped for readonly pages
     setPath(focused) {
+      if (this.readonly) return
+
       if (!focused && this.item.path?.at(0) === '_') {
         this.updatePath(this.item.title)
       }
@@ -152,80 +158,42 @@ export default {
       const types = this.schemas.themes[event || 'cms']?.types || { page: '' }
 
       if (!types[this.item.type]) {
-        this.item.type = ''
+        this.update('type', '')
       }
     },
 
     update(what, value) {
-      this.item[what] = typeof value === 'string' ? value.trim() : value
-      this.$emit('change', true)
+      if (this.readonly) return this.messages.denied()
+
+      this.$emit('patch', { [what]: typeof value === 'string' ? value.trim() : value })
     },
 
     updatePath(value) {
       this.update('path', this.slugify(value))
-      this.checkPath()
+      this.validate()
     },
 
+    // emits the combined error state of the latest validation
     async validate(lazy = false) {
       await this.$nextTick()
-      const list = [lazy ? this.checkPathd() : this.checkPath()]
+      const list = [lazy ? this.debouncedCheckPath() : this.checkPath()]
 
-      Object.values(this.$refs).filter(field => field).forEach((field) => {
-        list.push(field.validate())
-      })
+      list.push(...Object.values(this.$refs).filter(Boolean).map((f) => f.validate()))
 
-      return Promise.all(list).then((result) => {
-        const res = result.reduce((sum, r) => sum + (r?.length || 0), 0)
-        this.$emit('error', !!res)
-        return res || true
+      this.latest(Promise.all(list)).then((result) => {
+        this.$emit('error', result.some(r => r?.length))
       })
     }
   },
 
   watch: {
-    'item.title': {
-      immediate: true,
-      handler() { this.validated?.() }
+    validatedValues() {
+      this.validated()
     },
-    'item.path': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.domain': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.status': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.lang': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.theme': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.type': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.to': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.cache': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.tag': {
-      immediate: true,
-      handler() { this.validated?.() }
-    },
-    'item.name': {
-      immediate: true,
-      handler() { this.validated?.() }
+
+    'item.lang'() {
+      this.defaultLanguage()
+      this.validated()
     }
   }
 }
@@ -241,21 +209,21 @@ export default {
             :items="statusItems"
             :readonly="readonly"
             :modelValue="item.status"
-            :label="$gettext('Status') + ' ‒ ' + $gettext('Disabled pages are offline, hidden pages are online but not shown in the navigation')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Status'), hint: $gettext('Disabled pages are offline, hidden pages are online but not shown in the navigation') })"
             @update:modelValue="update('status', $event)"
             variant="underlined"
             item-title="val"
             item-value="key"
           ></v-select>
         </v-col>
-        <v-col cols="12" md="6">
+        <v-col v-if="user.unrestricted() && (!defaultLang || item.lang !== defaultLang)" cols="12" md="6">
           <v-select
             ref="lang"
-            :items="locales()"
-            :rules="langRules"
-            :readonly="readonly"
+            :items="localeItems()"
+            :rules="requiredRules"
+            :readonly="readonly || item.variants?.some((v) => v.id && v.lang !== item.lang)"
             :modelValue="item.lang"
-            :label="$gettext('Language') + ' ‒ ' + $gettext('Language of the page content')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Language'), hint: $gettext('Language of the page content') })"
             @update:modelValue="update('lang', $event)"
             variant="underlined"
           ></v-select>
@@ -266,10 +234,10 @@ export default {
         <v-col cols="12" md="6">
           <v-text-field
             ref="title"
-            :rules="titleRules"
+            :rules="requiredRules"
             :readonly="readonly"
             :modelValue="item.title"
-            :label="$gettext('Page title') + ' ‒ ' + $gettext('Shown in the browser tab and search results')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page title'), hint: $gettext('Shown in the browser tab and search results') })"
             @update:modelValue="update('title', $event)"
             @update:focused="setPath($event)"
             variant="underlined"
@@ -280,7 +248,7 @@ export default {
             ref="name"
             :readonly="readonly"
             :modelValue="item.name"
-            :label="$gettext('Page name') + ' ‒ ' + $gettext('Short name shown in the navigation menus')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page name'), hint: $gettext('Short name shown in the navigation menus') })"
             @update:modelValue="update('name', $event)"
             variant="underlined"
             counter="30"
@@ -290,17 +258,18 @@ export default {
         <v-col cols="12" md="6">
           <v-text-field
             ref="path"
+            class="path"
             :rules="pathRules"
-            :error="!!(messages.path || []).length"
-            :error-messages="messages.path"
+            :error="!!(fieldMessages.path || []).length"
+            :error-messages="fieldMessages.path"
             :readonly="readonly"
             :modelValue="item.path"
-            :label="$gettext('URL path') + ' ‒ ' + $gettext('Part of the page URL after the domain, e.g. about-us')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('URL path'), hint: $gettext('Part of the page URL after the domain, e.g. about-us') })"
             @update:modelValue="update('path', $event)"
             @change="updatePath($event.target.value)"
             variant="underlined"
-            maxlength="255"
-            counter="255"
+            :maxlength="MAX_FIELD_LENGTH"
+            :counter="MAX_FIELD_LENGTH"
           >
             <template #prepend-inner>
               <span class="path-prefix">/</span>
@@ -310,13 +279,13 @@ export default {
             v-if="app.multidomain"
             ref="domain"
             :rules="domainRules"
-            :readonly="readonly"
+            :readonly="readonly || !user.unrestricted()"
             :modelValue="item.domain"
-            :label="$gettext('Domain') + ' ‒ ' + $gettext('Domain the page is available at, e.g. example.com')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Domain'), hint: $gettext('Domain the page is available at, e.g. example.com') })"
             @update:modelValue="update('domain', $event)"
             variant="underlined"
-            maxlength="255"
-            counter="255"
+            :maxlength="MAX_FIELD_LENGTH"
+            :counter="MAX_FIELD_LENGTH"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -327,8 +296,8 @@ export default {
             ref="theme"
             :readonly="readonly"
             :modelValue="item.theme"
-            :label="$gettext('Theme') + ' ‒ ' + $gettext('Design used to display the page')"
-            :items="Object.keys(schemas.themes)"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Theme'), hint: $gettext('Design used to display the page') })"
+            :items="themeItems"
             @update:modelValue="themeUpdated"
             variant="underlined"
           ></v-select>
@@ -336,7 +305,7 @@ export default {
             ref="type"
             :readonly="readonly"
             :modelValue="item.type"
-            :label="$gettext('Page type') + ' ‒ ' + $gettext('Template of the theme which defines the page layout')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page type'), hint: $gettext('Template of the theme which defines the page layout') })"
             :items="Object.keys(schemas.themes[item.theme || 'cms']?.types || { page: '' })"
             @update:modelValue="update('type', $event)"
             variant="underlined"
@@ -347,7 +316,7 @@ export default {
             ref="tag"
             :modelValue="item.tag"
             :readonly="readonly"
-            :label="$gettext('Page tag') + ' ‒ ' + $gettext('Internal identifier to find the page in templates, e.g. blog')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Page tag'), hint: $gettext('Internal identifier to find the page in templates, e.g. blog') })"
             @update:modelValue="update('tag', $event)"
             variant="underlined"
             maxlength="30"
@@ -358,7 +327,7 @@ export default {
             :items="cacheItems"
             :readonly="readonly"
             :modelValue="item.cache"
-            :label="$gettext('Cache time') + ' ‒ ' + $gettext('How long the generated page is cached before it is created again')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Cache time'), hint: $gettext('How long the generated page is cached before it is created again') })"
             @update:modelValue="update('cache', $event)"
             variant="underlined"
             item-title="val"
@@ -374,11 +343,11 @@ export default {
             :rules="redirectRules"
             :readonly="readonly"
             :modelValue="item.to"
-            :label="$gettext('Redirect URL') + ' ‒ ' + $gettext('Visitors are forwarded to this URL instead of seeing the page')"
+            :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Redirect URL'), hint: $gettext('Visitors are forwarded to this URL instead of seeing the page') })"
             @update:modelValue="update('to', $event)"
             variant="underlined"
-            maxlength="255"
-            counter="255"
+            :maxlength="MAX_FIELD_LENGTH"
+            :counter="MAX_FIELD_LENGTH"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -387,17 +356,7 @@ export default {
 </template>
 
 <style scoped>
-:deep(.v-field__prefix) {
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  border-inline-end: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding-inline: 8px;
-  margin-inline-end: 4px;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-}
-
-:deep(.v-text-field--prefixed.v-text-field .v-field:not(.v-field--reverse) .v-field__input) {
-  --v-field-padding-start: 0;
+.path :deep(.v-field__input) {
+  padding-inline: 0;
 }
 </style>

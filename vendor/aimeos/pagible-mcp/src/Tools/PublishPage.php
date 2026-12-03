@@ -7,72 +7,25 @@
 
 namespace Aimeos\Cms\Tools;
 
-use Aimeos\Cms\Publication;
-use Aimeos\Cms\Permission;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Facades\Pages;
+use Aimeos\Cms\Facades\Variants;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Collection;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
-use Laravel\Mcp\Response;
-use Laravel\Mcp\Request;
 
 
 #[Name('publish-page')]
 #[Title('Publish one or more pages')]
-#[Description('Publishes one or more pages by ID. Pass an array of up to 50 UUIDs. Optionally schedule for a future ISO 8601 datetime via "at". Returns published and skipped items with reasons.')]
-class PublishPage extends Tool
+#[Description('Publishes one or more pages by ID, in the language passed by lang or in their source language. Pass an array of up to 50 UUIDs. Optionally schedule for a future ISO 8601 datetime via "at". Returns published and skipped items with reasons.')]
+class PublishPage extends PublishTool
 {
-    /**
-     * Handle the tool request.
-     */
-    public function handle( Request $request ): \Laravel\Mcp\ResponseFactory
-    {
-        if( !Permission::can( 'page:publish', $request->user() ) ) {
-            throw new \Aimeos\Cms\Exception( 'Insufficient permissions' );
-        }
-
-        $v = $request->validate([
-            'id' => 'required|array|max:50',
-            'id.*' => 'string|max:36',
-            'at' => 'date',
-        ], [
-            'id.required' => 'You must specify the ID (string) or IDs (array of up to 50) of the pages to publish.',
-        ] );
-
-        $ids = (array) $v['id'];
-        $at = $v['at'] ?? null;
-        $items = Publication::publish( Page::class, $ids, $request->user(), $at );
-
-        $published = [];
-        $skipped = [];
-
-        foreach( $items as $item )
-        {
-            /** @var Page $item */
-            if( !$item->latest ) {
-                $skipped[] = ['id' => $item->id, 'reason' => 'No draft version'];
-            } elseif( $at && $item->latest->published ) {
-                $skipped[] = ['id' => $item->id, 'reason' => 'Already published'];
-            } elseif( $at ) {
-                $published[] = ['id' => $item->id, 'name' => $item->name, 'scheduled_at' => $at];
-            } else {
-                $published[] = ['id' => $item->id, 'name' => $item->name, 'path' => $item->path];
-            }
-        }
-
-        $notFound = array_diff( $ids, $items->pluck( 'id' )->all() );
-
-        foreach( $notFound as $id ) {
-            $skipped[] = ['id' => $id, 'reason' => 'Not found'];
-        }
-
-        return Response::structured( [
-            'published' => $published,
-            'skipped' => $skipped,
-        ] );
-    }
+    protected const PERMISSIONS = ['page:publish'];
+    protected const RESOURCE = Pages::class;
+    protected const NOUN = 'page';
+    protected const RULES = parent::RULES + ['lang' => 'string|max:10'];
 
 
     /**
@@ -82,25 +35,30 @@ class PublishPage extends Tool
      */
     public function schema( JsonSchema $schema ) : array
     {
+        $fields = parent::schema( $schema );
+
         return [
-            'id' => $schema->array()
-                ->items( $schema->string() )
-                ->description('An array of up to 50 page UUIDs to publish.')
-                ->required(),
-            'at' => $schema->string()
-                ->description('Schedule publication for a future date/time in ISO 8601 format, e.g., "2026-04-01 12:00:00". Omit to publish immediately.'),
+            'id' => $fields['id'],
+            'lang' => $schema->string()
+                ->description('ISO language code of the language variants to publish, e.g., "de". Omit to publish the source language variants.'),
+            'at' => $fields['at'],
         ];
     }
 
 
     /**
-     * Determine if the tool should be registered.
+     * Publishes the pages or only their language variants if "lang" is passed.
      *
-     * @param Request $request The incoming request to check permissions for.
-     * @return bool TRUE if the tool should be registered, FALSE otherwise.
+     * @param array<string, mixed> $v Validated input
+     * @param Authenticatable|null $user Authenticated user
+     * @return Collection<int, covariant \Aimeos\Cms\Models\Base> Published pages
      */
-    public function shouldRegister( Request $request ) : bool
+    protected function publish( array $v, ?Authenticatable $user ) : Collection
     {
-        return Permission::can( 'page:publish', $request->user() );
+        if( isset( $v['lang'] ) ) {
+            return Variants::publishMany( $v['id'], $v['lang'], $user, $v['at'] ?? null );
+        }
+
+        return parent::publish( $v, $user );
     }
 }

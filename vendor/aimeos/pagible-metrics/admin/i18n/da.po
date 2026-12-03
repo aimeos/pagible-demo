@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Visninger og besøg"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Visninger"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Besøg"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konverteringer"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Varighed af besøg (minutter)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Varighed"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google-søgning: Eksponeringer og klik"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Eksponeringer"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klik"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google-søgning: Klikrate"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Procentdel"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Sidevisninger"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Besøg på siden"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Besøgets varighed (minutter)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google-eksponeringer"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google-klik"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Klikrate på Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Round-trip-tid"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Tid til første byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Første indholdsvisning"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Største indholdsvisning"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaktion til næste visning"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulativ ændring af layout"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Fejl ved hentning af statistik"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Metrikker på siden"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dage"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Ugentlig indsigt"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Henvisningskilder"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Lande"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Sidens hastighed"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google-søgning: Søgeforespørgsler"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Procent"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metrikker"

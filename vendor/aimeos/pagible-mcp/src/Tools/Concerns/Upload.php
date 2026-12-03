@@ -7,7 +7,7 @@
 
 namespace Aimeos\Cms\Tools\Concerns;
 
-use Illuminate\Http\UploadedFile;
+use Aimeos\Cms\Uploads;
 
 
 /**
@@ -16,38 +16,28 @@ use Illuminate\Http\UploadedFile;
 trait Upload
 {
     /**
-     * Passes the file source from the validated input to the callback.
+     * Passes the base64 encoded content from the validated input as upload to the callback.
      *
-     * Base64 encoded content is decoded into a temporary upload which is removed afterwards.
+     * The content is decoded into a temporary upload which is removed afterwards.
      *
-     * @param array<string, mixed> $input Validated input with optional "content", "url" and "name"
-     * @param \Closure $fn Callback receiving the UploadedFile, URL or NULL if no source is given
+     * @param array<string, mixed> $input Validated input with optional "content" and "name"
+     * @param \Closure $fn Callback receiving the UploadedFile or NULL if no content is given
      * @return mixed Result of the callback
-     * @throws \Aimeos\Cms\InvalidException If the content isn't valid base64
+     * @throws \Aimeos\Cms\Exceptions\InvalidInputException If the content isn't valid base64
      * @throws \Throwable Exceptions thrown by the callback
      */
-    protected function source( array $input, \Closure $fn ) : mixed
+    protected function upload( array $input, \Closure $fn ) : mixed
     {
         if( !isset( $input['content'] ) ) {
-            return $fn( $input['url'] ?? null );
+            return $fn( null );
         }
 
         $data = base64_decode( (string) preg_replace( '/^data:[^,]*;base64,/', '', $input['content'], 1 ), true );
 
         if( !$data ) {
-            throw new \Aimeos\Cms\InvalidException( 'Invalid file content, must be base64 encoded' );
+            throw new \Aimeos\Cms\Exceptions\InvalidInputException( 'Invalid file content, must be base64 encoded' );
         }
 
-        if( ( $path = tempnam( sys_get_temp_dir(), 'cms' ) ) === false || file_put_contents( $path, $data ) === false ) {
-            throw new \Aimeos\Cms\Exception( 'Unable to create temporary file' );
-        }
-
-        unset( $data );
-
-        try {
-            return $fn( new UploadedFile( $path, basename( $input['name'] ?? '' ) ?: 'file', null, null, true ) );
-        } finally {
-            @unlink( $path );
-        }
+        return Uploads::upload( $data, basename( $input['name'] ?? '' ) ?: 'file', null, $fn );
     }
 }

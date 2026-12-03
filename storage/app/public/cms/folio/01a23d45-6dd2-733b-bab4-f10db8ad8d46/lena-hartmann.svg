@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Lena Hartmann</title>
+  <desc id="desc">Green circle with the white initials LH</desc>
+  <rect width="160" height="160" fill="#1F7A4D"/>
+  <circle cx="128" cy="32" r="56" fill="#2E9A63"/>
+  <text x="80" y="101" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" letter-spacing="-2" text-anchor="middle">LH</text>
+</svg>

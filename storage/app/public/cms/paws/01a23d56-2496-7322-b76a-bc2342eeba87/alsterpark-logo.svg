@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
+  <title id="title">Alsterpark Vets logo</title>
+  <desc id="desc">Coral circle with a white paw print beside the Alsterpark Vets wordmark</desc>
+  <circle cx="38" cy="40" r="32" fill="#C2412B"/>
+  <path d="M38 38c-5.5 0-11 6-11 11.2 0 3.2 2.3 5 5.2 5 2.4 0 3.7-1.3 5.8-1.3s3.4 1.3 5.8 1.3c2.9 0 5.2-1.8 5.2-5 0-5.2-5.5-11.2-11-11.2z" fill="#FFFFFF"/>
+  <ellipse cx="24.5" cy="34" rx="3.6" ry="4.6" transform="rotate(-20 24.5 34)" fill="#FFFFFF"/>
+  <ellipse cx="32.5" cy="26" rx="3.8" ry="5" fill="#FFFFFF"/>
+  <ellipse cx="43.5" cy="26" rx="3.8" ry="5" fill="#FFFFFF"/>
+  <ellipse cx="51.5" cy="34" rx="3.6" ry="4.6" transform="rotate(20 51.5 34)" fill="#FFFFFF"/>
+  <text x="84" y="52" fill="#16324F" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-size="34" font-weight="600">Alsterpark <tspan fill="#C2412B" font-style="italic" font-weight="400">Vets</tspan></text>
+</svg>

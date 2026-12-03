@@ -1,7 +1,8 @@
 import { computed } from 'vue'
-import { createPinia, setActivePinia } from 'pinia'
 import { useUserStore } from '../../../js/stores'
-import { available, command, commands, execute, has, hint, keydown, register, routes, run, setNavigate, shortcuts, trigger } from '../../../js/shortcuts'
+import { commands, hint } from '../../../js/commands'
+import { available, command, execute, has, keydown, register, run, setNavigate, shortcuts, trigger } from '../../../js/shortcuts'
+import { panels } from '../../../js/routes'
 
 describe('shortcuts', () => {
   const key = (key, opts = {}) => {
@@ -19,11 +20,10 @@ describe('shortcuts', () => {
   }
 
   const all = Object.fromEntries(
-    [...Object.values(commands).flatMap((cmd) => cmd.permission || []), ...Object.keys(routes)].map((perm) => [perm, true])
+    [...Object.values(commands).flatMap((cmd) => cmd.permission || []), 'page:view', 'file:view', 'element:view', 'access:view'].map((perm) => [perm, true])
   )
 
   beforeEach(() => {
-    setActivePinia(createPinia())
     useUserStore().me = { permission: all }
     shortcuts.palette = false
     shortcuts.sheet = false
@@ -48,7 +48,7 @@ describe('shortcuts', () => {
 
   it('navigates only to the routes the user has access to', () => {
     const navigate = cy.stub()
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
     useUserStore().me = { permission: { 'file:view': true } }
 
     key('g')
@@ -175,9 +175,23 @@ describe('shortcuts', () => {
     expect(shortcuts.sheet).to.equal(false)
   })
 
+  it('does not open the shortcut sheet on top of a dialog or menu', () => {
+    overlay('v-overlay v-dialog v-overlay--active', () => {
+      const e = key('?')
+      expect(e.defaultPrevented).to.equal(false)
+    })
+    overlay('v-overlay v-menu v-overlay--active', () => key('?'))
+    expect(shortcuts.sheet).to.equal(false)
+
+    // the open sheet is a dialog itself and closes with the same key
+    shortcuts.sheet = true
+    overlay('v-overlay v-dialog v-overlay--active', () => key('?'))
+    expect(shortcuts.sheet).to.equal(false)
+  })
+
   it('navigates with g followed by p, m, e or u', () => {
     const navigate = cy.stub()
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
 
     key('g')
     expect(key('p').defaultPrevented).to.equal(true)
@@ -197,15 +211,31 @@ describe('shortcuts', () => {
     setNavigate(null)
   })
 
-  it('swallows the key after g and ignores late or unknown keys', () => {
+  it('handles single keys the same if Caps Lock is on', () => {
     const navigate = cy.stub()
     const create = cy.stub()
     const off = register({ create })
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
+
+    key('N')
+    key('G')
+    key('P')
+
+    expect(create).to.have.been.calledOnce
+    expect(navigate).to.have.been.calledOnceWith('page:view')
+    setNavigate(null)
+    off()
+  })
+
+  it('handles unknown keys after g as single keys and ignores late keys', () => {
+    const navigate = cy.stub()
+    const create = cy.stub()
+    const off = register({ create })
+    setNavigate(navigate, panels)
 
     key('g')
-    key('n') // consumed as second key of the sequence
-    expect(create).not.to.have.been.called
+    key('n') // no panel key, so it's handled as single key shortcut
+    expect(create).to.have.been.calledOnce
     expect(navigate).not.to.have.been.called
 
     cy.clock(Date.now())
@@ -221,7 +251,7 @@ describe('shortcuts', () => {
 
   it('does not navigate while a menu is open', () => {
     const navigate = cy.stub()
-    setNavigate(navigate)
+    setNavigate(navigate, panels)
 
     overlay('v-overlay v-menu v-overlay--active', () => {
       key('g')
@@ -354,10 +384,9 @@ describe('shortcuts', () => {
     expect(saving.value).to.equal(false)
   })
 
-  it('formats the key hints of commands and routes', () => {
+  it('formats the key hints of commands', () => {
     expect(hint('save')).to.equal(commands.save.keys.join('+'))
     expect(hint('back')).to.equal('Esc')
-    expect(hint('page:view')).to.equal('G P')
     expect(hint('unknown')).to.equal('')
   })
 

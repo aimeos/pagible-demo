@@ -1,9 +1,13 @@
 import App from '../../js/App.vue'
-import { createPinia, setActivePinia } from 'pinia'
 import { isReactive } from 'vue'
-import { slugify, srcset, toBlob, debounce, locales, txlocales, url } from '../../js/utils'
+import { localeItems, txLocaleItems } from '../../js/options'
+import { url } from '../../js/urls'
+import { toBlob } from '../../js/files'
+import { slugify, debounce } from '../../js/utils'
 import { write, translate, transcribe } from '../../js/ai'
-import { useAppStore, useUserStore, useMessageStore, useLanguageStore, useViewStack } from '../../js/stores'
+import { CHANGED, emit } from '../../js/echo'
+import { apolloClient } from '../../js/graphql'
+import { useUserStore, useMessageStore, useViewStack } from '../../js/stores'
 
 describe('App', () => {
   it('renders v-application', () => {
@@ -13,6 +17,38 @@ describe('App', () => {
       },
     })
     cy.get('.v-application').should('exist')
+  })
+
+  it('restores the stored theme when the user is loaded', () => {
+    cy.mount(App, {
+      global: {
+        mocks: { $route: { path: '/' } },
+      },
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(App).vm
+
+      useUserStore().me = { permission: {}, settings: { app: { theme: 'dark' } } }
+
+      return vm.$nextTick().then(() => {
+        expect(vm.theme.global.name.value).to.equal('dark')
+      })
+    })
+  })
+
+  it('evicts the cached lists on changes made in this tab too', () => {
+    const evict = cy.stub(apolloClient.cache, 'evict')
+
+    cy.mount(App, {
+      global: {
+        mocks: { $route: { path: '/' } },
+      },
+    }).then(() => {
+      emit('page', CHANGED, { id: 'page-1' })
+      emit('file', 'saved', { id: 'file-1' })
+
+      expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'pages' })
+      expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'files' })
+    })
   })
 })
 
@@ -42,10 +78,6 @@ describe('slugify()', () => {
 })
 
 describe('url()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('returns empty string for falsy path', () => {
     expect(url('')).to.equal('')
     expect(url(null)).to.equal('')
@@ -76,28 +108,6 @@ describe('url()', () => {
 
   it('does not proxy relative paths even when proxy is true', () => {
     expect(url('images/photo.jpg', true)).to.equal('/storage/images/photo.jpg')
-  })
-})
-
-describe('srcset()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
-  it('returns empty string for null or undefined', () => {
-    expect(srcset(null)).to.equal('')
-    expect(srcset(undefined)).to.equal('')
-  })
-
-  it('returns empty string for empty object', () => {
-    expect(srcset({})).to.equal('')
-  })
-
-  it('builds srcset from width-path map', () => {
-    const result = srcset({ 400: 'img-400.jpg', 800: 'img-800.jpg' })
-    expect(result).to.include('400w')
-    expect(result).to.include('800w')
-    expect(result).to.include('/storage/img-400.jpg')
   })
 })
 
@@ -133,10 +143,6 @@ describe('debounce()', () => {
 })
 
 describe('viewStack', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('pushes a view onto the stack', () => {
     const viewStack = useViewStack()
     const before = viewStack.stack.length
@@ -151,13 +157,14 @@ describe('viewStack', () => {
     expect(viewStack.stack).to.have.length(before)
   })
 
-  it('keeps mutable detail items reactive in stacked views', () => {
+  it('passes the props to stacked views unchanged', () => {
     const viewStack = useViewStack()
-    const item = { id: 'page-1', content: [] }
+    const initial = { id: 'page-1', content: [] }
 
-    viewStack.openView({ render() { return 'test' } }, { item, stacked: true })
+    viewStack.openView({ render() { return 'test' } }, { initial, stacked: true })
 
-    expect(isReactive(viewStack.stack[0].props.item)).to.be.true
+    expect(viewStack.stack[0].props.initial).to.equal(initial)
+    expect(isReactive(viewStack.stack[0].props.initial)).to.be.false
   })
 
   it('closeView() pops the last view', () => {
@@ -170,13 +177,9 @@ describe('viewStack', () => {
   })
 })
 
-describe('locales()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
+describe('localeItems()', () => {
   it('returns an array of locale entries', () => {
-    const list = locales()
+    const list = localeItems()
     expect(list).to.be.an('array')
     expect(list.length).to.be.greaterThan(0)
     expect(list[0]).to.have.property('value')
@@ -184,32 +187,24 @@ describe('locales()', () => {
   })
 
   it('prepends a None entry when none=true', () => {
-    const list = locales(true)
+    const list = localeItems(true)
     expect(list[0].value).to.be.null
     expect(list[0].title).to.be.a('string')
   })
 })
 
-describe('txlocales()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
+describe('txLocaleItems()', () => {
   it('returns an array', () => {
-    expect(txlocales()).to.be.an('array')
+    expect(txLocaleItems()).to.be.an('array')
   })
 
   it('excludes the current locale', () => {
-    const list = txlocales('en')
+    const list = txLocaleItems('en')
     expect(list.every(item => item.code !== 'en')).to.be.true
   })
 })
 
 describe('write()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('denies without text:write permission', () => {
     const user = useUserStore()
     user.me = { permission: {} }
@@ -228,10 +223,6 @@ describe('write()', () => {
 })
 
 describe('translate()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('denies without text:translate permission', () => {
     const user = useUserStore()
     user.me = { permission: {} }
@@ -248,21 +239,17 @@ describe('translate()', () => {
     })
   })
 
-  it('rejects when target language is missing', (done) => {
+  it('shows an error and resolves null when target language is missing', () => {
     const user = useUserStore()
     user.me = { permission: { 'text:translate': true } }
-    translate(['hello'], '').catch(err => {
-      expect(err.message).to.include('Target language is required')
-      done()
+    return translate(['hello'], '').then(result => {
+      expect(result).to.be.null
+      expect(useMessageStore().queue.some(m => m.color === 'error' && m.text.includes('Target language is required'))).to.be.true
     })
   })
 })
 
 describe('transcribe()', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
   it('denies without audio:transcribe permission', () => {
     const user = useUserStore()
     user.me = { permission: {} }

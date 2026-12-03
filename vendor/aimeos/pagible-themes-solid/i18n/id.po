@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: id\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "solid::business"
+msgstr "Bisnis"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "General contractor"
+msgstr "Kontraktor umum"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Roofing contractor"
+msgstr "Kontraktor atap"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Plumber"
+msgstr "Tukang ledeng"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "House painter"
+msgstr "Tukang cat rumah"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Locksmith"
+msgstr "Tukang kunci"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Moving company"
+msgstr "Jasa pindahan"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "solid::theme"
+msgstr "Tema"

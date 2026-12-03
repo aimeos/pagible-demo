@@ -7,7 +7,8 @@
 namespace Aimeos\Cms\Actions;
 
 use Aimeos\Cms\Models\File;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
+use Aimeos\Cms\PageStatus;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Schema;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,11 +23,11 @@ class Properties
     protected array $propertyCache = [];
 
 
-    public function __invoke( Request $request, Page $page, object $item ) : object
+    public function __invoke( Request $request, PageView $page, object $item ) : object
     {
         $this->propertyCache = [];
 
-        $editor = Permission::can( 'page:view', $request->user() );
+        $editor = Permission::previews( $request->user() );
         $enabled = (bool) ( $item->data->filters ?? true );
         $defaultSort = (string) ( $item->data->order ?? '-created_at' );
         $requestedSort = $enabled ? trim( (string) $request->query( 'sort', '' ) ) : '';
@@ -37,9 +38,7 @@ class Properties
             'property_types' => $schema['property_type']['options'] ?? [],
             'offer_types' => $schema['offer_type']['options'] ?? [],
         ];
-        $propertyTypes = collect( (array) $options->property_types )->pluck( 'value' )
-            ->map( fn( $value ) => strtolower( (string) $value ) )->all();
-        $offerTypes = collect( (array) $options->offer_types )->pluck( 'value' )
+        $values = fn( mixed $list ) => collect( (array) $list )->pluck( 'value' )
             ->map( fn( $value ) => strtolower( (string) $value ) )->all();
 
         [$sort, $sortBy, $sortDir] = match( $requestedSort !== '' ? $requestedSort : $defaultSort ) {
@@ -54,15 +53,13 @@ class Properties
         $city = $enabled ? trim( (string) $request->query( 'city', '' ) ) : '';
         $type = $enabled ? strtolower( trim( (string) $request->query( 'type', '' ) ) ) : '';
         $offer = $enabled ? strtolower( trim( (string) $request->query( 'offer', '' ) ) ) : '';
-        $roomsMin = $enabled && is_numeric( $request->query( 'rooms_min' ) )
-            ? (float) $request->query( 'rooms_min' )
-            : null;
-        $roomsMin = $roomsMin !== null && $roomsMin >= 1 && $roomsMin <= 999 ? $roomsMin : null;
+        $roomsMin = $enabled && is_numeric( $rooms = $request->query( 'rooms_min' ) ) ? (float) $rooms : null;
+        $roomsMin = $roomsMin >= 1 && $roomsMin <= 999 ? $roomsMin : null;
         $availableBy = $enabled ? trim( (string) $request->query( 'available_by', '' ) ) : '';
 
         $city = mb_strlen( $city ) <= 255 ? $city : '';
-        $type = in_array( $type, $propertyTypes, true ) ? $type : '';
-        $offer = in_array( $offer, $offerTypes, true ) ? $offer : '';
+        $type = in_array( $type, $values( $options->property_types ), true ) ? $type : '';
+        $offer = in_array( $offer, $values( $options->offer_types ), true ) ? $offer : '';
         $availableDate = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $availableBy )
             ? \DateTimeImmutable::createFromFormat( '!Y-m-d', $availableBy )
             : false;
@@ -82,6 +79,13 @@ class Properties
             ->contains( fn( $value ) => $value !== null && $value !== '' );
         $columns = ['id', 'tenant_id', 'type', 'path', 'name', 'title', 'content', 'created_at', 'updated_at', 'latest_id', '_lft', 'status'];
         $builder = $this->query( $item, $editor, $sortBy, $sortDir );
+
+        // list the properties in the language of the current page, see "cms.translate.fallback"
+        $page->localize( $builder );
+
+        if( !( $item->data->{'parent-page'}->value ?? null ) ) {
+            $builder->where( 'domain', (string) $page->domain );
+        }
 
         if( !$filtersActive )
         {
@@ -108,7 +112,11 @@ class Properties
         }
 
         $request->attributes->set( 'cms.pagination', $result->currentPage() );
-        $enabled ? $result->appends( array_filter( $filters, fn( $value ) => $value !== null && $value !== '' ) ) : null;
+
+        if( $enabled ) {
+            $result->appends( array_filter( $filters, fn( $value ) => $value !== null && $value !== '' ) );
+        }
+
         $this->attachFiles( $result, $editor );
 
         return (object) [
@@ -120,13 +128,13 @@ class Properties
 
 
     /**
-     * @param LengthAwarePaginator<int, Page>|LengthAwarePaginator<int, Model> $pages
+     * @param LengthAwarePaginator<int, PageView>|LengthAwarePaginator<int, Model> $pages
      */
     protected function attachFiles( LengthAwarePaginator $pages, bool $editor ) : void
     {
         /** @return list<string> */
         $fileIds = function( Model $pageItem ) use ( $editor ) : array {
-            if( !$pageItem instanceof Page ) {
+            if( !$pageItem instanceof PageView ) {
                 return [];
             }
 
@@ -148,7 +156,7 @@ class Properties
             : collect();
 
         $pages->getCollection()->each( function( Model $pageItem ) use ( $files, $fileIds, $editor ) {
-            if( !$pageItem instanceof Page ) {
+            if( !$pageItem instanceof PageView ) {
                 return;
             }
 
@@ -170,7 +178,7 @@ class Properties
     protected function filter( Collection $pages, array $filters, bool $editor ) : Collection
     {
         return $pages->filter( function( Model $pageItem ) use ( $editor, $filters ) {
-            if( !$pageItem instanceof Page ) {
+            if( !$pageItem instanceof PageView ) {
                 return false;
             }
 
@@ -207,7 +215,7 @@ class Properties
     }
 
 
-    protected function property( Page $item, bool $editor ) : ?\stdClass
+    protected function property( PageView $item, bool $editor ) : ?\stdClass
     {
         $cache = $item->getKey();
 
@@ -232,22 +240,22 @@ class Properties
 
     /**
      * @param 'asc'|'desc' $direction
-     * @return Builder<Page>
+     * @return Builder<PageView>
      */
     protected function query( object $item, bool $editor, string $sort, string $direction ) : Builder
     {
         $with = $editor
             ? ['latest' => fn( $query ) => $query->select( 'id', 'tenant_id', 'versionable_id', 'aux' )]
             : [];
-        $builder = Page::where( 'type', 'property' )->with( $with )->orderBy( $sort, $direction );
+        $builder = PageView::where( 'type', 'property' )->with( $with )->orderBy( $sort, $direction );
 
         if( $pid = $item->data->{'parent-page'}->value ?? null ) {
             $builder->whereDescendantOf( $pid );
         }
         if( $editor ) {
-            $builder->whereLatest( ['status' => 1] );
+            $builder->whereLatest( ['status' => PageStatus::Enabled->value] );
         } else {
-            $builder->where( 'status', 1 );
+            $builder->where( 'status', PageStatus::Enabled->value );
         }
 
         return $builder;

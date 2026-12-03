@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: af\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Kyke en besoeke"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Kyke"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Besoeke"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Omskakelings"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Besoekduur (minute)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Duur"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google-soektog: Vertonings en klikke"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Vertonings"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klikke"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google-soektog: Deurkliktempo"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Persentasie"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Bladsykyke"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Bladsybesoeke"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Besoekduur (minute)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google-vertonings"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google-klikke"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google-deurkliktempo"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Heen-en-terug-tyd"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Tyd tot eerste greep"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Eerste inhoudsvertoning"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Grootste inhoudsvertoning"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaksie tot volgende vertoning"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulatiewe uitlegverskuiwing"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Fout met die haal van statistieke"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Bladsymetrieke"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dae"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Weeklikse insigte"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Verwysers"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Lande"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Bladsyspoed"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google-soektog: Navrae"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Persent"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metrieke"

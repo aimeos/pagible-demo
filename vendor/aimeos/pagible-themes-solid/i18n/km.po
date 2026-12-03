@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: km\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "solid::business"
+msgstr "អាជីវកម្ម"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "General contractor"
+msgstr "អ្នកម៉ៅការទូទៅ"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Roofing contractor"
+msgstr "អ្នកម៉ៅការដំបូល"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Plumber"
+msgstr "ជាងទុយោទឹក"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "House painter"
+msgstr "ជាងលាបថ្នាំផ្ទះ"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Locksmith"
+msgstr "ជាងសោ"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Moving company"
+msgstr "ក្រុមហ៊ុនដឹកជញ្ជូនផ្លាស់ទី"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "solid::theme"
+msgstr "រចនាប័ទ្ម"

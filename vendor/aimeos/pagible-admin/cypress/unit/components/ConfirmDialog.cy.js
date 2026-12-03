@@ -1,8 +1,8 @@
-import ConfirmDialog from '../../../js/components/ConfirmDialog.vue'
-import { useConfirmStore } from '../../../js/stores'
+import CmsModal from '../../../js/components/Modal.vue'
+import { confirm } from '../../../js/modal'
 
 describe('ConfirmDialog', () => {
-  const ask = () => useConfirmStore().purge([{ name: 'Home', info: '/home' }], 'Subpages too')
+  const ask = () => confirm.purge([{ name: 'Home', info: '/home' }], 'Subpages too')
 
   beforeEach(() => {
     cy.viewport(1000, 700)
@@ -11,7 +11,7 @@ describe('ConfirmDialog', () => {
   it('lists the items in the standard warning dialog and resolves true on confirm', () => {
     let result
 
-    cy.mount(ConfirmDialog).then(() => {
+    cy.mount(CmsModal).then(() => {
       result = ask()
     })
 
@@ -27,13 +27,27 @@ describe('ConfirmDialog', () => {
 
     cy.get('.v-dialog:visible .btn-confirm').click()
     cy.then(() => result).should('equal', true)
-    cy.get('.v-dialog:visible').should('not.exist')
+    cy.get('.v-dialog.v-overlay--active').should('not.exist')
+  })
+
+  it('shows the action and question of generic confirmations', () => {
+    let result
+
+    cy.mount(CmsModal).then(() => {
+      result = confirm.ask('Rotate', 'Rotate the secret?', [{ name: 'Shop', info: '/hook' }])
+    })
+
+    cy.contains('.v-dialog:visible .v-toolbar-title', 'Rotate').should('exist')
+    cy.contains('.v-dialog:visible', 'Rotate the secret?').should('not.contain', 'permanently deleted')
+    cy.contains('.v-dialog:visible .v-list-item', 'Shop').should('contain', '/hook')
+    cy.contains('.v-dialog:visible .btn-confirm', 'Rotate').click()
+    cy.then(() => result).should('equal', true)
   })
 
   it('resolves false on cancel', () => {
     let result
 
-    cy.mount(ConfirmDialog).then(() => {
+    cy.mount(CmsModal).then(() => {
       result = ask()
     })
 

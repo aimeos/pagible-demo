@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
+"20)) ? 1 : 2;\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Vizualizări și vizite"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Vizualizări"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Vizite"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Conversii"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Durata vizitelor (minute)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Durată"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Căutare Google: Impresii și clicuri"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Impresii"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Clicuri"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Căutare Google: Rata de clic"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Procentaj"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Vizualizări de pagini"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Vizite pe pagină"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Durata vizitei (minute)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Impresii Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Clicuri Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Rata de clic Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Timp dus-întors"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Timpul până la primul octet"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "First Contentful Paint"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Largest Contentful Paint"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaction to Next Paint"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Schimbare cumulată de aspect"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Eroare la preluarea statisticilor"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Metrici de pagină"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Zile"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Perspective săptămânale"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Surse de referință"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Țări"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Viteza paginii"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Căutare Google: Interogări"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Procent"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metrici"

@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Tampilan dan kunjungan"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Tampilan"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Kunjungan"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konversi"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Durasi Kunjungan (menit)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Durasi"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Penelusuran Google: tayangan dan klik"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Tayangan"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klik"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Penelusuran Google: Rasio klik-tayang"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Persentase"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Tampilan Halaman"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Kunjungan Halaman"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Durasi Kunjungan (menit)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Tayangan Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Klik Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Rasio klik-tayang Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Waktu bolak-balik"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Waktu ke byte pertama"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "First Contentful Paint"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Largest Contentful Paint"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaction to Next Paint"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Pergeseran tata letak kumulatif"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Kesalahan saat mengambil metrik"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Metrik halaman"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Hari"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Wawasan Mingguan"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Sumber rujukan"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Negara"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Kecepatan Halaman"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Penelusuran Google: Kueri"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Persen"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metrik"

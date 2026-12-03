@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fa\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "solid::business"
+msgstr "کسب‌وکار"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "General contractor"
+msgstr "پیمانکار عمومی"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Roofing contractor"
+msgstr "پیمانکار سقف‌سازی"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Plumber"
+msgstr "لوله‌کش"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "House painter"
+msgstr "نقاش ساختمان"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Locksmith"
+msgstr "قفل‌ساز"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Moving company"
+msgstr "شرکت اسباب‌کشی"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "solid::theme"
+msgstr "پوسته"

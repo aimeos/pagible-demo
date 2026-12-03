@@ -8,15 +8,13 @@
 namespace Aimeos\Cms\Tools;
 
 use Aimeos\Cms\Permission;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
-use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Request;
 
@@ -24,21 +22,21 @@ use Laravel\Mcp\Request;
 #[IsReadOnly]
 #[Name('get-page')]
 #[Title('Get a page by ID or path')]
-#[Description('Retrieves a single page by its ID or URL path. Returns the full page data including its frontend restriction state, content, meta, config, and URL. Callers with page:access also receive the immediate access values. The returned latest_id identifies the version you read — pass it back to save-page so concurrent edits are merged instead of overwritten.')]
+#[Description('Retrieves a single page by its ID or URL path. Returns the full page data including its frontend restriction state, content, meta, config, and URL. Pass lang to get another language variant, otherwise the source language variant is returned. The variants list contains each language with its state (current, stale = source changed since, trashed, or missing). Callers with page:access also receive the immediate access values. The returned latest_id identifies the version you read — pass it back to save-page so concurrent edits are merged instead of overwritten.')]
 class GetPage extends Tool
 {
+    protected const PERMISSIONS = ['page:view'];
+
+
     /**
      * Handle the tool request.
      */
-    public function handle( Request $request ): \Laravel\Mcp\ResponseFactory
+    protected function run( Request $request ) : \Laravel\Mcp\ResponseFactory
     {
-        if( !Permission::can( 'page:view', $request->user() ) ) {
-            throw new \Aimeos\Cms\Exception( 'Insufficient permissions' );
-        }
-
         $v = $request->validate([
             'id' => 'nullable|string|max:36',
             'path' => 'nullable|string|max:255',
+            'lang' => 'nullable|string|max:10',
         ] );
 
         if( ( $v['id'] ?? null ) === null && ( $v['path'] ?? null ) === null ) {
@@ -47,66 +45,37 @@ class GetPage extends Tool
 
         $canAccess = Permission::can( 'page:access', $request->user() );
         $with = [
-            'latest' => fn( $q ) => $q->select( [...Version::SELECT_COLUMNS, 'aux', 'publish_at', 'created_at'] ),
+            'latest' => fn( $q ) => $q->select( Version::columns( 'aux', 'created_at' ) ),
         ];
 
         if( $canAccess ) {
             $with['access'] = fn( $q ) => $q->select( 'page_id', 'tenant_id', 'value' );
         }
 
-        $query = Page::withTrashed()
-            ->select( 'id', 'tenant_id', 'parent_id', 'latest_id', 'created_at', 'deleted_at' )
+        $query = PageView::withTrashed()
+            ->select( 'id', 'variant_id', 'tenant_id', 'parent_id', 'lang', 'source', 'stale', 'latest_id', 'created_at', 'deleted_at', 'variant_deleted_at' )
             ->withCount( 'access' )
             ->with( $with );
 
-        if( !empty( $v['id'] ) ) {
-            $page = $query->find( $v['id'] );
-        } else {
-            $page = $query->where( 'path', $v['path'] ?? '' )->first();
+        if( !empty( $v['lang'] ) ) {
+            $query->language( $v['lang'], true );
+        } elseif( empty( $v['id'] ) ) {
+            $query->allVariants(); // path of any language
         }
 
-        if( !$page ) {
-            return Response::structured( ['error' => 'Page not found.'] );
-        }
+        /** @var PageView $page */
+        $page = !empty( $v['id'] )
+            ? $query->findOrFail( $v['id'] )
+            : $query->where( 'path', $v['path'] ?? '' )->firstOrFail();
 
-        /** @var Page $page */
-        $version = $page->latest;
-        $vdata = $version?->data;
-        $vaux = $version?->aux;
-
-        $data = [
-            'id' => $page->id,
-            'restricted' => $page->restricted(),
-            'latest_id' => $page->latest_id,
-            'parent_id' => $page->parent_id,
-            'deleted' => $page->trashed(),
-            'lang' => $version->lang ?? '',
-            'editor' => $version->editor ?? '',
-            'tag' => $vdata->tag ?? '',
-            'path' => $vdata->path ?? '',
-            'domain' => $vdata->domain ?? '',
-            'to' => $vdata->to ?? '',
-            'name' => $vdata->name ?? '',
-            'title' => $vdata->title ?? '',
-            'type' => $vdata->type ?? '',
-            'theme' => $vdata->theme ?? '',
-            'status' => $vdata->status ?? 0,
-            'cache' => $vdata->cache ?? 0,
-            'content' => $vaux->content ?? [],
-            'meta' => $vaux->meta ?? new \stdClass(),
-            'config' => $vaux->config ?? new \stdClass(),
-            'published' => $version->published ?? false,
-            'publish_at' => $version->publish_at ?? null,
-            'created_at' => $page->created_at?->format( 'Y-m-d H:i:s' ),
-            'updated_at' => $version?->created_at?->format( 'Y-m-d H:i:s' ),
-            'url' => route( 'cms.page', ( config( 'cms.multidomain' ) ? [
-                'domain' => ( $vdata->domain ?? null ) ?: request()->getHost(),
-            ] : [] ) + ['path' => $vdata->path ?? ''] ),
-        ];
+        $data = ['restricted' => $page->restricted()] + Presenter::page( $page );
 
         if( $canAccess ) {
             $data['access'] = $page->accessValues();
         }
+
+        $id = (string) $page->id;
+        $data['variants'] = PageView::variantLists( [$id => (string) $page->source] )[$id];
 
         return Response::structured( $data );
     }
@@ -124,18 +93,8 @@ class GetPage extends Tool
                 ->description('The UUID of the page to retrieve.'),
             'path' => $schema->string()
                 ->description('The URL path of the page to retrieve, e.g., "blog/my-article".'),
+            'lang' => $schema->string()
+                ->description('ISO language code of the language variant to retrieve, e.g., "de". Omit to get the source language variant.'),
         ];
-    }
-
-
-    /**
-     * Determine if the tool should be registered.
-     *
-     * @param Request $request The incoming request to check permissions for.
-     * @return bool TRUE if the tool should be registered, FALSE otherwise.
-     */
-    public function shouldRegister( Request $request ) : bool
-    {
-        return Permission::can( 'page:view', $request->user() );
     }
 }

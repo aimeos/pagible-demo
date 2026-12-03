@@ -7,8 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Element;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
@@ -20,7 +19,7 @@ use Illuminate\Support\Str;
 class PremiumDemo extends AbstractDemo
 {
     /** @var array<string, string> Meta descriptions keyed by page path */
-    private const DESCRIPTIONS = [
+    protected const DESCRIPTIONS = [
         'collection' => 'Explore Stillform Beam One, Dial One, and Dock One: calm, repairable technology designed for focused rooms and long daily use.',
         'studio' => 'Meet the Stillform team and see how industrial design, electronics, materials, and repairability shape every product.',
         'journal' => 'Read Stillform Journal notes on physical interfaces, adaptive light, repairable electronics, and designing calmer technology.',
@@ -39,7 +38,7 @@ class PremiumDemo extends AbstractDemo
      *
      * @var array<string, array{0: string, 1: string, 2: string}>
      */
-    private const PHOTOS = [
+    protected const PHOTOS = [
         'beam' => ['photo-1507473885765-e6ed057f782c', 'Beam One task light', 'Minimal task light casting a warm pool of light across a quiet workspace'],
         'detail' => ['photo-1523275335684-37898b6baf30', 'Precision control detail', 'Close view of a precisely machined metal control and its tactile markings'],
         'dial' => ['photo-1765805914125-56fce216cd1b', 'Dial One product detail', 'Black desktop control with a large illuminated rotary dial and physical shortcut buttons'],
@@ -58,18 +57,16 @@ class PremiumDemo extends AbstractDemo
 
     private string $element;
     private string $logoFile;
-    /** @var array<string, string> File IDs for fixed-ratio slideshow images */
-    private array $slideImages = [];
 
 
     /**
      * Creates the design journal and its articles below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @param string $journalId Journal page ID referenced by listing elements
      * @return static Same object for fluent calls
      */
-    protected function addBlog( Page $home, string $journalId ) : static
+    protected function addBlog( PageView $home, string $journalId ) : static
     {
         $journal = $this->page( [
             'id' => $journalId,
@@ -285,10 +282,10 @@ class PremiumDemo extends AbstractDemo
     /**
      * Creates the contact page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addContact( Page $home ) : static
+    protected function addContact( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -333,10 +330,10 @@ class PremiumDemo extends AbstractDemo
     /**
      * Creates the product support pages below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addDocs( Page $home ) : static
+    protected function addDocs( PageView $home ) : static
     {
         $support = $this->page( [
             'lang' => 'en',
@@ -479,10 +476,10 @@ class PremiumDemo extends AbstractDemo
     /**
      * Creates the product collection page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addProducts( Page $home ) : static
+    protected function addProducts( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -496,10 +493,10 @@ class PremiumDemo extends AbstractDemo
                 'title' => 'Three tools. One quieter workspace.',
                 'subtitle' => 'The Stillform collection',
                 'text' => 'Each product solves one repeated part of the working day, then gets out of the way. Built from serviceable modules and finished to sit comfortably in a room for years.',
-                'url' => '#products',
-                'button' => 'Choose a product',
-                'url-alternative' => '/support',
-                'button-alternative' => 'Check compatibility',
+                'buttons' => [
+                    ['label' => 'Choose a product', 'url' => '#products'],
+                    ['label' => 'Check compatibility', 'url' => '/support'],
+                ],
                 'files' => [
                     ['id' => $this->img( 'beam' ), 'type' => 'file'],
                     ['id' => $this->img( 'dial' ), 'type' => 'file'],
@@ -587,10 +584,10 @@ class PremiumDemo extends AbstractDemo
     /**
      * Creates the studio page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addStudio( Page $home ) : static
+    protected function addStudio( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -659,24 +656,6 @@ class PremiumDemo extends AbstractDemo
 
 
     /**
-     * Creates an article lead element with the file reference used by previews.
-     *
-     * @param string $title Article title
-     * @param string $text Article introduction
-     * @param string $fileId Cover file ID
-     * @return array<string, mixed> Article content element
-     */
-    protected function article( string $title, string $text, string $fileId ) : array
-    {
-        return ['id' => Utils::uid(), 'type' => 'article', 'group' => 'main', 'files' => [$fileId], 'data' => [
-            'title' => $title,
-            'file' => ['id' => $fileId, 'type' => 'file'],
-            'text' => $text,
-        ]];
-    }
-
-
-    /**
      * Creates a closing product call to action for a journal article.
      *
      * @param string $title Hero title
@@ -689,10 +668,10 @@ class PremiumDemo extends AbstractDemo
             'title' => $title,
             'subtitle' => 'Stillform',
             'text' => $text,
-            'url' => '/collection',
-            'button' => 'Explore the collection',
-            'url-alternative' => '/journal',
-            'button-alternative' => 'Back to the journal',
+            'buttons' => [
+                ['label' => 'Explore the collection', 'url' => '/collection'],
+                ['label' => 'Back to the journal', 'url' => '/journal'],
+            ],
         ]];
     }
 
@@ -704,40 +683,12 @@ class PremiumDemo extends AbstractDemo
      */
     protected function element() : string
     {
-        if( !isset( $this->element ) )
-        {
-            $cards = [
-                ['title' => 'Products', 'text' => "- [Collection](/collection)\n- [Beam One](/collection#products)\n- [Dial One](/collection#products)\n- [Dock One](/collection#products)"],
-                ['title' => 'Company', 'text' => "- [Studio](/studio)\n- [Journal](/journal)\n- [Contact](/contact)"],
-                ['title' => 'Support', 'text' => "- [Product support](/support)\n- [Set up Beam One](/support/beam-one)\n- [Care and repair](/support/care-and-repair)"],
-                ['title' => 'Contact', 'text' => "- [General enquiries](/contact)\n- [orders@stillform.example](mailto:orders@stillform.example)\n- [trade@stillform.example](mailto:trade@stillform.example)\n- [support@stillform.example](mailto:support@stillform.example)"],
-            ];
-
-            $element = Element::forceCreate( [
-                'lang' => 'en',
-                'type' => 'cards',
-                'name' => 'Stillform footer',
-                'data' => ['type' => 'cards', 'data' => ['title' => 'Stillform', 'cards' => $cards]],
-                'editor' => 'demo',
-            ] );
-
-            $version = $element->versions()->forceCreate( [
-                'lang' => 'en',
-                'data' => [
-                    'lang' => 'en',
-                    'type' => 'cards',
-                    'name' => 'Stillform footer',
-                    'data' => ['title' => 'Stillform', 'cards' => $cards],
-                ],
-                'editor' => 'demo',
-            ] );
-
-            $element->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-            $element->publish( $version );
-            $this->element = (string) $element->refresh()->id;
-        }
-
-        return $this->element;
+        return $this->element ??= $this->saveElement( 'cards', 'Stillform footer', ['title' => 'Stillform', 'cards' => [
+            ['title' => 'Products', 'text' => "- [Collection](/collection)\n- [Beam One](/collection#products)\n- [Dial One](/collection#products)\n- [Dock One](/collection#products)"],
+            ['title' => 'Company', 'text' => "- [Studio](/studio)\n- [Journal](/journal)\n- [Contact](/contact)"],
+            ['title' => 'Support', 'text' => "- [Product support](/support)\n- [Set up Beam One](/support/beam-one)\n- [Care and repair](/support/care-and-repair)"],
+            ['title' => 'Contact', 'text' => "- [General enquiries](/contact)\n- [orders@stillform.example](mailto:orders@stillform.example)\n- [trade@stillform.example](mailto:trade@stillform.example)\n- [support@stillform.example](mailto:support@stillform.example)"],
+        ]] );
     }
 
 
@@ -756,9 +707,9 @@ class PremiumDemo extends AbstractDemo
      * Creates the Stillform home page and returns it.
      *
      * @param string $journalId Journal page ID referenced by listing elements
-     * @return Page Home page
+     * @return PageView Home page
      */
-    protected function home( string $journalId ) : Page
+    protected function home( string $journalId ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -766,27 +717,17 @@ class PremiumDemo extends AbstractDemo
 
         $config = [
             'website' => Validation::entry( 'website', ['title' => 'Stillform'], 'config' ),
-            'logo' => [
-                'type' => 'logo',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-            'logo-alternative' => [
-                'type' => 'logo-alternative',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-        ];
+        ] + $this->logos( $logoId );
 
         $content = [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Technology, made to belong',
                 'subtitle' => 'Stillform — quiet tools for focused rooms',
                 'text' => 'We design useful connected objects with precise physical controls, repairable construction, and no demand for more attention than the task deserves.',
-                'url' => '/collection',
-                'button' => 'Explore the collection',
-                'url-alternative' => '/studio',
-                'button-alternative' => 'Visit the studio',
+                'buttons' => [
+                    ['label' => 'Explore the collection', 'url' => '/collection'],
+                    ['label' => 'Visit the studio', 'url' => '/studio'],
+                ],
                 'files' => [
                     ['id' => $this->img( 'beam' ), 'type' => 'file'],
                     ['id' => $this->img( 'dial' ), 'type' => 'file'],
@@ -849,87 +790,7 @@ class PremiumDemo extends AbstractDemo
             ], 'meta' ),
         ];
 
-        $page = Page::forceCreate( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Stillform | Technology, Made to Belong',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 5,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => 'en',
-            'data' => [
-                'name' => 'Home',
-                'title' => 'Stillform | Technology, Made to Belong',
-                'path' => '',
-                'tag' => 'root',
-                'domain' => '',
-                'theme' => $this->theme,
-                'status' => 1,
-                'cache' => 5,
-            ],
-            'aux' => [
-                'config' => $config,
-                'meta' => $meta,
-                'content' => $content,
-            ],
-            'editor' => 'demo',
-        ] );
-
-        $version->files()->attach( array_unique( array_merge( [$fileId], $this->ids( $config ), $this->ids( $content ), $this->ids( $meta ) ) ) );
-        $version->elements()->attach( $elementId );
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
-    }
-
-
-    /**
-     * Returns file IDs referenced anywhere in the given data.
-     *
-     * @param mixed $value Content or metadata
-     * @return array<int, string> File IDs
-     */
-    protected function ids( mixed $value ) : array
-    {
-        $ids = [];
-
-        if( is_array( $value ) )
-        {
-            if( ( $value['type'] ?? null ) === 'file' && is_string( $value['id'] ?? null )
-                && !isset( $value['data'] ) && !isset( $value['group'] )
-            ) {
-                $ids[] = $value['id'];
-            }
-
-            foreach( $value as $item ) {
-                $ids = array_merge( $ids, $this->ids( $item ) );
-            }
-        }
-
-        return $ids;
-    }
-
-
-    /**
-     * Returns the file ID for a curated demo photo.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function img( string $key ) : string
-    {
-        [$photo, $name, $desc] = self::PHOTOS[$key];
-        return $this->image( $photo, $name, $desc );
+        return $this->saveRoot( 'Stillform | Technology, Made to Belong', $config, $meta, $content, $elementId, $fileId );
     }
 
 
@@ -977,56 +838,21 @@ SVG;
      *
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
-     * @param Page $parent Parent page
+     * @param PageView $parent Parent page
      * @param array<int, string> $fileIds Additional file IDs to attach
      * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
-     * @return Page Created page
+     * @return PageView Created page
      */
-    protected function page( array $data, array $content, Page $parent, array $fileIds = [], array $meta = [] ) : Page
+    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
-        $description = self::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
 
-        $meta = $data['meta'] ?? $meta ?: [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => $description,
-                'keywords' => 'Stillform, design technology, repairable electronics, industrial design, calm technology',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => $data['title'] ?? '',
-                'description' => $description,
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
+        $footer = [
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $content[] = ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'];
-
-        $page = Page::forceCreate( $data + [
-            'theme' => $this->theme,
-            'editor' => 'demo',
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-        $page->appendToNode( $parent )->save();
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => $data['lang'] ?? 'en',
-            'data' => array_diff_key( $data, ['content' => 1, 'meta' => 1, 'id' => 1] ) + [
-                'domain' => '',
-                'theme' => $this->theme,
-            ],
-            'aux' => ['meta' => $meta, 'content' => $content],
-            'editor' => 'demo',
-        ] );
-
-        $version->elements()->attach( $elementId );
-        $version->files()->attach( array_unique( array_merge( [$fileId], $fileIds, $this->ids( $content ), $this->ids( $meta ) ) ) );
-
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
+        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Stillform, design technology, repairable electronics, industrial design, calm technology', $fileIds, $meta );
     }
 
 
@@ -1054,24 +880,6 @@ SVG;
      */
     protected function slideImg( string $key ) : string
     {
-        if( !isset( $this->slideImages[$key] ) )
-        {
-            [$photo, $name, $desc] = self::PHOTOS[$key];
-            $base = 'https://images.unsplash.com/' . $photo;
-            $url = fn( int $w, int $h ) => $base . '?w=' . $w . '&h=' . $h . '&q=80&fm=jpg&fit=crop';
-
-            $data = [
-                'mime' => 'image/jpeg',
-                'lang' => 'en',
-                'name' => $name,
-                'path' => $url( 1500, 750 ),
-                'previews' => ['500' => $url( 500, 250 ), '1000' => $url( 1000, 500 )],
-                'description' => ['en' => $desc],
-            ];
-
-            $this->slideImages[$key] = $this->saveFile( $data, published: true );
-        }
-
-        return $this->slideImages[$key];
+        return $this->cropped( $key, 1500, 750, true );
     }
 }

@@ -54,8 +54,32 @@ describe('AsideCount', () => {
     cy.get('.v-list-item--active').should('exist')
   })
 
+  it('exposes the toggle state of the list items', () => {
+    mountWithData({ type: { heading: 2 } })
+    cy.get('.v-list-item[role="button"]').last().should('have.attr', 'aria-pressed', 'false')
+      .click({ force: true })
+    cy.get('.v-list-item[role="button"]').last().should('have.attr', 'aria-pressed', 'true')
+  })
+
   it('renders nothing visible when the side store is empty', () => {
     mountWithData({})
     cy.get('.v-list-group').should('not.exist')
   })
+
+  it('keeps groups open by key when other groups are added', () => {
+    cy.mount(AsideCount).then(({ wrapper }) => {
+      const side = useSideStore()
+      const vm = wrapper.findComponent(AsideCount).vm
+
+      side.store = { mmm: { a: 1 } }
+      return vm.$nextTick().then(() => {
+        vm.open = []
+        side.store = { aaa: { b: 2 }, mmm: { a: 1 } }
+        return vm.$nextTick()
+      }).then(() => {
+        expect(vm.open).to.deep.equal(['aaa'])
+      })
+    })
+  })
 })
+

@@ -1,80 +1,44 @@
 /** @license MIT, https://opensource.org/license/mit */
 
-import { markRaw } from 'vue'
-import { debounce, safeParse, sanitize } from './utils'
+import { reverb } from './config'
 
 let echoPromise = null
 let echoInstance = null
-let idleTimer = null
-let activeChannels = 0
+let joined = [] // content types whose channels are joined
 let tenant = ''
+let failures = 0 // number of consecutive failures to load the Echo libraries
+let retryAt = 0 // time when loading the Echo libraries is tried again
+let retryTimer = null // joins the requested channels again after a failure
 
-const IDLE_TIMEOUT = 5 * 60 * 1000
+const RETRY_DELAY = 30 * 1000
+const RETRY_MAX = 10 * 60 * 1000
 
-// Active subscriber callbacks, notified with (null, RECONNECT) after the socket reconnects
-// so views can re-sync state that changed while the connection was down.
-const subscriptions = new Set()
+// Listeners per content type, called with (data, action) for remote and local changes
+const listeners = new Map()
 
-// Synthetic action delivered to every subscriber when the websocket reconnects.
+// Synthetic action emitted for every joined type when the websocket reconnects.
 export const RECONNECT = 'reconnect'
 
+// Local action emitted by the detail views after saving or publishing an item in this tab,
+// its data is a copy of the item.
+export const CHANGED = 'changed'
+
 // Actions broadcast on the per-type channel, named '{type}.{action}'. Lists patch the row in
-// place for PATCH_ACTIONS and reload for the structural ones. 'bulk' carries many ids at once
-// and patches every listed row (see listEcho).
+// place for PATCH_ACTIONS and reload for the structural ones. Events changing several items at
+// once carry "ids" instead of "id" and patch every listed row (see listEcho). VARIANT_ACTIONS are
+// only sent for several pages at once, e.g. after translating or ignoring language variants.
 export const PATCH_ACTIONS = ['saved', 'published', 'restored', 'dropped']
-export const LIST_ACTIONS = [...PATCH_ACTIONS, 'bulk', 'added', 'moved', 'purged']
+export const VARIANT_ACTIONS = ['translated', 'source', 'ignored']
+export const LIST_ACTIONS = [...PATCH_ACTIONS, 'added', 'moved', 'purged', ...VARIANT_ACTIONS]
 
-function resetIdleTimer() {
-  clearTimeout(idleTimer)
-  idleTimer = null
-  if (activeChannels === 0 && echoPromise) {
-    idleTimer = setTimeout(() => {
-      if (activeChannels === 0) {
-        disconnect()
-      }
-    }, IDLE_TIMEOUT)
-  }
+/**
+ * Returns the time to wait before loading the Echo libraries again after the given number of failures
+ */
+export function backoff(count) {
+  return count > 0 ? Math.min(RETRY_DELAY * 2 ** (count - 1), RETRY_MAX) : 0
 }
 
-function getEcho() {
-  const node = document.querySelector('#app')
-  if (!node?.dataset?.reverb) return Promise.resolve(null)
-
-  clearTimeout(idleTimer)
-  idleTimer = null
-
-  if (!echoPromise) {
-    echoPromise = Promise.all([import('laravel-echo'), import('pusher-js')])
-      .then(([{ default: Echo }, pusherModule]) => {
-        const Pusher = pusherModule.default || pusherModule
-        const config = safeParse(node.dataset.reverb)
-        tenant = config.tenant ?? ''
-        echoInstance = new Echo({
-          Pusher,
-          broadcaster: 'reverb',
-          key: config.key,
-          wsHost: config.host,
-          wsPort: config.port,
-          wssPort: config.port,
-          forceTLS: config.scheme === 'https',
-          enabledTransports: ['ws', 'wss']
-        })
-        bindReconnect(echoInstance)
-        return echoInstance
-      })
-      .catch((err) => {
-        console.warn('Laravel Echo not available:', err.message)
-        delete node.dataset.reverb
-        echoPromise = null
-        echoInstance = null
-        return null
-      })
-  }
-
-  return echoPromise
-}
-
-// Re-sync subscribers after an automatic reconnect: pusher fires 'connected' again once the
+// Re-sync listeners after an automatic reconnect: pusher fires 'connected' again once the
 // dropped socket comes back; the first 'connected' is the initial connect, so only later ones
 // signal a reconnect during which events may have been missed.
 export function bindReconnect(echo, reconnect = resync) {
@@ -86,24 +50,82 @@ export function bindReconnect(echo, reconnect = resync) {
   })
 }
 
+/**
+ * Builds the private per-type channel name for a content type. The tenant segment is omitted
+ * when there is no active tenant (single-tenant setup), matching the server's Channel helper -
+ * an empty segment would not match the {tenant} wildcard.
+ */
+export function channelName(contentType, t = tenant) {
+  return t ? `cms.${t}.${contentType}` : `cms.${contentType}`
+}
+
+/**
+ * Joins the channels of the passed content types for the whole session and emits their events
+ * to the listeners. The channels joined before are left.
+ */
+export async function connect(types) {
+  joined.forEach((type) => echoInstance?.leave(channelName(type)))
+  joined = types
+
+  const echo = types.length ? await getEcho() : null
+  // the connection may have been closed or other types joined while the libraries were loading
+  if (!echo || echo !== echoInstance || joined !== types) return
+
+  types.forEach((type) => {
+    const channel = echo.private(channelName(type))
+    LIST_ACTIONS.forEach((action) => channel.listen(`.${type}.${action}`, (data) => emit(type, action, data)))
+  })
+}
+
 export async function disconnect() {
-  clearTimeout(idleTimer)
-  idleTimer = null
-  activeChannels = 0
-  subscriptions.clear()
+  clearTimeout(retryTimer)
+  retryTimer = null
+  joined = []
   const pending = echoPromise
   echoPromise = null
   echoInstance = null
   const echo = await pending
   if (echo) {
-    try { echo.connector?.pusher?.disconnect() } catch {}
+    try { echo.connector?.pusher?.disconnect() } catch { /* the connection may already be closed */ }
     echo.disconnect()
   }
 }
 
 /**
+ * Calls the listeners of the content type with the data and action
+ */
+export function emit(type, action, data = null) {
+  for (const fn of [...(listeners.get(type) || [])]) {
+    // isolate listeners so one that throws can't skip the rest
+    try {
+      fn(data, action)
+    } catch (err) {
+      console.warn('Change listener failed:', err)
+    }
+  }
+}
+
+/**
+ * Adds a listener for the changes of the content type and returns a function removing it
+ */
+export function on(type, fn) {
+  if (!listeners.has(type)) listeners.set(type, new Set())
+  listeners.get(type).add(fn)
+
+  return () => listeners.get(type)?.delete(fn)
+}
+
+/**
+ * Returns if realtime updates are configured and the Echo libraries haven't failed to load recently.
+ * After a failure, e.g. a chunk not available during a deployment, loading them is tried again later.
+ */
+export function realtime() {
+  return Date.now() >= retryAt && !!reverb()
+}
+
+/**
  * Subscribes again to the private channels whose authorization failed, e.g. after a reconnect
- * while the session was expired, and lets the subscribers reload the events they missed.
+ * while the session was expired, and lets the listeners reload the events they missed.
  */
 export function resubscribe(echo = echoInstance) {
   const pusher = echo?.connector?.pusher
@@ -117,6 +139,14 @@ export function resubscribe(echo = echoInstance) {
 }
 
 /**
+ * Notifies the listeners of the joined types that the socket reconnected and they may have
+ * missed events. Exposed for testing.
+ */
+export function resync(types = joined) {
+  types.forEach((type) => emit(type, RECONNECT))
+}
+
+/**
  * Current socket id of the open websocket connection, or '' when not connected.
  * Sent as the X-Socket-ID header so the server can exclude this tab via toOthers().
  */
@@ -124,163 +154,57 @@ export function socketId() {
   return echoInstance?.socketId?.() || ''
 }
 
-export function setupEcho(vm, type, onEvent, actions = LIST_ACTIONS, connect = subscribe) {
-  const promise = Array.isArray(type)
-    ? Promise.allSettled(type.map((name) => connect(name, (event, action) => onEvent(event, action, name), actions)))
-        .then((results) => {
-          const cleanups = results.filter((result) => result.status === 'fulfilled').map((result) => result.value)
-          const failed = results.find((result) => result.status === 'rejected')
+function getEcho() {
+  if (!realtime()) return Promise.resolve(null)
 
-          if (failed) {
-            cleanups.forEach((cleanup) => cleanup?.())
-            throw failed.reason
-          }
+  const config = reverb()
 
-          return () => cleanups.forEach((cleanup) => cleanup?.())
+  if (!echoPromise) {
+    const pending = Promise.all([import('laravel-echo'), import('pusher-js')])
+      .then(([{ default: Echo }, pusherModule]) => {
+        const Pusher = pusherModule.default || pusherModule
+        tenant = config.tenant ?? ''
+        const echo = new Echo({
+          Pusher,
+          broadcaster: 'reverb',
+          key: config.key,
+          wsHost: config.host,
+          wsPort: config.port,
+          wssPort: config.port,
+          forceTLS: config.scheme === 'https',
+          enabledTransports: ['ws', 'wss']
         })
-    : connect(type, onEvent, actions)
+        bindReconnect(echo)
+        failures = 0
 
-  const pending = markRaw(promise
-    .then((cleanup) => {
-      if (vm.echoPromise !== pending || vm.destroyed) return cleanup
+        // disconnect() closes the instance it waited for, which mustn't become the current one then
+        if (echoPromise === pending) {
+          echoInstance = echo
+        }
+        return echo
+      })
+      .catch((err) => {
+        console.warn('Laravel Echo not available:', err.message)
+        const delay = backoff(++failures)
+        retryAt = Date.now() + delay
 
-      vm.echoCleanup = cleanup
-      vm.echoPromise = null
-      return null
-    })
-    .catch((error) => {
-      if (vm.echoPromise === pending) vm.echoPromise = null
-      console.warn('Echo subscription failed:', error)
-      return null
-    }))
+        if (echoPromise === pending) {
+          echoPromise = null
+          echoInstance = null
 
-  vm.echoPromise = pending
-}
+          // realtime() is enabled again after the delay, so the channels requested last must be joined then
+          clearTimeout(retryTimer)
+          retryTimer = setTimeout(() => {
+            retryTimer = null
+            retryAt = 0 // the timer may fire slightly before retryAt
+            connect(joined)
+          }, delay)
+        }
+        return null
+      })
 
-export function cleanEcho(vm) {
-  vm.reloadDebounced?.cancel()
-  vm.reloadDebounced = null
-
-  if (vm.echoCleanup) {
-    vm.echoCleanup()
-  } else if (vm.echoPromise) {
-    vm.echoPromise.then((cleanup) => cleanup?.())
+    echoPromise = pending
   }
-  vm.echoCleanup = null
-  vm.echoPromise = null
-}
 
-export async function subscribe(contentType, callback, actions = LIST_ACTIONS) {
-  const echo = await getEcho()
-  if (!echo) return null
-
-  activeChannels++
-  const name = channelName(contentType)
-  const channel = echo.private(name)
-  // track each handler so cleanup removes only this subscriber's listeners: the per-type
-  // channel is shared by the list/tree and any open detail view of the same type, so leaving
-  // the whole channel would tear out the other's listeners
-  const handlers = actions.map((action) => {
-    const event = `.${contentType}.${action}`
-    const handler = (data) => callback(data, action)
-    channel.listen(event, handler)
-    return [event, handler]
-  })
-  subscriptions.add(callback)
-
-  return () => {
-    handlers.forEach(([event, handler]) => channel.stopListening(event, handler))
-    subscriptions.delete(callback)
-    activeChannels = Math.max(0, activeChannels - 1)
-    resetIdleTimer()
-  }
-}
-
-/**
- * Builds the private per-type channel name for a content type (list/tree and detail views share
- * it). The tenant segment is omitted when there is no active tenant (single-tenant setup),
- * matching the server's Channel helper - an empty segment would not match the {tenant} wildcard.
- */
-export function channelName(contentType, t = tenant) {
-  return t ? `cms.${t}.${contentType}` : `cms.${contentType}`
-}
-
-/**
- * Notifies every active subscriber that the socket reconnected and they may have missed events,
- * by invoking each callback with (null, RECONNECT). Exposed for testing.
- */
-export function resync(subs = subscriptions) {
-  subs.forEach((callback) => {
-    // isolate subscribers so one that throws can't skip the rest
-    try {
-      callback(null, RECONNECT)
-    } catch (err) {
-      console.warn('Echo resync subscriber failed:', err)
-    }
-  })
-}
-
-/**
- * Builds the in-place row update a list/tree view applies from a patch event.
- */
-export function eventPatch(event) {
-  return {
-    ...sanitize(event.data),
-    id: event.id,
-    published: event.published,
-    deleted_at: event.deleted_at,
-    publish_at: event.publish_at,
-    updated_at: event.updated_at,
-    editor: event.editor,
-    latest_id: event.latest_id
-  }
-}
-
-/**
- * Builds the in-place row update for one id of a coalesced bulk-edit event: the already-sanitized
- * shared fields (the same object for every id, so sanitize once and pass it in) plus that id's new
- * latest version id. The bulk payload (ids, latest map, shared data) mirrors what the bulk mutation
- * returns, so this is the broadcast counterpart of the editor's own response patch.
- */
-export function bulkPatch(data, event, id) {
-  return {
-    ...data,
-    id,
-    editor: event.editor,
-    latest_id: event.latest?.[id]
-  }
-}
-
-/**
- * Routes a per-type channel event for a list/tree view: a reconnect or a structural change flags
- * the list for reload, a single-item patch action updates the row in place, and a bulk event
- * patches every row it lists via patchItems() in a single pass over the loaded rows (O(rows), not
- * O(ids x rows)). The originating tab is already excluded server-side via toOthers(), so other tabs
- * (even of the same user) still update. Reaches into vm.{outdated,patch,patchItems}, the shared
- * contract of the list components.
- */
-export function listEcho(vm, event, name) {
-  if (name === RECONNECT) { vm.outdated = true; return }
-  if (name === 'bulk') {
-    const data = sanitize(event.data)
-    vm.patchItems((event.ids || []).map((id) => bulkPatch(data, event, id)))
-    return
-  }
-  if (!PATCH_ACTIONS.includes(name)) { vm.outdated = true; return }
-  vm.patch(eventPatch(event))
-}
-
-/**
- * Subscribes a detail view to its per-type channel and reloads (debounced) when its own item is
- * saved elsewhere, or after a reconnect that may have missed a save - guarded by enabled() (e.g.
- * not dirty and permitted). cleanEcho() cancels the pending reload on unmount.
- */
-export function setupReload(vm, type, id, reload, enabled) {
-  vm.reloadDebounced = debounce(reload, 300)
-  // a detail view reloads its own item on any patch action, a bulk edit including its id, or reconnect
-  setupEcho(vm, type, (event, name) => {
-    if ((name === RECONNECT || event?.id === id || event?.ids?.includes(id)) && enabled()) {
-      vm.reloadDebounced()
-    }
-  }, [...PATCH_ACTIONS, 'bulk'])
+  return echoPromise
 }

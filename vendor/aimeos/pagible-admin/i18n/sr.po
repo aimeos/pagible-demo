@@ -1,0 +1,2192 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: sr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Error transcribing file"
+msgstr "Грешка при транскрипцији датотеке"
+
+msgid "Error translating texts"
+msgstr "Грешка при превођењу текстова"
+
+msgid "Prompt is required for generating text"
+msgstr "За генерисање текста потребан је упит"
+
+msgid "Error generating text"
+msgstr "Грешка при генерисању текста"
+
+msgid "Error switching language"
+msgstr "Грешка при промени језика"
+
+msgid "The chat assistant is not available."
+msgstr "Асистент за ћаскање није доступан."
+
+msgid "A response is already being generated. Please wait for it to finish."
+msgstr "Одговор се већ генерише. Сачекајте да се заврши."
+
+msgid "Too many requests. Please wait a moment and try again."
+msgstr "Превише захтева. Сачекајте тренутак и покушајте поново."
+
+msgid "Open commands"
+msgstr "Отвори команде"
+
+msgid "Confirm dialog"
+msgstr "Потврди дијалог"
+
+msgid "Save changes"
+msgstr "Сачувај измене"
+
+msgid "Open publish menu"
+msgstr "Отвори мени објављивања"
+
+msgid "New page, file or element"
+msgstr "Нова страница, датотека или елемент"
+
+msgid "Search in list"
+msgstr "Претражи листу"
+
+msgid "Previous tab"
+msgstr "Претходна картица"
+
+msgid "Next tab"
+msgstr "Следећа картица"
+
+msgid "Show or hide side panel"
+msgstr "Прикажи или сакриј бочни панел"
+
+msgid "Back to list view"
+msgstr "Назад на приказ листе"
+
+msgid "Show keyboard shortcuts"
+msgstr "Прикажи пречице на тастатури"
+
+msgid "Select focused page, file or element"
+msgstr "Изабери означену страницу, датотеку или елемент"
+
+msgid "Delete focused page, file or element"
+msgstr "Обриши означену страницу, датотеку или елемент"
+
+msgid "Copy page"
+msgstr "Копирај страницу"
+
+msgid "Cut page"
+msgstr "Исеци страницу"
+
+msgid "Paste page"
+msgstr "Налепи страницу"
+
+msgid "Pages"
+msgstr "Странице"
+
+msgid "Go to pages"
+msgstr "Иди на странице"
+
+msgid "Media"
+msgstr "Медији"
+
+msgid "Go to media"
+msgstr "Иди на медије"
+
+msgid "Shared elements"
+msgstr "Дељени елементи"
+
+msgid "Go to shared elements"
+msgstr "Иди на дељене елементе"
+
+msgid "Users"
+msgstr "Корисници"
+
+msgid "Go to users"
+msgstr "Иди на кориснике"
+
+msgid "All languages"
+msgstr "Сви језици"
+
+msgid "Selected languages"
+msgstr "Изабрани језици"
+
+msgid "No languages"
+msgstr "Без језика"
+
+msgid "Access roles updated"
+msgstr "Улоге приступа ажуриране"
+
+msgid "Backend roles updated"
+msgstr "Улоге позадинског система ажуриране"
+
+msgid "Error updating access roles"
+msgstr "Грешка при ажурирању улога приступа"
+
+msgid "Error updating CMS permissions"
+msgstr "Грешка при ажурирању CMS дозвола"
+
+msgid "User created"
+msgstr "Корисник креиран"
+
+msgid "Error creating user"
+msgstr "Грешка при креирању корисника"
+
+msgid "Error fetching access roles"
+msgstr "Грешка при преузимању улога приступа"
+
+msgid "Error fetching user access roles"
+msgstr "Грешка при преузимању корисничких улога приступа"
+
+msgid "Create user"
+msgstr "Креирај корисника"
+
+msgid "Email address"
+msgstr "Адреса е-поште"
+
+msgid "Search user by email"
+msgstr "Тражи корисника по е-пошти"
+
+msgid "Search"
+msgstr "Претражи"
+
+msgid "Save"
+msgstr "Сачувај"
+
+msgid "Account"
+msgstr "Налог"
+
+msgid "Assigned frontend roles"
+msgstr "Додељене улоге на сајту"
+
+msgid "Roles granting access to restricted pages"
+msgstr "Улоге које дају приступ ограниченим страницама"
+
+msgid "Assigned backend roles"
+msgstr "Додељене улоге у администрацији"
+
+msgid "Custom"
+msgstr "Прилагођена"
+
+msgid "Available roles"
+msgstr "Доступне улоге"
+
+msgid "Roles defining what the user can do in the admin panel"
+msgstr "Улоге које одређују шта корисник може да ради у администрацији"
+
+msgid "Writable languages"
+msgstr "Језици за уређивање"
+
+msgid "Languages of the pages, elements and files the user can change"
+msgstr "Језици страница, елемената и датотека које корисник може да мења"
+
+msgid "No entries found"
+msgstr "Нема пронађених уноса"
+
+msgid "Actions"
+msgstr "Радње"
+
+msgid "Close"
+msgstr "Затвори"
+
+msgid "What shall I do for you?"
+msgstr "Шта могу да урадим за Вас?"
+
+msgid "Press Enter to open the chat"
+msgstr "Притисните Enter да бисте отворили ћаскање"
+
+msgid "Hide help"
+msgstr "Сакриј помоћ"
+
+msgid "Show help"
+msgstr "Прикажи помоћ"
+
+msgid "Send"
+msgstr "Пошаљи"
+
+msgid "Dictate"
+msgstr "Диктирај"
+
+msgid "Help"
+msgstr "Помоћ"
+
+msgid "Used elements"
+msgstr "Коришћени елементи"
+
+msgid "Filters"
+msgstr "Филтери"
+
+msgid "Reset"
+msgstr "Ресетуј"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "MIME"
+msgstr "MIME"
+
+msgid "editor"
+msgstr "Уредник"
+
+msgid "created"
+msgstr "Креирано"
+
+msgid "updated"
+msgstr "Ажурирано"
+
+msgid "deleted"
+msgstr "Обрисано"
+
+msgid "Meta data"
+msgstr "Метаподаци"
+
+msgid "Fields"
+msgstr "Поља"
+
+msgid "Meta tags"
+msgstr "Мета ознаке"
+
+msgid "Configuration"
+msgstr "Конфигурација"
+
+msgid "Content"
+msgstr "Садржај"
+
+msgid "Conflicts from %{editor}"
+msgstr "Конфликти са изменама корисника %{editor}"
+
+msgid "%{count} / %{total}"
+msgstr "%{count} / %{total}"
+
+msgid "Revert"
+msgstr "Поништи"
+
+msgid "Changes"
+msgstr "Измене"
+
+msgid "Removed"
+msgstr "Уклоњено"
+
+msgid "Added"
+msgstr "Додато"
+
+msgid "Use theirs"
+msgstr "Преузми њихову"
+
+msgid "Keep mine"
+msgstr "Задржи моју"
+
+msgid "Merge both"
+msgstr "Споји обе"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Одговор је прекинут и можда је непотпун."
+
+msgid "Sorry, something went wrong."
+msgstr "Нажалост, нешто је пошло наопако."
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "AI Assistant"
+msgstr "AI асистент"
+
+msgid "New chat"
+msgstr "Ново ћаскање"
+
+msgid "Thinking ..."
+msgstr "Размишљам ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Копирај"
+
+msgid "Send a message ..."
+msgstr "Пошаљите поруку ..."
+
+msgid "Chat message"
+msgstr "Порука ћаскања"
+
+msgid "Stop"
+msgstr "Заустави"
+
+msgid "Go to"
+msgstr "Иди на"
+
+msgid "New"
+msgstr "Ново"
+
+msgid "Commands"
+msgstr "Команде"
+
+msgid "Type a command or search pages, files and elements"
+msgstr "Унесите команду или претражите странице, датотеке и елементе"
+
+msgid "Command or search term"
+msgstr "Команда или појам за претрагу"
+
+msgid "then"
+msgstr "затим"
+
+msgid "Search failed, please try again"
+msgstr "Претрага није успела, покушајте поново"
+
+msgid "No results"
+msgstr "Нема резултата"
+
+msgid "Purge"
+msgstr "Трајно обриши"
+
+msgid "The following entry will be permanently deleted and cannot be restored:"
+msgid_plural ""
+"The following %{num} entries will be permanently deleted and cannot be "
+"restored:"
+msgstr[0] "Следећи %{num} унос биће трајно обрисан и не може се вратити:"
+msgstr[1] "Следећа %{num} уноса биће трајно обрисана и не могу се вратити:"
+msgstr[2] "Следећих %{num} уноса биће трајно обрисано и не могу се вратити:"
+
+msgid "Cancel"
+msgstr "Откажи"
+
+msgid "Menu"
+msgstr "Мени"
+
+msgid "View history"
+msgstr "Прикажи историју"
+
+msgid "View merge changes"
+msgstr "Прикажи измене спајања"
+
+msgid "Publish"
+msgstr "Објави"
+
+msgid "Publish & Close"
+msgstr "Објави и затвори"
+
+msgid "Schedule"
+msgstr "Закажи"
+
+msgid "Schedule & Close"
+msgstr "Закажи и затвори"
+
+msgid "Toggle side menu"
+msgstr "Прикажи/сакриј бочни мени"
+
+msgid "yes"
+msgstr "да"
+
+msgid "no"
+msgstr "не"
+
+msgid "Error fetching references"
+msgstr "Грешка при преузимању референци"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Name"
+msgstr "Назив"
+
+msgid "Restricted"
+msgstr "Ограничено"
+
+msgid "Elements"
+msgstr "Елементи"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Versions"
+msgstr "Верзије"
+
+msgid "Published"
+msgstr "Објављено"
+
+msgid "Edit properties"
+msgstr "Уреди својства"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "Примени изабрана својства на %{num} унос."
+msgstr[1] "Примени изабрана својства на %{num} уноса."
+msgstr[2] "Примени изабрана својства на %{num} уноса."
+
+msgid "Language"
+msgstr "Језик"
+
+msgid "Language of the content"
+msgstr "Језик садржаја"
+
+msgid "Apply"
+msgstr "Примени"
+
+msgid "Name to find the shared element in the element list"
+msgstr "Назив за проналажење дељеног елемента на листи елемената"
+
+msgid "Language of the element content, choose none if used in all languages"
+msgstr ""
+"Језик садржаја елемента, изаберите „Ништа” ако се користи на свим језицима"
+
+msgid "Error adding shared element"
+msgstr "Грешка при додавању дељеног елемента"
+
+msgid "Error trashing shared element"
+msgstr "Грешка при премештању дељеног елемента у отпад"
+
+msgid "Error restoring shared element"
+msgstr "Грешка при враћању дељеног елемента"
+
+msgid "Error publishing shared element"
+msgstr "Грешка при објављивању дељеног елемента"
+
+msgid "Error purging shared element"
+msgstr "Грешка при трајном брисању дељеног елемента"
+
+msgid "Error saving shared element"
+msgstr "Грешка при чувању дељеног елемента"
+
+msgid "Error fetching shared elements"
+msgstr "Грешка при преузимању дељених елемената"
+
+msgid "Toggle selection"
+msgstr "Укључи/искључи избор"
+
+msgid "Add element"
+msgstr "Додај елемент"
+
+msgid "Reload elements"
+msgstr "Поново учитај елементе"
+
+msgid "Translate"
+msgstr "Преведи"
+
+msgid "Generate text"
+msgstr "Генериши текст"
+
+msgid "Updated by other editor"
+msgstr "Ажурирао други уредник"
+
+msgid "Overwritten"
+msgstr "Преписано"
+
+msgid "Mobile"
+msgstr "Мобилни"
+
+msgid "Tablet"
+msgstr "Таблет"
+
+msgid "Computer"
+msgstr "Рачунар"
+
+msgid "Full width"
+msgstr "Пуна ширина"
+
+msgid "Content Element"
+msgstr "Елемент садржаја"
+
+msgid "Add element before"
+msgstr "Додај елемент испред"
+
+msgid "Add element after"
+msgstr "Додај елемент иза"
+
+msgid "Remove element"
+msgstr "Уклони елемент"
+
+msgid "Responsive preview"
+msgstr "Респонзивни преглед"
+
+msgid "Change to"
+msgstr "Промени у"
+
+msgid "Edit"
+msgstr "Уреди"
+
+msgid "Remove"
+msgstr "Уклони"
+
+msgid "Error adding file %{path}"
+msgstr "Грешка при додавању датотеке %{path}"
+
+msgid "Error creating file"
+msgstr "Грешка при креирању датотеке"
+
+msgid "Create image"
+msgstr "Креирај слику"
+
+msgid "Describe the image content"
+msgstr "Опишите садржај слике"
+
+msgid "Describe the subject, style and colors of the image to generate"
+msgstr "Опишите мотив, стил и боје слике коју треба генерисати"
+
+msgid "New image"
+msgstr "Нова слика"
+
+msgid "Current images"
+msgstr "Тренутне слике"
+
+msgid "Images used"
+msgstr "Коришћене слике"
+
+msgid "Select images"
+msgstr "Изабери слике"
+
+msgid "Error copying to clipboard"
+msgstr "Грешка при копирању у оставу"
+
+msgid "Copied to clipboard"
+msgstr "Копирано у привремену меморију"
+
+msgid "Error describing file"
+msgstr "Грешка при опису датотеке"
+
+msgid "Error saving file"
+msgstr "Грешка при чувању датотеке"
+
+msgid "Transcription is only available for audio and video files"
+msgstr "Транскрипција је доступна само за аудио и видео датотеке"
+
+msgid "Name to find the file in the media list"
+msgstr "Назив за проналажење датотеке на листи медија"
+
+msgid "Language of the file content, choose none if used in all languages"
+msgstr ""
+"Језик садржаја датотеке, изаберите „Ништа” ако се користи на свим језицима"
+
+msgid "Copy URL"
+msgstr "Копирај URL"
+
+msgid "Descriptions"
+msgstr "Описи"
+
+msgid "Translate text"
+msgstr "Преведи текст"
+
+msgid "Generate description"
+msgstr "Генериши опис"
+
+msgid "Description (%{lang})"
+msgstr "Опис (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Алтернативни текст за читаче екрана и претраживаче, користи се и као опис "
+"слике"
+
+msgid "Transcriptions"
+msgstr "Транскрипције"
+
+msgid "Transcribe file content"
+msgstr "Транскрибуј садржај датотеке"
+
+msgid "Transcription (%{lang})"
+msgstr "Транскрипција (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Изговорени текст у WebVTT формату, приказује се као титлови и транскрипт"
+
+msgid "Original ratio"
+msgstr "Оригинални однос"
+
+msgid "No ratio"
+msgstr "Без односа"
+
+msgid "Square"
+msgstr "Квадрат"
+
+msgid "Error downloading image"
+msgstr "Грешка при преузимању слике"
+
+msgid "Error editing image"
+msgstr "Грешка при уређивању слике"
+
+msgid "Select area"
+msgstr "Изабери област"
+
+msgid "Crop selected area"
+msgstr "Исеци изабрану област"
+
+msgid "Erase selected area"
+msgstr "Обриши изабрану област"
+
+msgid "Edit image"
+msgstr "Уреди слику"
+
+msgid "Describe the changes"
+msgstr "Опишите измене"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Опишите шта треба променити на слици, нпр. нека небо буде плаво"
+
+msgid "Remove background"
+msgstr "Уклони позадину"
+
+msgid "Expand image"
+msgstr "Прошири слику"
+
+msgid "Upscale image"
+msgstr "Повећај резолуцију слике"
+
+msgid "Scale %{factor}"
+msgstr "Скалирај %{factor}"
+
+msgid "Rotate counter-clockwise"
+msgstr "Ротирај супротно од казаљке на сату"
+
+msgid "Rotate clockwise"
+msgstr "Ротирај у смеру казаљке на сату"
+
+msgid "Flip horizontally"
+msgstr "Преокрени хоризонтално"
+
+msgid "Flip vertically"
+msgstr "Преокрени вертикално"
+
+msgid "Convert to monochrome"
+msgstr "Претвори у црно-бело"
+
+msgid "Download"
+msgstr "Преузми"
+
+msgid "Undo"
+msgstr "Опозови"
+
+msgid "Previous edit"
+msgstr "Претходна измена"
+
+msgid "Original"
+msgstr "Оригинал"
+
+msgid "No video element found"
+msgstr "Није пронађен видео елемент"
+
+msgid "Video not loaded yet"
+msgstr "Видео још није учитан"
+
+msgid "Error saving video cover"
+msgstr "Грешка при чувању насловне слике видеа"
+
+msgid "Remove cover image"
+msgstr "Уклони насловну слику"
+
+msgid "Remove the cover image of this video?"
+msgstr "Уклонити насловну слику овог видеа?"
+
+msgid "Error removing video cover"
+msgstr "Грешка при уклањању насловне слике видеа"
+
+msgid "No file selected"
+msgstr "Није изабрана датотека"
+
+msgid "Error uploading video cover"
+msgstr "Грешка при отпремању насловне слике видеа"
+
+msgid "Use as cover image"
+msgstr "Користи као насловну слику"
+
+msgid "Upload cover image"
+msgstr "Отпреми насловну слику"
+
+msgid "Error trashing file"
+msgstr "Грешка при премештању датотеке у отпад"
+
+msgid "Error restoring file"
+msgstr "Грешка при враћању датотеке"
+
+msgid "Error publishing file"
+msgstr "Грешка при објављивању датотеке"
+
+msgid "Error purging file"
+msgstr "Грешка при трајном брисању датотеке"
+
+msgid "Error fetching files"
+msgstr "Грешка при преузимању датотека"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Описи %{num} датотеке преведени"
+msgstr[1] "Описи %{num} датотеке преведени"
+msgstr[2] "Описи %{num} датотека преведени"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Грешка при превођењу описа након %{done} од %{total} датотека"
+
+msgid "Error translating descriptions"
+msgstr "Грешка при превођењу описа"
+
+msgid "No missing descriptions to translate"
+msgstr "Нема описа који недостају за превођење"
+
+msgid "Translate descriptions"
+msgstr "Преведи описе"
+
+msgid "Reload files"
+msgstr "Поново учитај датотеке"
+
+msgid "Grid view"
+msgstr "Приказ мреже"
+
+msgid "Protect access"
+msgstr "Заштити приступ"
+
+msgid "Only visitors allowed to view the page using the file can download it"
+msgstr ""
+"Датотеку могу да преузму само посетиоци који смеју да виде страницу на којој "
+"се она користи"
+
+msgid "Add files"
+msgstr "Додај датотеке"
+
+msgid "At least one URL is longer than 255 characters"
+msgstr "Бар један URL је дужи од 255 знакова"
+
+msgid "At least one file is not of type \"%{mime}*\""
+msgstr "Бар једна датотека није типа \"%{mime}*\""
+
+msgid "The file is not of type \"%{mime}*\""
+msgstr "Датотека није типа \"%{mime}*\""
+
+msgid "Add files from URLs"
+msgstr "Додај датотеке са URL адреса"
+
+msgid "Add file"
+msgstr "Додај датотеку"
+
+msgid "Enter one URL per line"
+msgstr "Унесите један URL по реду"
+
+msgid "URLs"
+msgstr "URL адресе"
+
+msgid "Files are downloaded from these URLs and added to the media list"
+msgstr "Датотеке се преузимају са ових URL адреса и додају на листу медија"
+
+msgid "Enter URL"
+msgstr "Унесите URL"
+
+msgid "The file is downloaded from this URL and added to the media list"
+msgstr "Датотека се преузима са овог URL-а и додаје на листу медија"
+
+msgid "Size"
+msgstr "Величина"
+
+msgid "Shared element"
+msgstr "Дељени елемент"
+
+msgid "Content block"
+msgstr "Блок садржаја"
+
+msgid "Group: %{group} · Position %{num}"
+msgstr "Група: %{group} · Позиција %{num}"
+
+msgid "Moved from position %{from} to %{to}"
+msgstr "Премештено са позиције %{from} на %{to}"
+
+msgid "%{num} field changed"
+msgid_plural "%{num} fields changed"
+msgstr[0] "%{num} поље промењено"
+msgstr[1] "%{num} поља промењена"
+msgstr[2] "%{num} поља промењено"
+
+msgid "%{selected} of %{total} selected"
+msgstr "Изабрано %{selected} од %{total}"
+
+msgid "Unknown date"
+msgstr "Непознат датум"
+
+msgid "Block position"
+msgstr "Позиција блока"
+
+msgid "Value"
+msgstr "Вредност"
+
+msgid "%{num} block added"
+msgid_plural "%{num} blocks added"
+msgstr[0] "%{num} блок додат"
+msgstr[1] "%{num} блока додата"
+msgstr[2] "%{num} блокова додато"
+
+msgid "%{num} block removed"
+msgid_plural "%{num} blocks removed"
+msgstr[0] "%{num} блок уклоњен"
+msgstr[1] "%{num} блока уклоњена"
+msgstr[2] "%{num} блокова уклоњено"
+
+msgid "%{num} block changed"
+msgid_plural "%{num} blocks changed"
+msgstr[0] "%{num} блок промењен"
+msgstr[1] "%{num} блока промењена"
+msgstr[2] "%{num} блокова промењено"
+
+msgid "%{num} block moved"
+msgid_plural "%{num} blocks moved"
+msgstr[0] "%{num} блок премештен"
+msgstr[1] "%{num} блока премештена"
+msgstr[2] "%{num} блокова премештено"
+
+msgid "%{num} file changed"
+msgid_plural "%{num} files changed"
+msgstr[0] "%{num} датотека промењена"
+msgstr[1] "%{num} датотеке промењене"
+msgstr[2] "%{num} датотека промењено"
+
+msgid "No changes"
+msgstr "Нема измена"
+
+msgid "History"
+msgstr "Историја"
+
+msgid "Loading"
+msgstr "Учитавање"
+
+msgid "Error fetching versions"
+msgstr "Грешка при преузимању верзија"
+
+msgid "Retry"
+msgstr "Покушај поново"
+
+msgid "Current changes"
+msgstr "Тренутне измене"
+
+msgid "Scheduled for %{date}"
+msgstr "Заказано за %{date}"
+
+msgid "Select all"
+msgstr "Изабери све"
+
+msgid "Block added"
+msgstr "Блок додат"
+
+msgid "Block removed"
+msgstr "Блок уклоњен"
+
+msgid "Keep current position"
+msgstr "Задржи тренутну позицију"
+
+msgid "Keep current value"
+msgstr "Задржи тренутну вредност"
+
+msgid "Previous version: Latest saved version"
+msgstr "Претходна верзија: последња сачувана верзија"
+
+msgid "Previous version: %{date}"
+msgstr "Претходна верзија: %{date}"
+
+msgid "%{selected} of %{total} selected for reverting"
+msgstr "За поништавање изабрано %{selected} од %{total}"
+
+msgid "Revert selected changes"
+msgstr "Поништи изабране измене"
+
+msgid "Restore previous version"
+msgstr "Врати претходну верзију"
+
+msgid "Previous value"
+msgstr "Претходна вредност"
+
+msgid "New value"
+msgstr "Нова вредност"
+
+msgid "Enlarge %{name}"
+msgstr "Увећај %{name}"
+
+msgid "Loading preview"
+msgstr "Учитавање прегледа"
+
+msgid "Preview unavailable"
+msgstr "Преглед није доступан"
+
+msgid "Image preview"
+msgstr "Преглед слике"
+
+msgid "Close preview"
+msgstr "Затвори преглед"
+
+msgid "Table preview"
+msgstr "Преглед табеле"
+
+msgid "%{num} row omitted"
+msgid_plural "%{num} rows omitted"
+msgstr[0] "%{num} ред изостављен"
+msgstr[1] "%{num} реда изостављена"
+msgstr[2] "%{num} редова изостављено"
+
+msgid "Close navigation"
+msgstr "Затвори навигацију"
+
+msgid "Open navigation"
+msgstr "Отвори навигацију"
+
+msgid "Delete"
+msgstr "Обриши"
+
+msgid "Restore"
+msgstr "Врати"
+
+msgid "Updated by another user"
+msgstr "Ажурирао други корисник"
+
+msgid "Refresh"
+msgstr "Освежи"
+
+msgid "Search for"
+msgstr "Тражи"
+
+msgctxt "editor person"
+msgid "Editor"
+msgstr "Уредник"
+
+msgid "Latest"
+msgstr "Најновије"
+
+msgid "Latest edit"
+msgstr "Последња измена"
+
+msgid "Oldest"
+msgstr "Најстарије"
+
+msgid "Oldest edit"
+msgstr "Најстарија измена"
+
+msgid "Position"
+msgstr "Позиција"
+
+msgid "Tree"
+msgstr "Стабло"
+
+msgid "Usage"
+msgstr "Употреба"
+
+msgid "Sort by"
+msgstr "Сортирај по"
+
+msgid "No entries yet"
+msgstr "Још нема уноса"
+
+msgid "Panels"
+msgstr "Панели"
+
+msgid "Keyboard shortcuts"
+msgstr "Пречице на тастатури"
+
+msgid "Error changing page access"
+msgstr "Грешка при промени приступа страници"
+
+msgid "Access changes take effect immediately after cache expiry"
+msgstr "Измене приступа ступају на снагу одмах по истеку кеша"
+
+msgid "Visibility"
+msgstr "Видљивост"
+
+msgid ""
+"Public pages are visible to everyone, others only to logged in users or "
+"users with the selected roles"
+msgstr ""
+"Јавне странице су видљиве свима, остале само пријављеним корисницима или "
+"корисницима са изабраним улогама"
+
+msgid "Public"
+msgstr "Јавно"
+
+msgid "Authenticated users"
+msgstr "Пријављени корисници"
+
+msgid "Access"
+msgstr "Приступ"
+
+msgid "Only visitors with one of these roles can view the page"
+msgstr "Страницу могу да виде само посетиоци са једном од ових улога"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Групне измене страница ограничене су на %{count} страница"
+
+msgid "Apply recursively"
+msgstr "Примени рекурзивно"
+
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Примени изабрана својства на %{num} страницу."
+msgstr[1] "Примени изабрана својства на %{num} странице."
+msgstr[2] "Примени изабрана својства на %{num} страница."
+
+msgid "Change status"
+msgstr "Промени статус"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid ""
+"Disabled pages are offline, hidden pages are online but not shown in the "
+"navigation"
+msgstr ""
+"Онемогућене странице су ван мреже, скривене странице су доступне, али се не "
+"приказују у навигацији"
+
+msgid "Change cache time"
+msgstr "Промени време кеширања"
+
+msgid "Cache time"
+msgstr "Време кеширања"
+
+msgid "How long the generated page is cached before it is created again"
+msgstr "Колико дуго се генерисана страница чува у кешу пре поновног креирања"
+
+msgid "Change source language"
+msgstr "Промени језик извора"
+
+msgid "Source language"
+msgstr "Језик извора"
+
+msgid "Language of the source page content"
+msgstr "Језик садржаја изворне странице"
+
+msgid "Change theme"
+msgstr "Промени тему"
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "Design used to display the page"
+msgstr "Дизајн којим се приказује страница"
+
+msgid "Change page type"
+msgstr "Промени тип странице"
+
+msgid "Page type"
+msgstr "Тип странице"
+
+msgid "Template of the theme which defines the page layout"
+msgstr "Шаблон теме који одређује распоред странице"
+
+msgid "Change tag"
+msgstr "Промени ознаку"
+
+msgid "Page tag"
+msgstr "Ознака странице"
+
+msgid "Internal identifier to find the page in templates, e.g. blog"
+msgstr "Интерни идентификатор за проналажење странице у шаблонима, нпр. blog"
+
+msgid "Change domain"
+msgstr "Промени домен"
+
+msgid "Domain"
+msgstr "Домен"
+
+msgid "Domain the page is available at, e.g. example.com"
+msgstr "Домен на коме је страница доступна, нпр. example.com"
+
+msgctxt "page status"
+msgid "Enable"
+msgstr "Омогући"
+
+msgctxt "page status"
+msgid "Disable"
+msgstr "Онемогући"
+
+msgid "Clear cache"
+msgstr "Обриши кеш"
+
+msgid "Ignore changes"
+msgstr "Занемари измене"
+
+msgid "Delete this language"
+msgstr "Обриши овај језик"
+
+msgid "Restore this language"
+msgstr "Врати овај језик"
+
+msgid "Purge language"
+msgstr "Трајно обриши језик"
+
+msgid "Content element not found"
+msgstr "Елемент садржаја није пронађен"
+
+msgid "Not available for this content element"
+msgstr "Није доступно за овај елемент садржаја"
+
+msgid "Error splitting text"
+msgstr "Грешка при дељењу текста"
+
+msgid "Describe the task you want to perform"
+msgstr "Опишите задатак који желите да извршите"
+
+msgid "Refining ..."
+msgstr "Дорађујем ..."
+
+msgid "Refine content based on prompt"
+msgstr "Доради садржај према упиту"
+
+msgid "AI can add or improve content based on your input"
+msgstr "AI може да дода или побољша садржај на основу Вашег уноса"
+
+msgid "It can take a long time depending on the task and content size"
+msgstr "То може да потраје, у зависности од задатка и обима садржаја"
+
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Исеци"
+
+msgid "Paste"
+msgstr "Налепи"
+
+msgid "Merge"
+msgstr "Споји"
+
+msgid "Move element"
+msgstr "Премести елемент"
+
+msgid "Paste before"
+msgstr "Налепи испред"
+
+msgid "Paste after"
+msgstr "Налепи иза"
+
+msgid "Insert before"
+msgstr "Уметни испред"
+
+msgid "Insert after"
+msgstr "Уметни иза"
+
+msgid "Make shared"
+msgstr "Учини дељеним"
+
+msgid "Replace with local copy"
+msgstr "Замени локалном копијом"
+
+msgctxt "text element"
+msgid "Split"
+msgstr "Подели"
+
+msgid "Double-click to edit"
+msgstr "Двапут кликните за уређивање"
+
+msgid "Preview mode"
+msgstr "Режим прегледа"
+
+msgid "Not CMS content"
+msgstr "Није CMS садржај"
+
+msgid "Detail"
+msgstr "Детаљи"
+
+msgid "Meta"
+msgstr "Мета"
+
+msgid "Config"
+msgstr "Конфигурација"
+
+msgid "Path must not start with a slash (/)"
+msgstr "Путања не сме да почиње косом цртом (/)"
+
+msgid "URL is not valid"
+msgstr "URL није исправан"
+
+msgid "Field is required"
+msgstr "Поље је обавезно"
+
+msgid "The path is already in use by another page"
+msgstr "Путању већ користи друга страница"
+
+msgid "Language of the page content"
+msgstr "Језик садржаја странице"
+
+msgid "Page title"
+msgstr "Наслов странице"
+
+msgid "Shown in the browser tab and search results"
+msgstr "Приказује се на картици прегледача и у резултатима претраге"
+
+msgid "Page name"
+msgstr "Назив странице"
+
+msgid "Short name shown in the navigation menus"
+msgstr "Кратак назив који се приказује у навигационим менијима"
+
+msgid "URL path"
+msgstr "URL путања"
+
+msgid "Part of the page URL after the domain, e.g. about-us"
+msgstr "Део URL-а странице после домена, нпр. about-us"
+
+msgid "Redirect URL"
+msgstr "URL преусмеравања"
+
+msgid "Visitors are forwarded to this URL instead of seeing the page"
+msgstr "Посетиоци се преусмеравају на овај URL уместо да виде страницу"
+
+msgid "The element has already been added"
+msgstr "Елемент је већ додат"
+
+msgid "Remove content element"
+msgstr "Уклони елемент садржаја"
+
+msgid "Needs update"
+msgstr "Потребно ажурирање"
+
+msgid "Missing"
+msgstr "Недостаје"
+
+msgid "AI draft"
+msgstr "AI нацрт"
+
+msgid "Up to date"
+msgstr "Ажурно"
+
+msgid "Error fetching translation states"
+msgstr "Грешка при учитавању стања превода"
+
+msgid "Error adding root page"
+msgstr "Грешка при додавању основне странице"
+
+msgid "Error translating page"
+msgstr "Грешка при превођењу странице"
+
+msgid "Error adding language"
+msgstr "Грешка при додавању језика"
+
+msgid "Error fetching pages"
+msgstr "Грешка при преузимању страница"
+
+msgid "Error searching pages"
+msgstr "Грешка при претрази страница"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} минут"
+msgstr[1] "%{num} минута"
+msgstr[2] "%{num} минута"
+
+msgid "Translating into %{langs}"
+msgstr "Превођење на %{langs}"
+
+msgid "Add page"
+msgstr "Додај страницу"
+
+msgid "Reload page tree"
+msgstr "Поново учитај стабло страница"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Превођење %{done} од %{total}"
+
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"За навигацију користите тастере са стрелицама. Alt и тастери са стрелицама "
+"мењају редослед."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Премештено на позицију %{position} од %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Извучено на ниво %{level}, позиција %{position} од %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Увучено на ниво %{level}, позиција %{position} од %{total}"
+
+msgid "Toggle child nodes"
+msgstr "Прошири/скупи подређене чворове"
+
+msgid "Hidden in navigation"
+msgstr "Скривено у навигацији"
+
+msgid "Create"
+msgstr "Креирај"
+
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Примени подешавања приступа на %{num} страницу."
+msgstr[1] "Примени подешавања приступа на %{num} странице."
+msgstr[2] "Примени подешавања приступа на %{num} страница."
+
+msgid "Password"
+msgstr "Лозинка"
+
+msgid "Hide password"
+msgstr "Сакриј лозинку"
+
+msgid "Show password"
+msgstr "Прикажи лозинку"
+
+msgid "You are not signed in yet"
+msgstr "Још нисте пријављени"
+
+msgid "Session expired"
+msgstr "Сесија је истекла"
+
+msgid "Logout"
+msgstr "Одјава"
+
+msgid ""
+"Please sign in again in the new tab and return here to continue. Your "
+"unsaved changes are kept."
+msgstr ""
+"Поново се пријавите у новој картици и вратите се овде да бисте наставили. "
+"Ваше несачуване измене су задржане."
+
+msgid "Please sign in again to continue. Your unsaved changes are kept."
+msgstr ""
+"Поново се пријавите да бисте наставили. Ваше несачуване измене су задржане."
+
+msgid "Sign in"
+msgstr "Пријави се"
+
+msgid "E-Mail"
+msgstr "Е-пошта"
+
+msgid "Continue"
+msgstr "Настави"
+
+msgid "Login"
+msgstr "Пријава"
+
+msgid "Content elements"
+msgstr "Елементи садржаја"
+
+msgid "New elements"
+msgstr "Нови елементи"
+
+msgid "Only elements in %{lang}"
+msgstr "Само елементи на језику %{lang}"
+
+msgid "Uncategorized"
+msgstr "Некатегорисано"
+
+msgid "Error fetching content elements"
+msgstr "Грешка при преузимању елемената садржаја"
+
+msgid "General"
+msgstr "Опште"
+
+msgid "Close dialog or menu"
+msgstr "Затвори дијалог или мени"
+
+msgid "Move between commands and results"
+msgstr "Кретање између команди и резултата"
+
+msgid "Run command or open result"
+msgstr "Изврши команду или отвори резултат"
+
+msgid "Close command palette"
+msgstr "Затвори палету команди"
+
+msgid "Lists"
+msgstr "Листе"
+
+msgid "Edit views"
+msgstr "Прикази уређивања"
+
+msgid "Page content"
+msgstr "Садржај странице"
+
+msgid "Move content element up or down"
+msgstr "Премести елемент садржаја горе или доле"
+
+msgid "Page tree"
+msgstr "Стабло страница"
+
+msgid "Move between pages"
+msgstr "Кретање између страница"
+
+msgid "Expand page"
+msgstr "Прошири страницу"
+
+msgid "Add subpage to focused page"
+msgstr "Додај подстраницу означеној страници"
+
+msgid "Reorder or re-nest page"
+msgstr "Промени редослед или ниво странице"
+
+msgid "AI chat"
+msgstr "AI ћаскање"
+
+msgid "Send message"
+msgstr "Пошаљи поруку"
+
+msgid "New line"
+msgstr "Нови ред"
+
+msgid "Recall previous messages"
+msgstr "Прикажи претходне поруке"
+
+msgid "Translate into"
+msgstr "Преведи на"
+
+msgid "Languages"
+msgstr "Језици"
+
+msgid ""
+"Nothing to translate, the pages are up to date or already being translated"
+msgstr "Нема шта да се преведе, странице су ажурне или се већ преводе"
+
+msgid "%{num} page selected."
+msgid_plural "%{num} pages selected."
+msgstr[0] "Изабрана је %{num} страница."
+msgstr[1] "Изабране су %{num} странице."
+msgstr[2] "Изабрано је %{num} страница."
+
+msgid ""
+"Only missing and outdated translations are created. Pages in their source "
+"language and up to date translations are skipped. The translations run in "
+"the background and are saved as drafts for review."
+msgstr ""
+"Креирају се само недостајући и застарели преводи. Странице на изворном "
+"језику и ажурни преводи се прескачу. Преводи се извршавају у позадини и "
+"чувају као нацрти за преглед."
+
+msgid "Unsaved changes"
+msgstr "Несачуване измене"
+
+msgid "You have unsaved changes that will be lost if you leave."
+msgstr "Имате несачуване измене које ће бити изгубљене ако напустите страницу."
+
+msgid "Discard"
+msgstr "Одбаци"
+
+msgid "Save & leave"
+msgstr "Сачувај и напусти"
+
+msgid "Failed to load user"
+msgstr "Учитавање корисника није успело"
+
+msgid "Logout failed"
+msgstr "Одјава није успела"
+
+msgid "Toggle light/dark mode"
+msgstr "Пребаци светли/тамни режим"
+
+msgid "Switch language"
+msgstr "Промени језик"
+
+msgid "User menu"
+msgstr "Кориснички мени"
+
+msgid "Elements changed during the refinement were kept unchanged"
+msgstr "Елементи промењени током побољшања задржани су непромењени"
+
+msgid "Error refining content"
+msgstr "Грешка при дорађивању садржаја"
+
+msgid "Element not found"
+msgstr "Елемент није пронађен"
+
+msgid "Element is already shared"
+msgstr "Елемент је већ дељен"
+
+msgid "Unable to make element shared"
+msgstr "Елемент није могуће учинити дељеним"
+
+msgid "Element is not shared"
+msgstr "Елемент није дељен"
+
+msgid "Element published successfully"
+msgstr "Елемент је успешно објављен"
+
+msgid "Element scheduled for publishing at %{date}"
+msgstr "Елемент је заказан за објављивање %{date}"
+
+msgid "Error publishing element"
+msgstr "Грешка при објављивању елемента"
+
+msgid "File published successfully"
+msgstr "Датотека је успешно објављена"
+
+msgid "File scheduled for publishing at %{date}"
+msgstr "Датотека је заказана за објављивање %{date}"
+
+msgid "Page published successfully"
+msgstr "Страница је успешно објављена"
+
+msgid "Page scheduled for publishing at %{date}"
+msgstr "Страница је заказана за објављивање %{date}"
+
+msgid "Error publishing page"
+msgstr "Грешка при објављивању странице"
+
+msgid "Not published, please review the changes and publish again"
+msgstr "Није објављено, прегледајте измене и поново објавите"
+
+msgid "No data available"
+msgstr "Нема доступних података"
+
+msgid "No version data available"
+msgstr "Нема доступних података о верзији"
+
+msgid "There are invalid fields, please resolve the errors first"
+msgstr "Нека поља нису исправна, најпре исправите грешке"
+
+msgid "Error recording audio"
+msgstr "Грешка при снимању звука"
+
+msgid "Value must be a hex color code"
+msgstr "Вредност мора бити хексадецимални код боје"
+
+msgid "File is required"
+msgstr "Датотека је обавезна"
+
+msgid "Add file from URL"
+msgstr "Додај датотеку са URL-а"
+
+msgid "Create file"
+msgstr "Креирај датотеку"
+
+msgid "Upload file"
+msgstr "Отпреми датотеку"
+
+msgid "Drop file here to upload"
+msgstr "Превуците датотеку овде за отпремање"
+
+msgid "name"
+msgstr "Назив"
+
+msgid "description"
+msgstr "Опис"
+
+msgid "Drop files here"
+msgstr "Превуците датотеке овде"
+
+msgid "Map location"
+msgstr "Локација на мапи"
+
+msgid "Click the map to set the location"
+msgstr "Кликните на мапу да бисте поставили локацију"
+
+msgid "Clear location"
+msgstr "Уклони локацију"
+
+msgid "Value has invalid format"
+msgstr "Вредност има неисправан формат"
+
+msgid "Move column"
+msgstr "Премести колону"
+
+msgid "Column actions"
+msgstr "Радње колоне"
+
+msgid "Move row"
+msgstr "Премести ред"
+
+msgid "Row %{row}, column %{col}"
+msgstr "Ред %{row}, колона %{col}"
+
+msgid "Row actions"
+msgstr "Радње реда"
+
+msgid "None"
+msgstr "Ништа"
+
+msgid "Sponsored"
+msgstr "Спонзорисано"
+
+msgid "Nofollow"
+msgstr "Nofollow"
+
+msgid "Not a valid URL"
+msgstr "Није исправан URL"
+
+msgid "Invalid URL schema configuration"
+msgstr "Неисправна конфигурација URL шеме"
+
+msgid "No pages found"
+msgstr "Нема пронађених страница"
+
+msgid "Link attribute"
+msgstr "Атрибут линка"
+
+msgid "Unsupported file type"
+msgstr "Неподржан тип датотеке"
+
+msgid "Connection failed, please try again"
+msgstr "Повезивање није успело, покушајте поново"
+
+msgid "Login failed"
+msgstr "Пријава није успела"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Број пиксела који се додаје на овој страни слике"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Горе"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Лево"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Десно"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Доле"
+
+msgid "Error erasing image part"
+msgstr "Грешка при брисању дела слике"
+
+msgid "Error editing image part"
+msgstr "Грешка при уређивању дела слике"
+
+msgid "Error removing background"
+msgstr "Грешка при уклањању позадине"
+
+msgid "Error uncropping image"
+msgstr "Грешка при проширивању слике"
+
+msgid "Error upscaling image"
+msgstr "Грешка при повећању резолуције слике"
+
+msgid "Moved to trash"
+msgid_plural "%{num} entries moved to trash"
+msgstr[0] "%{num} унос премештен у отпад"
+msgstr[1] "%{num} уноса премештена у отпад"
+msgstr[2] "%{num} уноса премештено у отпад"
+
+msgid "publish"
+msgstr "Објављивање"
+
+msgid "All"
+msgstr "Све"
+
+msgid "Scheduled"
+msgstr "Заказано"
+
+msgid "Drafts"
+msgstr "Нацрти"
+
+msgid "trashed"
+msgstr "Отпад"
+
+msgid "Available only"
+msgstr "Само доступни"
+
+msgid "Only trashed"
+msgstr "Само у отпаду"
+
+msgid "Edited by me"
+msgstr "Моје измене"
+
+msgid "languages"
+msgstr "Језици"
+
+msgid "Merged with changes from %{editor}"
+msgstr "Спојено са изменама корисника %{editor}"
+
+msgid "No cache"
+msgstr "Без кеша"
+
+msgid "%{num} hour"
+msgid_plural "%{num} hours"
+msgstr[0] "%{num} сат"
+msgstr[1] "%{num} сата"
+msgstr[2] "%{num} сати"
+
+msgid "Disabled"
+msgstr "Онемогућено"
+
+msgid "Enabled"
+msgstr "Омогућено"
+
+msgid "Error saving page"
+msgstr "Грешка при чувању странице"
+
+msgid "Pages are deleted as whole pages in their source language only"
+msgstr "Странице се бришу као целе странице само на свом изворном језику"
+
+msgid "Error trashing page"
+msgstr "Грешка при премештању странице у отпад"
+
+msgid "Error restoring language"
+msgstr "Грешка при враћању језика"
+
+msgid "Error restoring page"
+msgstr "Грешка при враћању странице"
+
+msgid "All subpages of these pages will be purged as well."
+msgstr "Све подстранице ових страница такође ће бити трајно обрисане."
+
+msgid "Error purging page"
+msgstr "Грешка при трајном брисању странице"
+
+msgid "Cache cleared"
+msgstr "Кеш обрисан"
+
+msgid "Cache cleared for %{num} page."
+msgid_plural "Cache cleared for %{num} pages."
+msgstr[0] "Кеш обрисан за %{num} страницу."
+msgstr[1] "Кеш обрисан за %{num} странице."
+msgstr[2] "Кеш обрисан за %{num} страница."
+
+msgid "Error clearing cache"
+msgstr "Грешка при брисању кеша"
+
+msgid "%{num} page could not be updated"
+msgid_plural "%{num} pages could not be updated"
+msgstr[0] "%{num} страницу није било могуће ажурирати"
+msgstr[1] "%{num} странице није било могуће ажурирати"
+msgstr[2] "%{num} страница није било могуће ажурирати"
+
+msgid "Insert"
+msgstr "Уметни"
+
+msgid "Before"
+msgstr "Испред"
+
+msgid "Into"
+msgstr "Унутар"
+
+msgid "After"
+msgstr "Иза"
+
+msgid "Error inserting page"
+msgstr "Грешка при уметању странице"
+
+msgid "Error fetching page"
+msgstr "Грешка при преузимању странице"
+
+msgid "Error copying page"
+msgstr "Грешка при копирању странице"
+
+msgid "Error moving page"
+msgstr "Грешка при премештању странице"
+
+msgid "Page moved"
+msgstr "Страница премештена"
+
+msgid "Error checking the session, please try again"
+msgstr "Грешка при провери сесије, покушајте поново"
+
+msgid "You do not have permission to access %{path}"
+msgstr "Немате дозволу за приступ %{path}"
+
+msgid "Domain name is invalid"
+msgstr "Назив домена није исправан"
+
+msgid "Value is required"
+msgstr "Вредност је обавезна"
+
+msgid "At least %{num} entry is required"
+msgid_plural "At least %{num} entries are required"
+msgstr[0] "Потребан је најмање %{num} унос"
+msgstr[1] "Потребна су најмање %{num} уноса"
+msgstr[2] "Потребно је најмање %{num} уноса"
+
+msgid "At most %{num} entry is allowed"
+msgid_plural "At most %{num} entries are allowed"
+msgstr[0] "Дозвољен је највише %{num} унос"
+msgstr[1] "Дозвољена су највише %{num} уноса"
+msgstr[2] "Дозвољено је највише %{num} уноса"
+
+msgid "At least %{num} character is required"
+msgid_plural "At least %{num} characters are required"
+msgstr[0] "Потребан је најмање %{num} знак"
+msgstr[1] "Потребна су најмање %{num} знака"
+msgstr[2] "Потребно је најмање %{num} знакова"
+
+msgid "At most %{num} character is allowed"
+msgid_plural "At most %{num} characters are allowed"
+msgstr[0] "Дозвољен је највише %{num} знак"
+msgstr[1] "Дозвољена су највише %{num} знака"
+msgstr[2] "Дозвољено је највише %{num} знакова"
+
+msgid "At least %{num} row is required"
+msgid_plural "At least %{num} rows are required"
+msgstr[0] "Потребан је најмање %{num} ред"
+msgstr[1] "Потребна су најмање %{num} реда"
+msgstr[2] "Потребно је најмање %{num} редова"
+
+msgid "At most %{num} row is allowed"
+msgid_plural "At most %{num} rows are allowed"
+msgstr[0] "Дозвољен је највише %{num} ред"
+msgstr[1] "Дозвољена су највише %{num} реда"
+msgstr[2] "Дозвољено је највише %{num} редова"
+
+msgid "Permission denied"
+msgstr "Приступ одбијен"
+
+msgid "Failed to load plugin"
+msgstr "Учитавање додатка није успело"
+
+msgid "Failed to save user settings"
+msgstr "Чување корисничких подешавања није успело"
+
+msgid "Error fetching translation progress"
+msgstr "Грешка при учитавању напретка превођења"
+
+msgid "Translation is still running in the background"
+msgstr "Превођење се и даље извршава у позадини"
+
+msgid "%{num} translation failed"
+msgid_plural "%{num} translations failed"
+msgstr[0] "%{num} превод није успео"
+msgstr[1] "%{num} превода нису успела"
+msgstr[2] "%{num} превода није успело"
+
+msgid "Translation finished"
+msgstr "Превођење је завршено"
+
+msgctxt "cs"
+msgid "main"
+msgstr "Главни садржај"
+
+msgctxt "cs"
+msgid "header"
+msgstr "Заглавље"
+
+msgctxt "cs"
+msgid "footer"
+msgstr "Подножје"
+
+msgctxt "cs"
+msgid "sidebar"
+msgstr "Бочна трака"
+
+msgctxt "cs"
+msgid "aside"
+msgstr "Бочни садржај"
+
+msgctxt "sg"
+msgid "basic"
+msgstr "Основно"
+
+msgctxt "sg"
+msgid "content"
+msgstr "Садржај"
+
+msgctxt "sg"
+msgid "media"
+msgstr "Медији"
+
+msgctxt "sg"
+msgid "forms"
+msgstr "Обрасци"
+
+msgctxt "as"
+msgid "type"
+msgstr "Тип"
+
+msgctxt "as"
+msgid "state"
+msgstr "Стање"
+
+msgctxt "st"
+msgid "valid"
+msgstr "Исправно"
+
+msgctxt "st"
+msgid "changed"
+msgstr "Промењено"
+
+msgctxt "st"
+msgid "error"
+msgstr "Грешка"
+
+msgctxt "st"
+msgid "reference"
+msgstr "Референца"
+
+msgctxt "fn"
+msgid "files"
+msgstr "Датотеке"
+
+msgctxt "fn"
+msgid "language"
+msgstr "Језик"
+
+msgctxt "fn"
+msgid "main"
+msgstr "Главна слика"
+
+msgctxt "ai"
+msgid "Done"
+msgstr "Готово"
+
+msgctxt "ai"
+msgid "Already exists"
+msgstr "Већ постоји"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Странице на изворном језику бришу се само као целе странице"
+
+msgid "Delete language"
+msgstr "Обриши језик"
+
+msgid "Move %{num} page in \"%{lang}\" to the trash?"
+msgid_plural "Move %{num} pages in \"%{lang}\" to the trash?"
+msgstr[0] "Преместити %{num} страницу на језику „%{lang}“ у отпад?"
+msgstr[1] "Преместити %{num} странице на језику „%{lang}“ у отпад?"
+msgstr[2] "Преместити %{num} страница на језику „%{lang}“ у отпад?"
+
+msgid "%{num} page in its source language is skipped."
+msgid_plural "%{num} pages in their source language are skipped."
+msgstr[0] "%{num} страница на изворном језику је прескочена."
+msgstr[1] "%{num} странице на изворном језику су прескочене."
+msgstr[2] "%{num} страница на изворном језику је прескочено."
+
+msgid "Error trashing language"
+msgstr "Грешка при премештању језика у отпад"
+
+msgid "Error purging language"
+msgstr "Грешка при трајном брисању језика"
+
+msgid "Error ignoring changes"
+msgstr "Грешка при занемаривању измена"
+
+msgid "Error translating pages"
+msgstr "Грешка при превођењу страница"
+
+msgid "Translation saved as draft, review the changes"
+msgstr "Превод је сачуван као нацрт, прегледајте измене"
+
+msgid "Marked as up to date"
+msgstr "Означено као ажурно"
+
+msgid "Error marking as up to date"
+msgstr "Грешка при означавању као ажурно"
+
+msgid ""
+"Nothing to translate, the page is up to date or already being translated"
+msgstr "Нема шта да се преведе, страница је ажурна или се већ преводи"
+
+msgid "Error adding access value"
+msgstr "Грешка при додавању вредности приступа"
+
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Постојећа ограничења се не мењају и и даље ће упућивати на трајно обрисане "
+"вредности приступа."
+
+msgid "Error purging access values"
+msgstr "Грешка при трајном брисању вредности приступа"
+
+msgid "Roles"
+msgstr "Улоге"
+
+msgid "Add access value"
+msgstr "Додај вредност приступа"
+
+msgid "Access value"
+msgstr "Вредност приступа"
+
+msgid "Role name which can be assigned to pages and users"
+msgstr "Назив улоге која се може доделити страницама и корисницима"
+
+msgid "Add"
+msgstr "Додај"
+
+msgid "Error fetching element"
+msgstr "Грешка при преузимању елемента"
+
+msgid "Element saved successfully"
+msgstr "Елемент је успешно сачуван"
+
+msgid "Error saving element"
+msgstr "Грешка при чувању елемента"
+
+msgid "Element"
+msgstr "Елемент"
+
+msgid "Used by"
+msgstr "Користи се у"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"AI може да пронађе дељене елементе и управља њима на основу Вашег уноса"
+
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr ""
+"Притисните Enter или стрелицу да бисте отворили AI асистента и дорадили "
+"садржај у ћаскању"
+
+msgid "Error fetching file"
+msgstr "Грешка при преузимању датотеке"
+
+msgid "File saved successfully"
+msgstr "Датотека је успешно сачувана"
+
+msgid "File"
+msgstr "Датотека"
+
+msgid "Replace file"
+msgstr "Замени датотеку"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"AI може да пронађе медијске датотеке и управља њима на основу Вашег уноса"
+
+msgid "Invalid e-mail address"
+msgstr "Неисправна адреса е-поште"
+
+msgid "Not a CMS editor"
+msgstr "Нисте CMS уредник"
+
+msgid "Access denied"
+msgstr "Приступ одбијен"
+
+msgid "Error: %{msg}"
+msgstr "Грешка: %{msg}"
+
+msgid ""
+"Score this page 1–10 per area (content quality, readability, SEO, UX, "
+"engagement) and suggest improvements"
+msgstr ""
+"Оцени ову страницу од 1 до 10 по свакој области (квалитет садржаја, "
+"читљивост, SEO, UX, ангажовање) и предложи побољшања"
+
+msgid "Please wait until the language is switched"
+msgstr "Сачекајте док се језик не промени"
+
+msgid "Page saved successfully"
+msgstr "Страница је успешно сачувана"
+
+msgid "Page"
+msgstr "Страница"
+
+msgid "Source"
+msgstr "Извор"
+
+msgid "Trashed"
+msgstr "У отпаду"
+
+msgctxt "editing interface"
+msgid "Editor"
+msgstr "Уређивач"
+
+msgid "view"
+msgstr "Приказ"
+
+msgid "List"
+msgstr "Листа"
+
+msgid "status"
+msgstr "Статус"
+
+msgid "Hidden"
+msgstr "Скривено"
+
+msgid "cache"
+msgstr "Кеш"
+
+msgid "translation"
+msgstr "Превод"
+
+msgid "Generate page based on prompt"
+msgstr "Генериши страницу према упиту"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI може да креира страницу и садржај на основу Вашег уноса и да их дода у "
+"стабло страница"
+
+#~ msgid "Views & Visits"
+#~ msgstr "Прегледи и посете"
+
+#~ msgid "Views"
+#~ msgstr "Прегледи"
+
+#~ msgid "Visits"
+#~ msgstr "Посете"
+
+#~ msgid "Conversions"
+#~ msgstr "Конверзије"
+
+#~ msgid "Visit Durations (minutes)"
+#~ msgstr "Трајања посета (минути)"
+
+#~ msgid "Duration"
+#~ msgstr "Трајање"
+
+#~ msgid "Google Search: Impressions & Clicks"
+#~ msgstr "Google претрага: приказивања и кликови"
+
+#~ msgid "Impressions"
+#~ msgstr "Приказивања"
+
+#~ msgid "Clicks"
+#~ msgstr "Кликови"
+
+#~ msgid "Google Search: Click-through rate"
+#~ msgstr "Google претрага: Стопа кликова"
+
+#~ msgid "Percentage"
+#~ msgstr "Проценат"
+
+#~ msgid "Page Views"
+#~ msgstr "Прегледи странице"
+
+#~ msgid "Page Visits"
+#~ msgstr "Посете страници"
+
+#~ msgid "Visit Duration (minutes)"
+#~ msgstr "Трајање посете (минути)"
+
+#~ msgid "Google Impressions"
+#~ msgstr "Google приказивања"
+
+#~ msgid "Google Clicks"
+#~ msgstr "Google кликови"
+
+#~ msgid "Google click-through rate"
+#~ msgstr "Стопа кликова на Google-у"
+
+#~ msgid "Round trip time"
+#~ msgstr "Време повратног пута"
+
+#~ msgid "Time to first byte"
+#~ msgstr "Време до првог бајта"
+
+#~ msgid "First contentful paint"
+#~ msgstr "Прво исцртавање садржаја"
+
+#~ msgid "Largest contentful paint"
+#~ msgstr "Највеће исцртавање садржаја"
+
+#~ msgid "Interaction to next paint"
+#~ msgstr "Интеракција до следећег исцртавања"
+
+#~ msgid "Cumulative layout shift"
+#~ msgstr "Кумулативни помак распореда"
+
+#~ msgid "Error fetching metrics"
+#~ msgstr "Грешка при преузимању статистике"
+
+#~ msgid "Page metrics"
+#~ msgstr "Метрике странице"
+
+#~ msgid "Days"
+#~ msgstr "Дани"
+
+#~ msgid "Weekly Insights"
+#~ msgstr "Недељни преглед"
+
+#~ msgid "Referrers"
+#~ msgstr "Извори упућивања"
+
+#~ msgid "Countries"
+#~ msgstr "Земље"
+
+#~ msgid "Page Speed"
+#~ msgstr "Брзина странице"
+
+#~ msgid "Google Search: Queries"
+#~ msgstr "Google претрага: упити"
+
+#~ msgid "Percent"
+#~ msgstr "Проценат"
+
+#~ msgctxt "search ranking"
+#~ msgid "Position"
+#~ msgstr "Позиција"
+
+#~ msgid "Metrics"
+#~ msgstr "Метрике"

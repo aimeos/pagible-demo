@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-labelledby="title desc">
+  <title id="title">Mane Atelier logo</title>
+  <desc id="desc">Monogram M drawn as a flowing lock of hair ending in a curl beside the Mane Atelier wordmark</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 60C4 32 8 6 17 6S28 30 30 37C32 30 34 6 43 6S56 32 56 50c0 6-5 9-9 6.5s-1.5-8 3-7" stroke="#9A5A43" stroke-width="2.6"/>
+    <path d="M10.5 60C10.5 38 13 17 18 15" stroke="#D9B8A8" stroke-width="1.4"/>
+    <path d="M49.5 42C49.5 31 46 17 42 15" stroke="#D9B8A8" stroke-width="1.4"/>
+  </g>
+  <text x="74" y="36" fill="#1F1A17" font-family="'Cormorant Garamond', 'Hoefler Text', Baskerville, 'Iowan Old Style', Georgia, serif" font-size="36" letter-spacing="8">MANE</text>
+  <text x="76" y="56" fill="#9A5A43" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" letter-spacing="4.2">ATELIER · MÜNCHEN</text>
+</svg>

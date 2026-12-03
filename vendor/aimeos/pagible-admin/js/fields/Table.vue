@@ -2,149 +2,271 @@
 
 <script>
 import {
-  mdiDotsVertical,
+  mdiDragHorizontal,
+  mdiDragVertical,
   mdiTableColumnPlusBefore,
   mdiTableColumnPlusAfter,
   mdiDelete,
-  mdiDragHorizontal,
   mdiTableRowPlusBefore,
   mdiTableRowPlusAfter
 } from '@mdi/js'
 import { vDraggable } from 'vue-draggable-plus'
-import ActionMenu from '../components/ActionMenu.vue'
-import { minColumns, maxColumns } from '../rules'
-import { debounce } from '../utils'
+import ListActions from '../components/ListActions.vue'
+import TableRow from '../components/TableRow.vue'
+import { debounce, moveStep, DRAG_ANIMATION, INPUT_DELAY } from '../utils'
+import { fieldBase } from '../field'
+
+// unique column IDs so moved and inserted columns keep their DOM state
+let columnId = 0
 
 export default {
-  components: { ActionMenu },
+  extends: fieldBase,
 
+  limits: 'rows',
+
+  components: { ListActions, TableRow },
+
+  // reads its options only when mounted, so no "disabled" option, readonly fields have no drag handles
   directives: { draggable: vDraggable },
 
   setup() {
     return {
-      mdiDotsVertical,
-      mdiTableColumnPlusBefore,
-      mdiTableColumnPlusAfter,
-      mdiDelete,
+      DRAG_ANIMATION,
       mdiDragHorizontal,
-      mdiTableRowPlusBefore,
-      mdiTableRowPlusAfter,
-      debounce
+      mdiDragVertical
     }
   },
 
   props: {
-    modelValue: { type: Array, default: () => [] },
-    config: { type: Object, default: () => ({}) },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
+    modelValue: { type: Array, default: () => [] }
   },
-
-  emits: ['update:modelValue', 'error'],
 
   data() {
     return {
       columns: this.header(),
-      lastError: null,
-      table: this.modelValue,
-      validated: null,
-      updated: null
+      // own working copy of the rows, the modelValue prop is never changed in place
+      table: this.copy(this.modelValue)
     }
   },
 
   created() {
-    this.validated = this.debounce(this.validate, 500)
-    this.updated = this.debounce(this.update, 500)
+    this.updated = debounce(this.update, INPUT_DELAY)
+    // stable keys for the row arrays, they move with the rows when dragging
+    this.rowKeys = new WeakMap()
+    this.rowSeq = 0
+    // last value emitted by the field, the model watcher ignores it when it comes back
+    this.emitted = null
+    // stable action items by index, new objects would re-render all action menus each time
+    this.idxItems = []
 
-    if (!this.table.length) {
-      this.$emit('update:modelValue', this.config.default ?? [['']])
+    if (!this.readonly && !this.table.length) {
+      this.$emit('update:modelValue', this.copy(this.config.default ?? [['']]))
     }
   },
 
+  beforeUnmount() {
+    this.updated.flush() // don't lose the last edit
+  },
+
   computed: {
+    colActions() {
+      return this.ops(this.addCol, this.rmCol, mdiTableColumnPlusBefore, mdiTableColumnPlusAfter, this.cols.length <= 1)
+    },
+
     cols() {
       return this.columns.filter((c) => !!c)
     },
 
-    rules() {
-      return [
-        minColumns(this.$ngettext, this.config.min),
-        maxColumns(this.$ngettext, this.config.max)
-      ]
+    rowActions() {
+      return this.ops(this.addRow, this.rmRow, mdiTableRowPlusBefore, mdiTableRowPlusAfter, this.table.length <= 1)
     }
   },
 
   methods: {
     addCol(index) {
-      this.columns.splice(index + 1, 0, true)
+      if (this.readonly) return
+
+      // the first column entry is the placeholder of the row handle column
+      this.columns.splice(index + 1, 0, ++columnId)
       this.table.forEach((row) => row.splice(index, 0, ''))
-      this.$emit('update:modelValue', this.table)
+      this.update()
     },
 
     addRow(index) {
-      this.table.splice(
-        index,
-        0,
-        this.cols.map(() => '')
-      )
-      this.$emit('update:modelValue', this.table)
+      if (this.readonly) return
+
+      this.table.splice(index, 0, this.cols.map(() => ''))
+      this.update()
+    },
+
+    copy(table) {
+      return (table || []).map((row) => [...row])
     },
 
     header() {
-      const size = this.modelValue.reduce((max, row) => Math.max(max, row.length), 0)
-      const cols = Array(size).fill(true)
+      const size = (this.modelValue || []).reduce((max, row) => Math.max(max, row.length), 0)
+      // keep the IDs of the existing columns, otherwise all cells are re-created after each update
+      const ids = (this.columns || []).filter(Boolean).slice(0, size)
 
-      cols.unshift(null)
-      cols.push(null)
+      while (ids.length < size) {
+        ids.push(++columnId)
+      }
 
-      return cols
+      return [null, ...ids, null]
     },
 
     move(ev) {
-      if (ev.oldIndex === ev.newIndex) return
+      if (this.readonly) return
+
+      const ids = this.columns.filter(Boolean)
+      // the placeholders of the handle and action columns must stay at both ends
+      const from = ev.oldIndex - 1
+      const to = Math.min(Math.max(ev.newIndex - 1, 0), ids.length - 1)
+
+      this.columns.splice(0, this.columns.length, null, ...ids, null)
+
+      if (from === to) return
 
       this.table.forEach((row) => {
-        row.splice(ev.newIndex - 1, 0, row.splice(ev.oldIndex - 1, 1)[0])
+        row.splice(to, 0, row.splice(from, 1)[0])
       })
 
-      this.$emit('update:modelValue', this.table)
+      this.update()
+    },
+
+    // moves the column by keyboard, the handle keeps the focus
+    moveCol(ev, idx) {
+      if (this.readonly) return
+
+      const step = moveStep(ev, true, this.$vuetify.locale.isRtl)
+
+      if (!step) return
+
+      // Alt+ArrowLeft would navigate back in the browser history otherwise
+      ev.preventDefault()
+      ev.stopPropagation()
+
+      const pos = idx + step
+      const target = ev.currentTarget
+
+      if (pos < 0 || pos >= this.cols.length) return
+
+      // the first column entry is the placeholder of the row handle column
+      this.columns.splice(pos + 1, 0, this.columns.splice(idx + 1, 1)[0])
+      this.table.forEach((row) => row.splice(pos, 0, row.splice(idx, 1)[0]))
+
+      this.update()
+      this.$nextTick(() => target.focus())
+    },
+
+    // moves the row by keyboard, the handle keeps the focus
+    moveRow(ev, idx) {
+      if (this.readonly) return
+
+      const step = moveStep(ev)
+
+      if (!step) return
+
+      // the content list would move the whole element otherwise
+      ev.preventDefault()
+      ev.stopPropagation()
+
+      const pos = idx + step
+      const target = ev.currentTarget
+
+      if (pos < 0 || pos >= this.table.length) return
+
+      this.table.splice(pos, 0, this.table.splice(idx, 1)[0])
+
+      this.update()
+      this.$nextTick(() => target.focus())
+    },
+
+    // action item of the column or row with the index
+    idxItem(idx) {
+      return (this.idxItems[idx] ??= Object.freeze({ idx }))
+    },
+
+    movable(ev) {
+      return !ev.related?.classList.contains('col-fixed')
+    },
+
+    // actions of the column or row menus, run with the column or row index
+    ops(add, rm, before, after, single) {
+      return [
+        { key: 'insert-before', icon: before, label: this.$gettext('Insert before'), run: ({ idx }) => add(idx) },
+        { key: 'insert-after', icon: after, label: this.$gettext('Insert after'), run: ({ idx }) => add(idx + 1) },
+        { key: 'remove', icon: mdiDelete, label: this.$gettext('Remove'), run: ({ idx }) => rm(idx), hide: single }
+      ]
     },
 
     rmCol(index) {
-      if (this.cols.length <= 1) return
+      if (this.readonly) return
 
-      this.columns.splice(index, 1)
+      // the first column entry is the placeholder of the row handle column
+      this.columns.splice(index + 1, 1)
       this.table.forEach((row) => row.splice(index, 1))
 
-      this.$emit('update:modelValue', this.table)
+      this.update()
+    },
+
+    rowKey(row) {
+      if (!this.rowKeys.has(row)) {
+        this.rowKeys.set(row, ++this.rowSeq)
+      }
+
+      return this.rowKeys.get(row)
     },
 
     rmRow(index) {
-      if (this.table.length <= 1) return
+      if (this.readonly) return
 
       this.table.splice(index, 1)
-      this.$emit('update:modelValue', this.table)
+      this.update()
     },
 
+    // moves the dragged row by index because the watcher replaces the table, so no array is bound to
+    // the directive, it would be stale. Sortable moved the row element and appends it after the end
+    // marker of the v-for fragment for drops at the end, so the move is undone like vue-draggable-plus
+    // does it for bound arrays and Vue's patch moves the row
+    sort(ev) {
+      const rows = ev.from.children
+
+      ev.item.remove()
+      // the old last row goes before the fragment end marker following the previous row
+      ev.from.insertBefore(ev.item, rows[ev.oldIndex] ?? rows[ev.oldIndex - 1]?.nextSibling ?? null)
+
+      if (this.readonly) return
+
+      const from = ev.oldIndex
+      const to = Math.min(ev.newIndex, this.table.length - 1)
+
+      if (from === to || !this.table[from]) return
+
+      this.table.splice(to, 0, this.table.splice(from, 1)[0])
+      this.update()
+    },
+
+    // emits a copy so the parent's value and the working copy never share rows
     update() {
-      this.$emit('update:modelValue', this.table)
-    },
-
-    validate(val) {
-      const hasError = !this.rules.every((rule) => rule(val) === true)
-      if (hasError !== this.lastError) {
-        this.lastError = hasError
-        this.$emit('error', hasError)
-      }
+      this.emitted = this.copy(this.table)
+      this.$emit('update:modelValue', this.emitted)
     }
   },
 
   watch: {
-    modelValue: {
-      handler(val) {
-        this.table = val
-        this.validated ? this.validated(val) : this.validate(val)
-        this.columns = this.header()
+    modelValue(val) {
+      if (val !== this.emitted) {
+        // a pending update would overwrite the new value with the old table
+        this.updated.cancel()
+        this.table = this.copy(val)
+      }
+      // updated in place, the column directive keeps the array it got when mounted; only if the
+      // columns changed, otherwise each passed back value would render the whole table again
+      const columns = this.header()
+
+      if (columns.length !== this.columns.length || columns.some((id, idx) => id !== this.columns[idx])) {
+        this.columns.splice(0, this.columns.length, ...columns)
       }
     }
   }
@@ -156,129 +278,50 @@ export default {
     <table>
       <thead>
         <tr
-          v-draggable="[columns, { animation: 300, handle: '.col-handle', onUpdate: move }]"
+          v-draggable="[columns, { animation: DRAG_ANIMATION, handle: '.col-handle', onMove: movable, onUpdate: move }]"
           class="col-header"
         >
-          <td></td>
+          <td class="col-fixed"></td>
 
-          <td v-for="(col, idx) in cols" :key="idx">
+          <td v-for="(col, idx) in cols" :key="col">
             <v-btn
+              v-if="!readonly"
               variant="text"
               class="col-handle cursor-move"
               :aria-label="$gettext('Move column')"
-              icon
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                height="24"
-                width="24"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path
-                  d="M3,15V13H5V15H3M3,11V9H5V11H3M7,15V13H9V15H7M7,11V9H9V11H7M11,15V13H13V15H11M11,11V9H13V11H11M15,15V13H17V15H15M15,11V9H17V11H15M19,15V13H21V15H19M19,11V9H21V11H19Z"
-                />
-              </svg>
-            </v-btn>
+              aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+              @keydown="moveCol($event, idx)"
+              :icon="mdiDragHorizontal"
+            />
 
             <span class="btn-actions" v-if="!readonly">
-              <ActionMenu :title="$gettext('Column actions')" location="start center">
-                <template #activator="{ props, label }">
-                  <v-btn v-bind="props" :title="label" :icon="mdiDotsVertical" variant="text" />
-                </template>
-
-                <v-list-item>
-                  <v-btn
-                    :prepend-icon="mdiTableColumnPlusBefore"
-                    variant="text"
-                    @click="addCol(idx)"
-                    >{{ $gettext('Insert before') }}</v-btn
-                  >
-                </v-list-item>
-                <v-list-item>
-                  <v-btn
-                    :prepend-icon="mdiTableColumnPlusAfter"
-                    variant="text"
-                    @click="addCol(idx + 1)"
-                    >{{ $gettext('Insert after') }}</v-btn
-                  >
-                </v-list-item>
-                <v-list-item v-if="cols.length > 1">
-                  <v-btn :prepend-icon="mdiDelete" variant="text" @click="rmCol(idx)">{{
-                    $gettext('Remove')
-                  }}</v-btn>
-                </v-list-item>
-              </ActionMenu>
+              <ListActions :actions="colActions" :item="idxItem(idx)" :title="$gettext('Column actions')" location="start center" />
             </span>
           </td>
 
-          <td></td>
+          <td class="col-fixed"></td>
         </tr>
       </thead>
 
-      <tbody v-draggable="[table, { animation: 300, handle: '.row-handle', onUpdate: update }]">
-        <tr v-for="(row, rowidx) in table" :key="rowidx">
+      <tbody v-draggable="[{ animation: DRAG_ANIMATION, handle: '.row-handle', onUpdate: sort }]">
+        <tr v-for="(row, rowidx) in table" :key="rowKey(row)">
           <td>
             <v-btn
-              :icon="mdiDragHorizontal"
+              v-if="!readonly"
               :aria-label="$gettext('Move row')"
+              aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+              @keydown="moveRow($event, rowidx)"
               variant="text"
               class="row-handle cursor-move"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                height="24"
-                width="24"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path
-                  d="M9,3H11V5H9V3M13,3H15V5H13V3M9,7H11V9H9V7M13,7H15V9H13V7M9,11H11V13H9V11M13,11H15V13H13V11M9,15H11V17H9V15M13,15H15V17H13V15M9,19H11V21H9V19M13,19H15V21H13V19Z"
-                />
-              </svg>
-            </v-btn>
-          </td>
-
-          <td v-for="(col, colidx) in cols" :key="colidx">
-            <v-textarea
-              v-model="table[rowidx][colidx]"
-              @input="updated()"
-              variant="plain"
-              rows="1"
-              auto-grow
-              hide-details
+              :icon="mdiDragVertical"
             />
           </td>
 
+          <TableRow :row="row" :rowidx="rowidx" :cols="cols" :readonly="readonly" @input="updated()" />
+
           <td>
             <span class="btn-actions" v-if="!readonly">
-              <ActionMenu :title="$gettext('Row actions')" location="start center">
-                <template #activator="{ props, label }">
-                  <v-btn v-bind="props" :title="label" :icon="mdiDotsVertical" variant="text" />
-                </template>
-
-                <v-list-item>
-                  <v-btn
-                    :prepend-icon="mdiTableRowPlusBefore"
-                    variant="text"
-                    @click="addRow(rowidx)"
-                    >{{ $gettext('Insert before') }}</v-btn
-                  >
-                </v-list-item>
-                <v-list-item>
-                  <v-btn
-                    :prepend-icon="mdiTableRowPlusAfter"
-                    variant="text"
-                    @click="addRow(rowidx + 1)"
-                    >{{ $gettext('Insert after') }}</v-btn
-                  >
-                </v-list-item>
-                <v-list-item v-if="table.length > 1">
-                  <v-btn :prepend-icon="mdiDelete" variant="text" @click="rmRow(rowidx)">{{
-                    $gettext('Remove')
-                  }}</v-btn>
-                </v-list-item>
-              </ActionMenu>
+              <ListActions :actions="rowActions" :item="idxItem(rowidx)" :title="$gettext('Row actions')" location="start center" />
             </span>
           </td>
         </tr>
@@ -302,37 +345,25 @@ tbody tr {
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
 }
 
-td:not(:last-child) {
+/* deep for the cells rendered by the TableRow components */
+table :deep(td:not(:last-child)) {
   border-inline-end: 1px solid rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
 }
 
-td {
+table :deep(td) {
   word-break: break-word;
   vertical-align: top;
   text-align: center;
   min-width: 100px;
 }
 
-td:first-of-type,
-td:last-of-type {
+table :deep(td:first-of-type),
+table :deep(td:last-of-type) {
   min-width: 50px;
   width: 50px;
 }
 
 .cursor-move {
   cursor: move;
-}
-
-.v-textarea {
-  height: 100%;
-}
-
-.v-textarea :deep(.v-field__input) {
-  --v-field-input-padding-bottom: 4px;
-  --v-field-input-padding-top: 12px;
-  --v-field-padding-start: 8px;
-  --v-field-padding-end: 8px;
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 </style>

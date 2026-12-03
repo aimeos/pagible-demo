@@ -5,7 +5,7 @@ import PageAccess from './PageAccess.vue'
 import PageDetailItemProps from './PageDetailItemProps.vue'
 import PageDetailItemSection from './PageDetailItemSection.vue'
 import { useUserStore } from '../stores'
-import { hasTrue } from '../utils'
+import { invalid } from '../utils'
 
 export default {
   components: {
@@ -16,45 +16,36 @@ export default {
 
   props: {
     item: { type: Object, required: true },
-    assets: { type: Object, default: () => {} }
+    // changed sections of the page
+    dirty: { type: Object, default: () => ({}) },
+    // the details form is invalid
+    invalid: { type: Boolean, default: false }
   },
 
-  emits: ['update:item', 'update:aside', 'error'],
+  emits: ['patch', 'update:access', 'update:aside', 'error'],
 
   data: () => ({
-    changed: {},
-    errors: {},
     tab: 'details'
   }),
 
   setup() {
-    const user = useUserStore()
+    return { user: useUserStore() }
+  },
 
-    return { user }
+  computed: {
+    // invalid sections derived from the state of their entries
+    errors() {
+      return {
+        details: this.invalid,
+        meta: invalid(this.item.meta),
+        config: invalid(this.item.config)
+      }
+    }
   },
 
   methods: {
-    accessApplied(access) {
-      this.item.access = access
-      this.item.restricted = access !== null
-    },
-
-    error(what, value) {
-      this.errors[what] = value
-      this.$emit('error', hasTrue(this.errors))
-    },
-
-    reset() {
-      this.changed = {}
-      this.errors = {}
-
-      this.$refs.props?.reset()
-      this.$refs.meta?.reset()
-      this.$refs.config?.reset()
-    },
-
     async showError() {
-      const tab = ['details', 'meta', 'config', 'access'].find((key) => this.errors[key])
+      const tab = ['details', 'meta', 'config'].find((key) => this.errors[key])
 
       if (!tab) {
         return
@@ -63,21 +54,10 @@ export default {
       this.tab = tab
       this.$emit('update:aside', tab === 'details' ? 'meta' : 'count')
 
+      // the details are a plain form, only the sections need to open the failed panel
       await this.$nextTick()
-      await this.$refs[tab]?.showError?.()
-    },
-
-    update(what) {
-      this.changed[what] = true
-      this.$emit('update:item', this.item)
-    },
-
-    validate() {
-      const promises = Object.values(this.$refs).filter(ref => ref).map((ref) => ref.validate())
-
-      return Promise.all(promises).then((results) => {
-        return results.every((result) => result)
-      })
+      // refs of the sections rendered by v-for are arrays
+      await [this.$refs[tab]].flat()[0]?.showError?.()
     }
   }
 }
@@ -88,25 +68,13 @@ export default {
     <v-sheet class="box scroll">
       <v-tabs class="subtabs" v-model="tab" align-tabs="center">
         <v-tab
-          value="details"
-          :class="{ changed: changed.details, error: errors.details }"
-          @click="$emit('update:aside', 'meta')"
+          v-for="[value, label, aside] in [['details', $gettext('Detail'), 'meta'], ['meta', $gettext('Meta'), 'count'], ['config', $gettext('Config'), 'count']]"
+          :key="value"
+          :value="value"
+          :class="{ changed: dirty[value], error: errors[value] }"
+          @click="$emit('update:aside', aside)"
         >
-          {{ $gettext('Detail') }}
-        </v-tab>
-        <v-tab
-          value="meta"
-          :class="{ changed: changed.meta, error: errors.meta }"
-          @click="$emit('update:aside', 'count')"
-        >
-          {{ $gettext('Meta') }}
-        </v-tab>
-        <v-tab
-          value="config"
-          :class="{ changed: changed.config, error: errors.config }"
-          @click="$emit('update:aside', 'count')"
-        >
-          {{ $gettext('Config') }}
+          {{ label }}
         </v-tab>
         <v-tab
           v-if="user.can('page:access')"
@@ -120,34 +88,20 @@ export default {
       <v-window v-model="tab" :touch="false">
         <v-window-item value="details">
           <PageDetailItemProps
-            ref="props"
+            ref="details"
             :item="item"
-            :assets="assets"
-            @change="update('details')"
-            @error="error('details', $event)"
+            @patch="$emit('patch', $event, 'details')"
+            @error="$emit('error', $event)"
           />
         </v-window-item>
 
-        <v-window-item value="meta">
+        <v-window-item v-for="section in ['meta', 'config']" :key="section" :value="section">
           <PageDetailItemSection
-            ref="meta"
-            section="meta"
+            :ref="section"
+            :section="section"
+            :permission="section === 'config' ? 'page:config' : null"
             :item="item"
-            :assets="assets"
-            @change="update('meta')"
-            @error="error('meta', $event)"
-          />
-        </v-window-item>
-
-        <v-window-item value="config">
-          <PageDetailItemSection
-            ref="config"
-            section="config"
-            permission="page:config"
-            :item="item"
-            :assets="assets"
-            @change="update('config')"
-            @error="error('config', $event)"
+            @patch="$emit('patch', $event, section)"
           />
         </v-window-item>
 
@@ -159,21 +113,10 @@ export default {
             :ids="[item.id]"
             :access="item.access"
             :descendants="item.has || 0"
-            @applied="accessApplied"
+            @applied="$emit('update:access', $event)"
           />
         </v-window-item>
       </v-window>
     </v-sheet>
   </v-container>
 </template>
-
-<style scoped>
-.v-sheet {
-  margin: 0;
-  padding-top: 0;
-}
-
-.v-sheet.scroll {
-  height: calc(100vh - 96px);
-}
-</style>

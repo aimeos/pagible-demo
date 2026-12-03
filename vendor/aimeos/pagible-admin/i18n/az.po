@@ -1,0 +1,2180 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: az\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Error transcribing file"
+msgstr "Fayl transkripsiya edilərkən xəta baş verdi"
+
+msgid "Error translating texts"
+msgstr "Mətnlər tərcümə edilərkən xəta baş verdi"
+
+msgid "Prompt is required for generating text"
+msgstr "Mətn yaratmaq üçün sorğu tələb olunur"
+
+msgid "Error generating text"
+msgstr "Mətn yaradılarkən xəta baş verdi"
+
+msgid "Error switching language"
+msgstr "Dil dəyişdirilərkən xəta baş verdi"
+
+msgid "The chat assistant is not available."
+msgstr "Çat köməkçisi əlçatan deyil."
+
+msgid "A response is already being generated. Please wait for it to finish."
+msgstr "Cavab artıq yaradılır. Zəhmət olmasa, onun bitməsini gözləyin."
+
+msgid "Too many requests. Please wait a moment and try again."
+msgstr ""
+"Həddindən artıq sorğu. Zəhmət olmasa, bir az gözləyin və yenidən cəhd edin."
+
+msgid "Open commands"
+msgstr "Əmrləri aç"
+
+msgid "Confirm dialog"
+msgstr "Dialoqu təsdiqlə"
+
+msgid "Save changes"
+msgstr "Dəyişiklikləri yadda saxla"
+
+msgid "Open publish menu"
+msgstr "Dərc menyusunu aç"
+
+msgid "New page, file or element"
+msgstr "Yeni səhifə, fayl və ya element"
+
+msgid "Search in list"
+msgstr "Siyahıda axtar"
+
+msgid "Previous tab"
+msgstr "Əvvəlki tab"
+
+msgid "Next tab"
+msgstr "Növbəti tab"
+
+msgid "Show or hide side panel"
+msgstr "Yan paneli göstər və ya gizlət"
+
+msgid "Back to list view"
+msgstr "Siyahı görünüşünə qayıt"
+
+msgid "Show keyboard shortcuts"
+msgstr "Klaviatura qısayollarını göstər"
+
+msgid "Select focused page, file or element"
+msgstr "Fokuslanmış səhifəni, faylı və ya elementi seç"
+
+msgid "Delete focused page, file or element"
+msgstr "Fokuslanmış səhifəni, faylı və ya elementi sil"
+
+msgid "Copy page"
+msgstr "Səhifəni kopyala"
+
+msgid "Cut page"
+msgstr "Səhifəni kəs"
+
+msgid "Paste page"
+msgstr "Səhifəni yapışdır"
+
+msgid "Pages"
+msgstr "Səhifələr"
+
+msgid "Go to pages"
+msgstr "Səhifələrə keç"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "Go to media"
+msgstr "Mediaya keç"
+
+msgid "Shared elements"
+msgstr "Paylaşılan elementlər"
+
+msgid "Go to shared elements"
+msgstr "Paylaşılan elementlərə keç"
+
+msgid "Users"
+msgstr "İstifadəçilər"
+
+msgid "Go to users"
+msgstr "İstifadəçilərə keç"
+
+msgid "All languages"
+msgstr "Bütün dillər"
+
+msgid "Selected languages"
+msgstr "Seçilmiş dillər"
+
+msgid "No languages"
+msgstr "Dil yoxdur"
+
+msgid "Access roles updated"
+msgstr "Giriş rolları yeniləndi"
+
+msgid "Backend roles updated"
+msgstr "Backend rolları yeniləndi"
+
+msgid "Error updating access roles"
+msgstr "Giriş rolları yenilənərkən xəta baş verdi"
+
+msgid "Error updating CMS permissions"
+msgstr "CMS icazələri yenilənərkən xəta baş verdi"
+
+msgid "User created"
+msgstr "İstifadəçi yaradıldı"
+
+msgid "Error creating user"
+msgstr "İstifadəçi yaradılarkən xəta baş verdi"
+
+msgid "Error fetching access roles"
+msgstr "Giriş rolları alınarkən xəta baş verdi"
+
+msgid "Error fetching user access roles"
+msgstr "İstifadəçi giriş rolları alınarkən xəta baş verdi"
+
+msgid "Create user"
+msgstr "İstifadəçi yarat"
+
+msgid "Email address"
+msgstr "E-poçt ünvanı"
+
+msgid "Search user by email"
+msgstr "İstifadəçini e-poçta görə axtar"
+
+msgid "Search"
+msgstr "Axtar"
+
+msgid "Save"
+msgstr "Yadda saxla"
+
+msgid "Account"
+msgstr "Hesab"
+
+msgid "Assigned frontend roles"
+msgstr "Təyin edilmiş frontend rolları"
+
+msgid "Roles granting access to restricted pages"
+msgstr "Məhdud səhifələrə giriş verən rollar"
+
+msgid "Assigned backend roles"
+msgstr "Təyin edilmiş backend rolları"
+
+msgid "Custom"
+msgstr "Fərdi"
+
+msgid "Available roles"
+msgstr "Mövcud rollar"
+
+msgid "Roles defining what the user can do in the admin panel"
+msgstr "İstifadəçinin admin panelində nə edə biləcəyini müəyyən edən rollar"
+
+msgid "Writable languages"
+msgstr "Yazıla bilən dillər"
+
+msgid "Languages of the pages, elements and files the user can change"
+msgstr ""
+"İstifadəçinin dəyişə biləcəyi səhifələrin, elementlərin və faylların dilləri"
+
+msgid "No entries found"
+msgstr "Heç bir qeyd tapılmadı"
+
+msgid "Actions"
+msgstr "Əməliyyatlar"
+
+msgid "Close"
+msgstr "Bağla"
+
+msgid "What shall I do for you?"
+msgstr "Sizin üçün nə edim?"
+
+msgid "Press Enter to open the chat"
+msgstr "Çatı açmaq üçün Enter düyməsini basın"
+
+msgid "Hide help"
+msgstr "Yardımı gizlət"
+
+msgid "Show help"
+msgstr "Yardımı göstər"
+
+msgid "Send"
+msgstr "Göndər"
+
+msgid "Dictate"
+msgstr "Diktə et"
+
+msgid "Help"
+msgstr "Yardım"
+
+msgid "Used elements"
+msgstr "İstifadə olunan elementlər"
+
+msgid "Filters"
+msgstr "Filtrlər"
+
+msgid "Reset"
+msgstr "Sıfırla"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "MIME"
+msgstr "MIME"
+
+msgid "editor"
+msgstr "Redaktor"
+
+msgid "created"
+msgstr "Yaradılıb"
+
+msgid "updated"
+msgstr "Yenilənib"
+
+msgid "deleted"
+msgstr "Silinib"
+
+msgid "Meta data"
+msgstr "Meta məlumatlar"
+
+msgid "Fields"
+msgstr "Sahələr"
+
+msgid "Meta tags"
+msgstr "Meta teqlər"
+
+msgid "Configuration"
+msgstr "Konfiqurasiya"
+
+msgid "Content"
+msgstr "Məzmun"
+
+msgid "Conflicts from %{editor}"
+msgstr "%{editor} tərəfindən ziddiyyətlər"
+
+msgid "%{count} / %{total}"
+msgstr "%{count} / %{total}"
+
+msgid "Revert"
+msgstr "Geri qaytar"
+
+msgid "Changes"
+msgstr "Dəyişikliklər"
+
+msgid "Removed"
+msgstr "Silindi"
+
+msgid "Added"
+msgstr "Əlavə edildi"
+
+msgid "Use theirs"
+msgstr "Onların versiyasını götür"
+
+msgid "Keep mine"
+msgstr "Mənimkini saxla"
+
+msgid "Merge both"
+msgstr "Hər ikisini birləşdir"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Cavab kəsildi və natamam ola bilər."
+
+msgid "Sorry, something went wrong."
+msgstr "Üzr istəyirik, nəsə səhv getdi."
+
+msgid "Done"
+msgstr "Hazırdır"
+
+msgid "AI Assistant"
+msgstr "AI köməkçisi"
+
+msgid "New chat"
+msgstr "Yeni çat"
+
+msgid "Thinking ..."
+msgstr "Düşünür ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Send a message ..."
+msgstr "Mesaj göndərin ..."
+
+msgid "Chat message"
+msgstr "Söhbət mesajı"
+
+msgid "Stop"
+msgstr "Dayandır"
+
+msgid "Go to"
+msgstr "Keç"
+
+msgid "New"
+msgstr "Yeni"
+
+msgid "Commands"
+msgstr "Əmrlər"
+
+msgid "Type a command or search pages, files and elements"
+msgstr "Əmr daxil edin və ya səhifələr, fayllar və elementlərdə axtarın"
+
+msgid "Command or search term"
+msgstr "Əmr və ya axtarış sözü"
+
+msgid "then"
+msgstr "sonra"
+
+msgid "Search failed, please try again"
+msgstr "Axtarış uğursuz oldu, zəhmət olmasa, yenidən cəhd edin"
+
+msgid "No results"
+msgstr "Nəticə yoxdur"
+
+msgid "Purge"
+msgstr "Həmişəlik sil"
+
+msgid "The following entry will be permanently deleted and cannot be restored:"
+msgid_plural ""
+"The following %{num} entries will be permanently deleted and cannot be "
+"restored:"
+msgstr[0] "Aşağıdakı qeyd həmişəlik silinəcək və bərpa edilə bilməz:"
+msgstr[1] "Aşağıdakı %{num} qeyd həmişəlik silinəcək və bərpa edilə bilməz:"
+
+msgid "Cancel"
+msgstr "Ləğv et"
+
+msgid "Menu"
+msgstr "Menyu"
+
+msgid "View history"
+msgstr "Tarixçəyə bax"
+
+msgid "View merge changes"
+msgstr "Birləşdirmə dəyişikliklərinə bax"
+
+msgid "Publish"
+msgstr "Dərc et"
+
+msgid "Publish & Close"
+msgstr "Dərc et və bağla"
+
+msgid "Schedule"
+msgstr "Planlaşdır"
+
+msgid "Schedule & Close"
+msgstr "Planlaşdır və bağla"
+
+msgid "Toggle side menu"
+msgstr "Yan menyunu göstər/gizlət"
+
+msgid "yes"
+msgstr "Bəli"
+
+msgid "no"
+msgstr "Xeyr"
+
+msgid "Error fetching references"
+msgstr "İstinadlar alınarkən xəta baş verdi"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Restricted"
+msgstr "Məhdud"
+
+msgid "Elements"
+msgstr "Elementlər"
+
+msgid "Type"
+msgstr "Növ"
+
+msgid "Versions"
+msgstr "Versiyalar"
+
+msgid "Published"
+msgstr "Dərc edilib"
+
+msgid "Edit properties"
+msgstr "Xüsusiyyətləri redaktə et"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "Seçilmiş xüsusiyyətləri %{num} qeydə tətbiq et."
+msgstr[1] "Seçilmiş xüsusiyyətləri %{num} qeydə tətbiq et."
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Language of the content"
+msgstr "Məzmunun dili"
+
+msgid "Apply"
+msgstr "Tətbiq et"
+
+msgid "Name to find the shared element in the element list"
+msgstr "Paylaşılan elementi element siyahısında tapmaq üçün ad"
+
+msgid "Language of the element content, choose none if used in all languages"
+msgstr ""
+"Element məzmununun dili; bütün dillərdə istifadə olunursa, heç birini "
+"seçməyin"
+
+msgid "Error adding shared element"
+msgstr "Paylaşılan element əlavə edilərkən xəta baş verdi"
+
+msgid "Error trashing shared element"
+msgstr "Paylaşılan element zibil qutusuna köçürülərkən xəta baş verdi"
+
+msgid "Error restoring shared element"
+msgstr "Paylaşılan element bərpa edilərkən xəta baş verdi"
+
+msgid "Error publishing shared element"
+msgstr "Paylaşılan element dərc edilərkən xəta baş verdi"
+
+msgid "Error purging shared element"
+msgstr "Paylaşılan element həmişəlik silinərkən xəta baş verdi"
+
+msgid "Error saving shared element"
+msgstr "Paylaşılan element yadda saxlanılarkən xəta baş verdi"
+
+msgid "Error fetching shared elements"
+msgstr "Paylaşılan elementlər alınarkən xəta baş verdi"
+
+msgid "Toggle selection"
+msgstr "Seçimi dəyiş"
+
+msgid "Add element"
+msgstr "Element əlavə et"
+
+msgid "Reload elements"
+msgstr "Elementləri yenidən yüklə"
+
+msgid "Translate"
+msgstr "Tərcümə et"
+
+msgid "Generate text"
+msgstr "Mətn yarat"
+
+msgid "Updated by other editor"
+msgstr "Başqa redaktor tərəfindən yenilənib"
+
+msgid "Overwritten"
+msgstr "Üzərinə yazılıb"
+
+msgid "Mobile"
+msgstr "Mobil"
+
+msgid "Tablet"
+msgstr "Planşet"
+
+msgid "Computer"
+msgstr "Kompüter"
+
+msgid "Full width"
+msgstr "Tam en"
+
+msgid "Content Element"
+msgstr "Məzmun elementi"
+
+msgid "Add element before"
+msgstr "Əvvəlinə element əlavə et"
+
+msgid "Add element after"
+msgstr "Sonrasına element əlavə et"
+
+msgid "Remove element"
+msgstr "Elementi çıxar"
+
+msgid "Responsive preview"
+msgstr "Responsiv önizləmə"
+
+msgid "Change to"
+msgstr "Növünü dəyiş"
+
+msgid "Edit"
+msgstr "Redaktə et"
+
+msgid "Remove"
+msgstr "Çıxar"
+
+msgid "Error adding file %{path}"
+msgstr "%{path} faylı əlavə edilərkən xəta baş verdi"
+
+msgid "Error creating file"
+msgstr "Fayl yaradılarkən xəta baş verdi"
+
+msgid "Create image"
+msgstr "Şəkil yarat"
+
+msgid "Describe the image content"
+msgstr "Şəklin məzmununu təsvir edin"
+
+msgid "Describe the subject, style and colors of the image to generate"
+msgstr "Yaradılacaq şəklin mövzusunu, üslubunu və rənglərini təsvir edin"
+
+msgid "New image"
+msgstr "Yeni şəkil"
+
+msgid "Current images"
+msgstr "Cari şəkillər"
+
+msgid "Images used"
+msgstr "İstifadə olunan şəkillər"
+
+msgid "Select images"
+msgstr "Şəkilləri seç"
+
+msgid "Error copying to clipboard"
+msgstr "Mübadilə buferinə kopyalanarkən xəta baş verdi"
+
+msgid "Copied to clipboard"
+msgstr "Mübadilə buferinə kopyalandı"
+
+msgid "Error describing file"
+msgstr "Fayl təsvir edilərkən xəta baş verdi"
+
+msgid "Error saving file"
+msgstr "Fayl yadda saxlanılarkən xəta baş verdi"
+
+msgid "Transcription is only available for audio and video files"
+msgstr "Transkripsiya yalnız audio və video fayllar üçün mövcuddur"
+
+msgid "Name to find the file in the media list"
+msgstr "Faylı media siyahısında tapmaq üçün ad"
+
+msgid "Language of the file content, choose none if used in all languages"
+msgstr ""
+"Fayl məzmununun dili; bütün dillərdə istifadə olunursa, heç birini seçməyin"
+
+msgid "Copy URL"
+msgstr "URL-i kopyala"
+
+msgid "Descriptions"
+msgstr "Təsvirlər"
+
+msgid "Translate text"
+msgstr "Mətni tərcümə et"
+
+msgid "Generate description"
+msgstr "Təsvir yarat"
+
+msgid "Description (%{lang})"
+msgstr "Təsvir (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Ekran oxuyucuları və axtarış sistemləri üçün alternativ mətn, həmçinin "
+"şəkilaltı yazı kimi istifadə olunur"
+
+msgid "Transcriptions"
+msgstr "Transkripsiyalar"
+
+msgid "Transcribe file content"
+msgstr "Fayl məzmununu transkripsiya et"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkripsiya (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "WebVTT formatında danışıq mətni, subtitr və transkript kimi göstərilir"
+
+msgid "Original ratio"
+msgstr "Orijinal nisbət"
+
+msgid "No ratio"
+msgstr "Nisbətsiz"
+
+msgid "Square"
+msgstr "Kvadrat"
+
+msgid "Error downloading image"
+msgstr "Şəkli endirərkən xəta"
+
+msgid "Error editing image"
+msgstr "Şəkil redaktə edilərkən xəta baş verdi"
+
+msgid "Select area"
+msgstr "Sahəni seç"
+
+msgid "Crop selected area"
+msgstr "Seçilmiş sahəyə görə kəs"
+
+msgid "Erase selected area"
+msgstr "Seçilmiş sahəni sil"
+
+msgid "Edit image"
+msgstr "Şəkli redaktə et"
+
+msgid "Describe the changes"
+msgstr "Dəyişiklikləri təsvir edin"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Şəkildə nəyin dəyişdirilməli olduğunu təsvir edin, məs. səmanı mavi edin"
+
+msgid "Remove background"
+msgstr "Fonu sil"
+
+msgid "Expand image"
+msgstr "Şəkli genişləndir"
+
+msgid "Upscale image"
+msgstr "Şəklin ölçüsünü böyüt"
+
+msgid "Scale %{factor}"
+msgstr "Miqyas %{factor}"
+
+msgid "Rotate counter-clockwise"
+msgstr "Saat əqrəbinin əksinə fırlat"
+
+msgid "Rotate clockwise"
+msgstr "Saat əqrəbi istiqamətində fırlat"
+
+msgid "Flip horizontally"
+msgstr "Üfüqi çevir"
+
+msgid "Flip vertically"
+msgstr "Şaquli çevir"
+
+msgid "Convert to monochrome"
+msgstr "Ağ-qaraya çevir"
+
+msgid "Download"
+msgstr "Endir"
+
+msgid "Undo"
+msgstr "Geri al"
+
+msgid "Previous edit"
+msgstr "Əvvəlki redaktə"
+
+msgid "Original"
+msgstr "Orijinal"
+
+msgid "No video element found"
+msgstr "Video elementi tapılmadı"
+
+msgid "Video not loaded yet"
+msgstr "Video hələ yüklənməyib"
+
+msgid "Error saving video cover"
+msgstr "Video örtüyü yadda saxlanılarkən xəta baş verdi"
+
+msgid "Remove cover image"
+msgstr "Üz şəklini sil"
+
+msgid "Remove the cover image of this video?"
+msgstr "Bu videonun üz şəkli silinsin?"
+
+msgid "Error removing video cover"
+msgstr "Video örtüyü silinərkən xəta baş verdi"
+
+msgid "No file selected"
+msgstr "Heç bir fayl seçilməyib"
+
+msgid "Error uploading video cover"
+msgstr "Video örtüyü yüklənərkən xəta baş verdi"
+
+msgid "Use as cover image"
+msgstr "Örtük şəkli kimi istifadə et"
+
+msgid "Upload cover image"
+msgstr "Örtük şəkli yüklə"
+
+msgid "Error trashing file"
+msgstr "Fayl zibil qutusuna köçürülərkən xəta baş verdi"
+
+msgid "Error restoring file"
+msgstr "Fayl bərpa edilərkən xəta baş verdi"
+
+msgid "Error publishing file"
+msgstr "Fayl dərc edilərkən xəta baş verdi"
+
+msgid "Error purging file"
+msgstr "Fayl həmişəlik silinərkən xəta baş verdi"
+
+msgid "Error fetching files"
+msgstr "Fayllar alınarkən xəta baş verdi"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "%{num} faylın təsvirləri tərcümə edildi"
+msgstr[1] "%{num} faylın təsvirləri tərcümə edildi"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr ""
+"%{total} fayldan %{done} fayldan sonra təsvirlər tərcümə edilərkən xəta baş "
+"verdi"
+
+msgid "Error translating descriptions"
+msgstr "Təsvirlər tərcümə edilərkən xəta baş verdi"
+
+msgid "No missing descriptions to translate"
+msgstr "Tərcümə ediləcək çatışmayan təsvir yoxdur"
+
+msgid "Translate descriptions"
+msgstr "Təsvirləri tərcümə et"
+
+msgid "Reload files"
+msgstr "Faylları yenidən yüklə"
+
+msgid "Grid view"
+msgstr "Şəbəkə görünüşü"
+
+msgid "Protect access"
+msgstr "Girişi qoru"
+
+msgid "Only visitors allowed to view the page using the file can download it"
+msgstr ""
+"Faylı yalnız ondan istifadə edən səhifəyə baxmaq icazəsi olan ziyarətçilər "
+"endirə bilər"
+
+msgid "Add files"
+msgstr "Fayllar əlavə et"
+
+msgid "At least one URL is longer than 255 characters"
+msgstr "Ən azı bir URL 255 simvoldan uzundur"
+
+msgid "At least one file is not of type \"%{mime}*\""
+msgstr "Ən azı bir fayl \"%{mime}*\" növündə deyil"
+
+msgid "The file is not of type \"%{mime}*\""
+msgstr "Fayl \"%{mime}*\" növündə deyil"
+
+msgid "Add files from URLs"
+msgstr "URL-lərdən fayllar əlavə et"
+
+msgid "Add file"
+msgstr "Fayl əlavə et"
+
+msgid "Enter one URL per line"
+msgstr "Hər sətirdə bir URL daxil edin"
+
+msgid "URLs"
+msgstr "URL-lər"
+
+msgid "Files are downloaded from these URLs and added to the media list"
+msgstr "Fayllar bu URL-lərdən endirilir və media siyahısına əlavə olunur"
+
+msgid "Enter URL"
+msgstr "URL daxil edin"
+
+msgid "The file is downloaded from this URL and added to the media list"
+msgstr "Fayl bu URL-dən endirilir və media siyahısına əlavə olunur"
+
+msgid "Size"
+msgstr "Ölçü"
+
+msgid "Shared element"
+msgstr "Paylaşılan element"
+
+msgid "Content block"
+msgstr "Məzmun bloku"
+
+msgid "Group: %{group} · Position %{num}"
+msgstr "Qrup: %{group} · Mövqe %{num}"
+
+msgid "Moved from position %{from} to %{to}"
+msgstr "%{from} mövqeyindən %{to} mövqeyinə köçürüldü"
+
+msgid "%{num} field changed"
+msgid_plural "%{num} fields changed"
+msgstr[0] "%{num} sahə dəyişdirildi"
+msgstr[1] "%{num} sahə dəyişdirildi"
+
+msgid "%{selected} of %{total} selected"
+msgstr "%{total} qeyddən %{selected} seçilib"
+
+msgid "Unknown date"
+msgstr "Naməlum tarix"
+
+msgid "Block position"
+msgstr "Blokun mövqeyi"
+
+msgid "Value"
+msgstr "Dəyər"
+
+msgid "%{num} block added"
+msgid_plural "%{num} blocks added"
+msgstr[0] "%{num} blok əlavə edildi"
+msgstr[1] "%{num} blok əlavə edildi"
+
+msgid "%{num} block removed"
+msgid_plural "%{num} blocks removed"
+msgstr[0] "%{num} blok silindi"
+msgstr[1] "%{num} blok silindi"
+
+msgid "%{num} block changed"
+msgid_plural "%{num} blocks changed"
+msgstr[0] "%{num} blok dəyişdirildi"
+msgstr[1] "%{num} blok dəyişdirildi"
+
+msgid "%{num} block moved"
+msgid_plural "%{num} blocks moved"
+msgstr[0] "%{num} blok köçürüldü"
+msgstr[1] "%{num} blok köçürüldü"
+
+msgid "%{num} file changed"
+msgid_plural "%{num} files changed"
+msgstr[0] "%{num} fayl dəyişdirildi"
+msgstr[1] "%{num} fayl dəyişdirildi"
+
+msgid "No changes"
+msgstr "Dəyişiklik yoxdur"
+
+msgid "History"
+msgstr "Tarixçə"
+
+msgid "Loading"
+msgstr "Yüklənir"
+
+msgid "Error fetching versions"
+msgstr "Versiyalar alınarkən xəta baş verdi"
+
+msgid "Retry"
+msgstr "Yenidən cəhd et"
+
+msgid "Current changes"
+msgstr "Cari dəyişikliklər"
+
+msgid "Scheduled for %{date}"
+msgstr "%{date} tarixinə planlaşdırılıb"
+
+msgid "Select all"
+msgstr "Hamısını seç"
+
+msgid "Block added"
+msgstr "Blok əlavə edildi"
+
+msgid "Block removed"
+msgstr "Blok silindi"
+
+msgid "Keep current position"
+msgstr "Cari mövqeyi saxla"
+
+msgid "Keep current value"
+msgstr "Cari dəyəri saxla"
+
+msgid "Previous version: Latest saved version"
+msgstr "Əvvəlki versiya: son yadda saxlanılan versiya"
+
+msgid "Previous version: %{date}"
+msgstr "Əvvəlki versiya: %{date}"
+
+msgid "%{selected} of %{total} selected for reverting"
+msgstr "Geri qaytarmaq üçün %{total} qeyddən %{selected} seçilib"
+
+msgid "Revert selected changes"
+msgstr "Seçilmiş dəyişiklikləri geri qaytar"
+
+msgid "Restore previous version"
+msgstr "Əvvəlki versiyanı bərpa et"
+
+msgid "Previous value"
+msgstr "Əvvəlki dəyər"
+
+msgid "New value"
+msgstr "Yeni dəyər"
+
+msgid "Enlarge %{name}"
+msgstr "%{name} şəklini böyüt"
+
+msgid "Loading preview"
+msgstr "Önizləmə yüklənir"
+
+msgid "Preview unavailable"
+msgstr "Önizləmə əlçatan deyil"
+
+msgid "Image preview"
+msgstr "Şəkil önizləməsi"
+
+msgid "Close preview"
+msgstr "Önizləməni bağla"
+
+msgid "Table preview"
+msgstr "Cədvəl önizləməsi"
+
+msgid "%{num} row omitted"
+msgid_plural "%{num} rows omitted"
+msgstr[0] "%{num} sətir buraxıldı"
+msgstr[1] "%{num} sətir buraxıldı"
+
+msgid "Close navigation"
+msgstr "Naviqasiyanı bağla"
+
+msgid "Open navigation"
+msgstr "Naviqasiyanı aç"
+
+msgid "Delete"
+msgstr "Sil"
+
+msgid "Restore"
+msgstr "Bərpa et"
+
+msgid "Updated by another user"
+msgstr "Başqa istifadəçi tərəfindən yenilənib"
+
+msgid "Refresh"
+msgstr "Yenilə"
+
+msgid "Search for"
+msgstr "Axtarış"
+
+msgctxt "editor person"
+msgid "Editor"
+msgstr "Redaktor"
+
+msgid "Latest"
+msgstr "Ən yeni"
+
+msgid "Latest edit"
+msgstr "Son redaktə"
+
+msgid "Oldest"
+msgstr "Ən köhnə"
+
+msgid "Oldest edit"
+msgstr "Ən köhnə redaktə"
+
+msgid "Position"
+msgstr "Mövqe"
+
+msgid "Tree"
+msgstr "Ağac"
+
+msgid "Usage"
+msgstr "İstifadə"
+
+msgid "Sort by"
+msgstr "Sıralama"
+
+msgid "No entries yet"
+msgstr "Hələ qeyd yoxdur"
+
+msgid "Panels"
+msgstr "Panellər"
+
+msgid "Keyboard shortcuts"
+msgstr "Klaviatura qısayolları"
+
+msgid "Error changing page access"
+msgstr "Səhifəyə giriş dəyişdirilərkən xəta baş verdi"
+
+msgid "Access changes take effect immediately after cache expiry"
+msgstr ""
+"Giriş dəyişiklikləri keşin müddəti bitdikdən dərhal sonra qüvvəyə minir"
+
+msgid "Visibility"
+msgstr "Görünürlük"
+
+msgid ""
+"Public pages are visible to everyone, others only to logged in users or "
+"users with the selected roles"
+msgstr ""
+"Açıq səhifələr hamıya görünür, digərləri isə yalnız daxil olmuş "
+"istifadəçilərə və ya seçilmiş rollara malik istifadəçilərə"
+
+msgid "Public"
+msgstr "Açıq"
+
+msgid "Authenticated users"
+msgstr "Daxil olmuş istifadəçilər"
+
+msgid "Access"
+msgstr "Giriş"
+
+msgid "Only visitors with one of these roles can view the page"
+msgstr "Səhifəyə yalnız bu rollardan birinə malik ziyarətçilər baxa bilər"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Səhifələrdə toplu dəyişikliklər %{count} səhifə ilə məhdudlaşır"
+
+msgid "Apply recursively"
+msgstr "Rekursiv tətbiq et"
+
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Seçilmiş xüsusiyyətləri %{num} səhifəyə tətbiq et."
+msgstr[1] "Seçilmiş xüsusiyyətləri %{num} səhifəyə tətbiq et."
+
+msgid "Change status"
+msgstr "Statusu dəyiş"
+
+msgid "Status"
+msgstr "Status"
+
+msgid ""
+"Disabled pages are offline, hidden pages are online but not shown in the "
+"navigation"
+msgstr ""
+"Deaktiv səhifələr oflayndır, gizli səhifələr onlayndır, lakin naviqasiyada "
+"göstərilmir"
+
+msgid "Change cache time"
+msgstr "Keş müddətini dəyiş"
+
+msgid "Cache time"
+msgstr "Keş müddəti"
+
+msgid "How long the generated page is cached before it is created again"
+msgstr ""
+"Yaradılan səhifənin yenidən yaradılmazdan əvvəl nə qədər keşdə saxlanılacağı"
+
+msgid "Change source language"
+msgstr "Mənbə dilini dəyişin"
+
+msgid "Source language"
+msgstr "Mənbə dili"
+
+msgid "Language of the source page content"
+msgstr "Mənbə səhifəsinin məzmununun dili"
+
+msgid "Change theme"
+msgstr "Mövzunu dəyiş"
+
+msgid "Theme"
+msgstr "Mövzu"
+
+msgid "Design used to display the page"
+msgstr "Səhifəni göstərmək üçün istifadə olunan dizayn"
+
+msgid "Change page type"
+msgstr "Səhifə növünü dəyiş"
+
+msgid "Page type"
+msgstr "Səhifə növü"
+
+msgid "Template of the theme which defines the page layout"
+msgstr "Səhifə tərtibatını müəyyən edən mövzu şablonu"
+
+msgid "Change tag"
+msgstr "Teqi dəyiş"
+
+msgid "Page tag"
+msgstr "Səhifə teqi"
+
+msgid "Internal identifier to find the page in templates, e.g. blog"
+msgstr "Səhifəni şablonlarda tapmaq üçün daxili identifikator, məs. blog"
+
+msgid "Change domain"
+msgstr "Domeni dəyiş"
+
+msgid "Domain"
+msgstr "Domen"
+
+msgid "Domain the page is available at, e.g. example.com"
+msgstr "Səhifənin əlçatan olduğu domen, məs. example.com"
+
+msgctxt "page status"
+msgid "Enable"
+msgstr "Aktivləşdir"
+
+msgctxt "page status"
+msgid "Disable"
+msgstr "Deaktiv et"
+
+msgid "Clear cache"
+msgstr "Keşi təmizlə"
+
+msgid "Ignore changes"
+msgstr "Dəyişiklikləri nəzərə alma"
+
+msgid "Delete this language"
+msgstr "Bu dili sil"
+
+msgid "Restore this language"
+msgstr "Bu dili bərpa et"
+
+msgid "Purge language"
+msgstr "Dili həmişəlik sil"
+
+msgid "Content element not found"
+msgstr "Məzmun elementi tapılmadı"
+
+msgid "Not available for this content element"
+msgstr "Bu məzmun elementi üçün mövcud deyil"
+
+msgid "Error splitting text"
+msgstr "Mətn bölünərkən xəta baş verdi"
+
+msgid "Describe the task you want to perform"
+msgstr "Yerinə yetirmək istədiyiniz tapşırığı təsvir edin"
+
+msgid "Refining ..."
+msgstr "Təkmilləşdirilir ..."
+
+msgid "Refine content based on prompt"
+msgstr "Məzmunu sorğuya əsasən təkmilləşdir"
+
+msgid "AI can add or improve content based on your input"
+msgstr ""
+"AI daxil etdiyiniz məlumatlara əsasən məzmun əlavə edə və ya təkmilləşdirə "
+"bilər"
+
+msgid "It can take a long time depending on the task and content size"
+msgstr "Tapşırıqdan və məzmunun həcmindən asılı olaraq bu, uzun çəkə bilər"
+
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Kəs"
+
+msgid "Paste"
+msgstr "Yapışdır"
+
+msgid "Merge"
+msgstr "Birləşdir"
+
+msgid "Move element"
+msgstr "Elementi köçür"
+
+msgid "Paste before"
+msgstr "Əvvəlinə yapışdır"
+
+msgid "Paste after"
+msgstr "Sonrasına yapışdır"
+
+msgid "Insert before"
+msgstr "Əvvəlinə daxil et"
+
+msgid "Insert after"
+msgstr "Sonrasına daxil et"
+
+msgid "Make shared"
+msgstr "Paylaşılan et"
+
+msgid "Replace with local copy"
+msgstr "Yerli nüsxə ilə əvəz et"
+
+msgctxt "text element"
+msgid "Split"
+msgstr "Böl"
+
+msgid "Double-click to edit"
+msgstr "Redaktə etmək üçün iki dəfə klikləyin"
+
+msgid "Preview mode"
+msgstr "Önizləmə rejimi"
+
+msgid "Not CMS content"
+msgstr "CMS məzmunu deyil"
+
+msgid "Detail"
+msgstr "Təfərrüat"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "Config"
+msgstr "Konfiqurasiya"
+
+msgid "Path must not start with a slash (/)"
+msgstr "Yol slaş (/) ilə başlamamalıdır"
+
+msgid "URL is not valid"
+msgstr "URL etibarlı deyil"
+
+msgid "Field is required"
+msgstr "Sahə tələb olunur"
+
+msgid "The path is already in use by another page"
+msgstr "Bu yol artıq başqa səhifə tərəfindən istifadə olunur"
+
+msgid "Language of the page content"
+msgstr "Səhifə məzmununun dili"
+
+msgid "Page title"
+msgstr "Səhifə başlığı"
+
+msgid "Shown in the browser tab and search results"
+msgstr "Brauzer tabında və axtarış nəticələrində göstərilir"
+
+msgid "Page name"
+msgstr "Səhifə adı"
+
+msgid "Short name shown in the navigation menus"
+msgstr "Naviqasiya menyularında göstərilən qısa ad"
+
+msgid "URL path"
+msgstr "URL yolu"
+
+msgid "Part of the page URL after the domain, e.g. about-us"
+msgstr "Domendən sonra gələn səhifə URL-inin hissəsi, məs. about-us"
+
+msgid "Redirect URL"
+msgstr "Yönləndirmə URL-i"
+
+msgid "Visitors are forwarded to this URL instead of seeing the page"
+msgstr "Ziyarətçilər səhifəni görmək əvəzinə bu URL-ə yönləndirilir"
+
+msgid "The element has already been added"
+msgstr "Element artıq əlavə edilib"
+
+msgid "Remove content element"
+msgstr "Məzmun elementini çıxar"
+
+msgid "Needs update"
+msgstr "Yenilənməlidir"
+
+msgid "Missing"
+msgstr "Çatışmır"
+
+msgid "AI draft"
+msgstr "Sİ qaralaması"
+
+msgid "Up to date"
+msgstr "Aktualdır"
+
+msgid "Error fetching translation states"
+msgstr "Tərcümə vəziyyətləri alınarkən xəta baş verdi"
+
+msgid "Error adding root page"
+msgstr "Kök səhifə əlavə edilərkən xəta baş verdi"
+
+msgid "Error translating page"
+msgstr "Səhifə tərcümə edilərkən xəta baş verdi"
+
+msgid "Error adding language"
+msgstr "Dil əlavə edilərkən xəta baş verdi"
+
+msgid "Error fetching pages"
+msgstr "Səhifələr alınarkən xəta baş verdi"
+
+msgid "Error searching pages"
+msgstr "Səhifələr axtarılarkən xəta baş verdi"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} dəqiqə"
+msgstr[1] "%{num} dəqiqə"
+
+msgid "Translating into %{langs}"
+msgstr "%{langs} dilinə tərcümə edilir"
+
+msgid "Add page"
+msgstr "Səhifə əlavə et"
+
+msgid "Reload page tree"
+msgstr "Səhifə ağacını yenidən yüklə"
+
+msgid "Translating %{done} of %{total}"
+msgstr "%{total} elementdən %{done} tərcümə edilir"
+
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Naviqasiya üçün ox düymələrindən istifadə edin. Sıranı dəyişmək üçün Alt və "
+"ox düymələrini basın."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "%{total} mövqedən %{position} mövqeyinə köçürüldü"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "%{level} səviyyəsinə çıxarıldı, mövqe %{position} / %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "%{level} səviyyəsinə içəri çəkildi, mövqe %{position} / %{total}"
+
+msgid "Toggle child nodes"
+msgstr "Alt düyünləri aç/bağla"
+
+msgid "Hidden in navigation"
+msgstr "Naviqasiyada gizli"
+
+msgid "Create"
+msgstr "Yarat"
+
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Giriş parametrlərini %{num} səhifəyə tətbiq et."
+msgstr[1] "Giriş parametrlərini %{num} səhifəyə tətbiq et."
+
+msgid "Password"
+msgstr "Şifrə"
+
+msgid "Hide password"
+msgstr "Şifrəni gizlət"
+
+msgid "Show password"
+msgstr "Şifrəni göstər"
+
+msgid "You are not signed in yet"
+msgstr "Siz hələ daxil olmamısınız"
+
+msgid "Session expired"
+msgstr "Sessiyanın müddəti bitdi"
+
+msgid "Logout"
+msgstr "Çıxış"
+
+msgid ""
+"Please sign in again in the new tab and return here to continue. Your "
+"unsaved changes are kept."
+msgstr ""
+"Zəhmət olmasa, yeni tabda yenidən daxil olun və davam etmək üçün bura "
+"qayıdın. Yadda saxlanılmamış dəyişiklikləriniz qorunur."
+
+msgid "Please sign in again to continue. Your unsaved changes are kept."
+msgstr ""
+"Zəhmət olmasa, davam etmək üçün yenidən daxil olun. Yadda saxlanılmamış "
+"dəyişiklikləriniz qorunur."
+
+msgid "Sign in"
+msgstr "Daxil ol"
+
+msgid "E-Mail"
+msgstr "E-poçt"
+
+msgid "Continue"
+msgstr "Davam et"
+
+msgid "Login"
+msgstr "Daxil ol"
+
+msgid "Content elements"
+msgstr "Məzmun elementləri"
+
+msgid "New elements"
+msgstr "Yeni elementlər"
+
+msgid "Only elements in %{lang}"
+msgstr "Yalnız %{lang} dilindəki elementlər"
+
+msgid "Uncategorized"
+msgstr "Kateqoriyasız"
+
+msgid "Error fetching content elements"
+msgstr "Məzmun elementləri alınarkən xəta baş verdi"
+
+msgid "General"
+msgstr "Ümumi"
+
+msgid "Close dialog or menu"
+msgstr "Dialoqu və ya menyunu bağla"
+
+msgid "Move between commands and results"
+msgstr "Əmrlər və nəticələr arasında keçid et"
+
+msgid "Run command or open result"
+msgstr "Əmri icra et və ya nəticəni aç"
+
+msgid "Close command palette"
+msgstr "Əmr palitrasını bağla"
+
+msgid "Lists"
+msgstr "Siyahılar"
+
+msgid "Edit views"
+msgstr "Redaktə görünüşləri"
+
+msgid "Page content"
+msgstr "Səhifə məzmunu"
+
+msgid "Move content element up or down"
+msgstr "Məzmun elementini yuxarı və ya aşağı köçür"
+
+msgid "Page tree"
+msgstr "Səhifə ağacı"
+
+msgid "Move between pages"
+msgstr "Səhifələr arasında keçid et"
+
+msgid "Expand page"
+msgstr "Səhifəni genişləndir"
+
+msgid "Add subpage to focused page"
+msgstr "Fokuslanmış səhifəyə alt səhifə əlavə et"
+
+msgid "Reorder or re-nest page"
+msgstr "Səhifənin sırasını və ya yerləşməsini dəyiş"
+
+msgid "AI chat"
+msgstr "AI çatı"
+
+msgid "Send message"
+msgstr "Mesaj göndər"
+
+msgid "New line"
+msgstr "Yeni sətir"
+
+msgid "Recall previous messages"
+msgstr "Əvvəlki mesajları geri çağır"
+
+msgid "Translate into"
+msgstr "Bu dilə tərcümə et"
+
+msgid "Languages"
+msgstr "Dillər"
+
+msgid ""
+"Nothing to translate, the pages are up to date or already being translated"
+msgstr ""
+"Tərcümə ediləcək heç nə yoxdur, səhifələr aktualdır və ya artıq tərcümə "
+"olunur"
+
+msgid "%{num} page selected."
+msgid_plural "%{num} pages selected."
+msgstr[0] "%{num} səhifə seçilib."
+msgstr[1] "%{num} səhifə seçilib."
+
+msgid ""
+"Only missing and outdated translations are created. Pages in their source "
+"language and up to date translations are skipped. The translations run in "
+"the background and are saved as drafts for review."
+msgstr ""
+"Yalnız çatışmayan və köhnəlmiş tərcümələr yaradılır. Mənbə dilindəki "
+"səhifələr və aktual tərcümələr ötürülür. Tərcümələr arxa planda işləyir və "
+"nəzərdən keçirmək üçün qaralama kimi saxlanılır."
+
+msgid "Unsaved changes"
+msgstr "Yadda saxlanılmamış dəyişikliklər"
+
+msgid "You have unsaved changes that will be lost if you leave."
+msgstr "Yadda saxlanılmamış dəyişiklikləriniz var və çıxsanız, onlar itəcək."
+
+msgid "Discard"
+msgstr "İmtina et"
+
+msgid "Save & leave"
+msgstr "Yadda saxla və çıx"
+
+msgid "Failed to load user"
+msgstr "İstifadəçini yükləmək alınmadı"
+
+msgid "Logout failed"
+msgstr "Çıxış alınmadı"
+
+msgid "Toggle light/dark mode"
+msgstr "İşıqlı/qaranlıq rejimi dəyiş"
+
+msgid "Switch language"
+msgstr "Dili dəyiş"
+
+msgid "User menu"
+msgstr "İstifadəçi menyusu"
+
+msgid "Elements changed during the refinement were kept unchanged"
+msgstr "Təkmilləşdirmə zamanı dəyişdirilən elementlər dəyişməz saxlanıldı"
+
+msgid "Error refining content"
+msgstr "Məzmun təkmilləşdirilərkən xəta baş verdi"
+
+msgid "Element not found"
+msgstr "Element tapılmadı"
+
+msgid "Element is already shared"
+msgstr "Element artıq paylaşılıb"
+
+msgid "Unable to make element shared"
+msgstr "Elementi paylaşılan etmək mümkün deyil"
+
+msgid "Element is not shared"
+msgstr "Element paylaşılmayıb"
+
+msgid "Element published successfully"
+msgstr "Element uğurla dərc edildi"
+
+msgid "Element scheduled for publishing at %{date}"
+msgstr "Element %{date} tarixində dərc olunmaq üçün planlaşdırıldı"
+
+msgid "Error publishing element"
+msgstr "Element dərc edilərkən xəta baş verdi"
+
+msgid "File published successfully"
+msgstr "Fayl uğurla dərc edildi"
+
+msgid "File scheduled for publishing at %{date}"
+msgstr "Fayl %{date} tarixində dərc olunmaq üçün planlaşdırıldı"
+
+msgid "Page published successfully"
+msgstr "Səhifə uğurla dərc edildi"
+
+msgid "Page scheduled for publishing at %{date}"
+msgstr "Səhifə %{date} tarixində dərc olunmaq üçün planlaşdırıldı"
+
+msgid "Error publishing page"
+msgstr "Səhifə dərc edilərkən xəta baş verdi"
+
+msgid "Not published, please review the changes and publish again"
+msgstr ""
+"Dərc edilmədi, zəhmət olmasa dəyişiklikləri yoxlayın və yenidən dərc edin"
+
+msgid "No data available"
+msgstr "Məlumat yoxdur"
+
+msgid "No version data available"
+msgstr "Versiya məlumatı mövcud deyil"
+
+msgid "There are invalid fields, please resolve the errors first"
+msgstr "Yanlış sahələr var, zəhmət olmasa, əvvəlcə xətaları düzəldin"
+
+msgid "Error recording audio"
+msgstr "Səs yazılarkən xəta baş verdi"
+
+msgid "Value must be a hex color code"
+msgstr "Dəyər hex rəng kodu olmalıdır"
+
+msgid "File is required"
+msgstr "Fayl tələb olunur"
+
+msgid "Add file from URL"
+msgstr "URL-dən fayl əlavə et"
+
+msgid "Create file"
+msgstr "Fayl yarat"
+
+msgid "Upload file"
+msgstr "Fayl yüklə"
+
+msgid "Drop file here to upload"
+msgstr "Yükləmək üçün faylı bura buraxın"
+
+msgid "name"
+msgstr "Ad"
+
+msgid "description"
+msgstr "Təsvir"
+
+msgid "Drop files here"
+msgstr "Faylları bura buraxın"
+
+msgid "Map location"
+msgstr "Xəritədə yer"
+
+msgid "Click the map to set the location"
+msgstr "Məkanı təyin etmək üçün xəritəyə klikləyin"
+
+msgid "Clear location"
+msgstr "Məkanı təmizlə"
+
+msgid "Value has invalid format"
+msgstr "Dəyərin formatı yanlışdır"
+
+msgid "Move column"
+msgstr "Sütunu köçür"
+
+msgid "Column actions"
+msgstr "Sütun əməliyyatları"
+
+msgid "Move row"
+msgstr "Sətri köçür"
+
+msgid "Row %{row}, column %{col}"
+msgstr "Sətir %{row}, sütun %{col}"
+
+msgid "Row actions"
+msgstr "Sətir əməliyyatları"
+
+msgid "None"
+msgstr "Heç biri"
+
+msgid "Sponsored"
+msgstr "Sponsorlu"
+
+msgid "Nofollow"
+msgstr "Nofollow"
+
+msgid "Not a valid URL"
+msgstr "Etibarlı URL deyil"
+
+msgid "Invalid URL schema configuration"
+msgstr "Yanlış URL sxemi konfiqurasiyası"
+
+msgid "No pages found"
+msgstr "Heç bir səhifə tapılmadı"
+
+msgid "Link attribute"
+msgstr "Keçid atributu"
+
+msgid "Unsupported file type"
+msgstr "Fayl növü dəstəklənmir"
+
+msgid "Connection failed, please try again"
+msgstr "Bağlantı alınmadı, zəhmət olmasa yenidən cəhd edin"
+
+msgid "Login failed"
+msgstr "Daxil olmaq alınmadı"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Şəklin bu tərəfinə əlavə edilən piksellərin sayı"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Yuxarı"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Sol"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Sağ"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Aşağı"
+
+msgid "Error erasing image part"
+msgstr "Şəklin hissəsi silinərkən xəta baş verdi"
+
+msgid "Error editing image part"
+msgstr "Şəklin hissəsi redaktə edilərkən xəta baş verdi"
+
+msgid "Error removing background"
+msgstr "Fon silinərkən xəta baş verdi"
+
+msgid "Error uncropping image"
+msgstr "Şəkil genişləndirilərkən xəta baş verdi"
+
+msgid "Error upscaling image"
+msgstr "Şəklin ölçüsü böyüdülərkən xəta baş verdi"
+
+msgid "Moved to trash"
+msgid_plural "%{num} entries moved to trash"
+msgstr[0] "Zibil qutusuna köçürüldü"
+msgstr[1] "%{num} qeyd zibil qutusuna köçürüldü"
+
+msgid "publish"
+msgstr "Dərc"
+
+msgid "All"
+msgstr "Hamısı"
+
+msgid "Scheduled"
+msgstr "Planlaşdırılmış"
+
+msgid "Drafts"
+msgstr "Qaralamalar"
+
+msgid "trashed"
+msgstr "Zibil qutusu"
+
+msgid "Available only"
+msgstr "Yalnız mövcud olanlar"
+
+msgid "Only trashed"
+msgstr "Yalnız zibil qutusundakılar"
+
+msgid "Edited by me"
+msgstr "Mənim redaktə etdiklərim"
+
+msgid "languages"
+msgstr "Dillər"
+
+msgid "Merged with changes from %{editor}"
+msgstr "%{editor} tərəfindən edilən dəyişikliklərlə birləşdirildi"
+
+msgid "No cache"
+msgstr "Keşsiz"
+
+msgid "%{num} hour"
+msgid_plural "%{num} hours"
+msgstr[0] "%{num} saat"
+msgstr[1] "%{num} saat"
+
+msgid "Disabled"
+msgstr "Deaktiv"
+
+msgid "Enabled"
+msgstr "Aktiv"
+
+msgid "Error saving page"
+msgstr "Səhifə yadda saxlanılarkən xəta baş verdi"
+
+msgid "Pages are deleted as whole pages in their source language only"
+msgstr "Səhifələr yalnız mənbə dilində bütöv səhifə kimi silinir"
+
+msgid "Error trashing page"
+msgstr "Səhifə zibil qutusuna köçürülərkən xəta baş verdi"
+
+msgid "Error restoring language"
+msgstr "Dil bərpa edilərkən xəta baş verdi"
+
+msgid "Error restoring page"
+msgstr "Səhifə bərpa edilərkən xəta baş verdi"
+
+msgid "All subpages of these pages will be purged as well."
+msgstr "Bu səhifələrin bütün alt səhifələri də həmişəlik silinəcək."
+
+msgid "Error purging page"
+msgstr "Səhifə həmişəlik silinərkən xəta baş verdi"
+
+msgid "Cache cleared"
+msgstr "Keş təmizləndi"
+
+msgid "Cache cleared for %{num} page."
+msgid_plural "Cache cleared for %{num} pages."
+msgstr[0] "%{num} səhifə üçün keş təmizləndi."
+msgstr[1] "%{num} səhifə üçün keş təmizləndi."
+
+msgid "Error clearing cache"
+msgstr "Keş təmizlənərkən xəta baş verdi"
+
+msgid "%{num} page could not be updated"
+msgid_plural "%{num} pages could not be updated"
+msgstr[0] "%{num} səhifə yenilənə bilmədi"
+msgstr[1] "%{num} səhifə yenilənə bilmədi"
+
+msgid "Insert"
+msgstr "Daxil et"
+
+msgid "Before"
+msgstr "Əvvəl"
+
+msgid "Into"
+msgstr "İçinə"
+
+msgid "After"
+msgstr "Sonra"
+
+msgid "Error inserting page"
+msgstr "Səhifə daxil edilərkən xəta baş verdi"
+
+msgid "Error fetching page"
+msgstr "Səhifə alınarkən xəta baş verdi"
+
+msgid "Error copying page"
+msgstr "Səhifə kopyalanarkən xəta baş verdi"
+
+msgid "Error moving page"
+msgstr "Səhifə köçürülərkən xəta baş verdi"
+
+msgid "Page moved"
+msgstr "Səhifə köçürüldü"
+
+msgid "Error checking the session, please try again"
+msgstr "Sessiya yoxlanılarkən xəta baş verdi, yenidən cəhd edin"
+
+msgid "You do not have permission to access %{path}"
+msgstr "%{path} ünvanına giriş icazəniz yoxdur"
+
+msgid "Domain name is invalid"
+msgstr "Domen adı yanlışdır"
+
+msgid "Value is required"
+msgstr "Dəyər tələb olunur"
+
+msgid "At least %{num} entry is required"
+msgid_plural "At least %{num} entries are required"
+msgstr[0] "Ən azı %{num} qeyd tələb olunur"
+msgstr[1] "Ən azı %{num} qeyd tələb olunur"
+
+msgid "At most %{num} entry is allowed"
+msgid_plural "At most %{num} entries are allowed"
+msgstr[0] "Ən çoxu %{num} qeydə icazə verilir"
+msgstr[1] "Ən çoxu %{num} qeydə icazə verilir"
+
+msgid "At least %{num} character is required"
+msgid_plural "At least %{num} characters are required"
+msgstr[0] "Ən azı %{num} simvol tələb olunur"
+msgstr[1] "Ən azı %{num} simvol tələb olunur"
+
+msgid "At most %{num} character is allowed"
+msgid_plural "At most %{num} characters are allowed"
+msgstr[0] "Ən çoxu %{num} simvola icazə verilir"
+msgstr[1] "Ən çoxu %{num} simvola icazə verilir"
+
+msgid "At least %{num} row is required"
+msgid_plural "At least %{num} rows are required"
+msgstr[0] "Ən azı %{num} sətir tələb olunur"
+msgstr[1] "Ən azı %{num} sətir tələb olunur"
+
+msgid "At most %{num} row is allowed"
+msgid_plural "At most %{num} rows are allowed"
+msgstr[0] "Ən çoxu %{num} sətirə icazə verilir"
+msgstr[1] "Ən çoxu %{num} sətirə icazə verilir"
+
+msgid "Permission denied"
+msgstr "İcazə verilmədi"
+
+msgid "Failed to load plugin"
+msgstr "Plagini yükləmək alınmadı"
+
+msgid "Failed to save user settings"
+msgstr "İstifadəçi parametrləri yadda saxlanılmadı"
+
+msgid "Error fetching translation progress"
+msgstr "Tərcümə irəliləyişi alınarkən xəta baş verdi"
+
+msgid "Translation is still running in the background"
+msgstr "Tərcümə hələ də arxa planda davam edir"
+
+msgid "%{num} translation failed"
+msgid_plural "%{num} translations failed"
+msgstr[0] "%{num} tərcümə uğursuz oldu"
+msgstr[1] "%{num} tərcümə uğursuz oldu"
+
+msgid "Translation finished"
+msgstr "Tərcümə tamamlandı"
+
+msgctxt "cs"
+msgid "main"
+msgstr "Əsas"
+
+msgctxt "cs"
+msgid "header"
+msgstr "Başlıq hissəsi"
+
+msgctxt "cs"
+msgid "footer"
+msgstr "Altlıq hissəsi"
+
+msgctxt "cs"
+msgid "sidebar"
+msgstr "Yan panel"
+
+msgctxt "cs"
+msgid "aside"
+msgstr "Əlavə panel"
+
+msgctxt "sg"
+msgid "basic"
+msgstr "Əsas"
+
+msgctxt "sg"
+msgid "content"
+msgstr "Məzmun"
+
+msgctxt "sg"
+msgid "media"
+msgstr "Media"
+
+msgctxt "sg"
+msgid "forms"
+msgstr "Formalar"
+
+msgctxt "as"
+msgid "type"
+msgstr "Növ"
+
+msgctxt "as"
+msgid "state"
+msgstr "Vəziyyət"
+
+msgctxt "st"
+msgid "valid"
+msgstr "Etibarlı"
+
+msgctxt "st"
+msgid "changed"
+msgstr "Dəyişdirilib"
+
+msgctxt "st"
+msgid "error"
+msgstr "Xəta"
+
+msgctxt "st"
+msgid "reference"
+msgstr "İstinad"
+
+msgctxt "fn"
+msgid "files"
+msgstr "Fayllar"
+
+msgctxt "fn"
+msgid "language"
+msgstr "Dil"
+
+msgctxt "fn"
+msgid "main"
+msgstr "Əsas şəkil"
+
+msgctxt "ai"
+msgid "Done"
+msgstr "Hazırdır"
+
+msgctxt "ai"
+msgid "Already exists"
+msgstr "Artıq mövcuddur"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Mənbə dilindəki səhifələr yalnız bütöv səhifə kimi silinir"
+
+msgid "Delete language"
+msgstr "Dili sil"
+
+msgid "Move %{num} page in \"%{lang}\" to the trash?"
+msgid_plural "Move %{num} pages in \"%{lang}\" to the trash?"
+msgstr[0] "\"%{lang}\" dilindəki %{num} səhifə zibil qutusuna köçürülsün?"
+msgstr[1] "\"%{lang}\" dilindəki %{num} səhifə zibil qutusuna köçürülsün?"
+
+msgid "%{num} page in its source language is skipped."
+msgid_plural "%{num} pages in their source language are skipped."
+msgstr[0] "Mənbə dilindəki %{num} səhifə ötürülür."
+msgstr[1] "Mənbə dilindəki %{num} səhifə ötürülür."
+
+msgid "Error trashing language"
+msgstr "Dil zibil qutusuna köçürülərkən xəta baş verdi"
+
+msgid "Error purging language"
+msgstr "Dil həmişəlik silinərkən xəta baş verdi"
+
+msgid "Error ignoring changes"
+msgstr "Dəyişikliklər nəzərə alınmayarkən xəta baş verdi"
+
+msgid "Error translating pages"
+msgstr "Səhifələr tərcümə edilərkən xəta baş verdi"
+
+msgid "Translation saved as draft, review the changes"
+msgstr "Tərcümə qaralama kimi yadda saxlanıldı, dəyişiklikləri yoxlayın"
+
+msgid "Marked as up to date"
+msgstr "Aktual kimi işarələndi"
+
+msgid "Error marking as up to date"
+msgstr "Aktual kimi işarələnərkən xəta baş verdi"
+
+msgid ""
+"Nothing to translate, the page is up to date or already being translated"
+msgstr ""
+"Tərcümə ediləcək heç nə yoxdur, səhifə aktualdır və ya artıq tərcümə olunur"
+
+msgid "Error adding access value"
+msgstr "Giriş dəyəri əlavə edilərkən xəta baş verdi"
+
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Mövcud məhdudiyyətlər dəyişdirilmir və həmişəlik silinmiş giriş dəyərlərinə "
+"istinad etməyə davam edəcək."
+
+msgid "Error purging access values"
+msgstr "Giriş dəyərləri həmişəlik silinərkən xəta baş verdi"
+
+msgid "Roles"
+msgstr "Rollar"
+
+msgid "Add access value"
+msgstr "Giriş dəyəri əlavə et"
+
+msgid "Access value"
+msgstr "Giriş dəyəri"
+
+msgid "Role name which can be assigned to pages and users"
+msgstr "Səhifələrə və istifadəçilərə təyin edilə bilən rol adı"
+
+msgid "Add"
+msgstr "Əlavə et"
+
+msgid "Error fetching element"
+msgstr "Element alınarkən xəta baş verdi"
+
+msgid "Element saved successfully"
+msgstr "Element uğurla yadda saxlanıldı"
+
+msgid "Error saving element"
+msgstr "Element yadda saxlanılarkən xəta baş verdi"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "Used by"
+msgstr "İstifadə edənlər"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"AI daxil etdiyiniz məlumatlara əsasən paylaşılan elementləri tapa və idarə "
+"edə bilər"
+
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr ""
+"AI köməkçisini açmaq və çatda təkmilləşdirmək üçün Enter düyməsini və ya oxu "
+"basın"
+
+msgid "Error fetching file"
+msgstr "Fayl alınarkən xəta baş verdi"
+
+msgid "File saved successfully"
+msgstr "Fayl uğurla yadda saxlanıldı"
+
+msgid "File"
+msgstr "Fayl"
+
+msgid "Replace file"
+msgstr "Faylı əvəz et"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"AI daxil etdiyiniz məlumatlara əsasən media fayllarını tapa və idarə edə "
+"bilər"
+
+msgid "Invalid e-mail address"
+msgstr "Yanlış e-poçt ünvanı"
+
+msgid "Not a CMS editor"
+msgstr "CMS redaktoru deyil"
+
+msgid "Access denied"
+msgstr "Giriş qadağandır"
+
+msgid "Error: %{msg}"
+msgstr "Xəta: %{msg}"
+
+msgid ""
+"Score this page 1–10 per area (content quality, readability, SEO, UX, "
+"engagement) and suggest improvements"
+msgstr ""
+"Bu səhifəyə hər sahə üzrə 1–10 bal ver (məzmun keyfiyyəti, oxunaqlılıq, SEO, "
+"UX, cəlbedicilik) və təkmilləşdirmələr təklif et"
+
+msgid "Please wait until the language is switched"
+msgstr "Zəhmət olmasa dil dəyişənə qədər gözləyin"
+
+msgid "Page saved successfully"
+msgstr "Səhifə uğurla yadda saxlanıldı"
+
+msgid "Page"
+msgstr "Səhifə"
+
+msgid "Source"
+msgstr "Mənbə"
+
+msgid "Trashed"
+msgstr "Zibil qutusunda"
+
+msgctxt "editing interface"
+msgid "Editor"
+msgstr "Redaktə aləti"
+
+msgid "view"
+msgstr "Görünüş"
+
+msgid "List"
+msgstr "Siyahı"
+
+msgid "status"
+msgstr "Status"
+
+msgid "Hidden"
+msgstr "Gizli"
+
+msgid "cache"
+msgstr "Keş"
+
+msgid "translation"
+msgstr "Tərcümə"
+
+msgid "Generate page based on prompt"
+msgstr "Sorğuya əsasən səhifə yarat"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI daxil etdiyiniz məlumatlara əsasən səhifə və məzmun yarada və onu səhifə "
+"ağacına əlavə edə bilər"
+
+#~ msgid "Views & Visits"
+#~ msgstr "Baxışlar və ziyarətlər"
+
+#~ msgid "Views"
+#~ msgstr "Baxışlar"
+
+#~ msgid "Visits"
+#~ msgstr "Ziyarətlər"
+
+#~ msgid "Conversions"
+#~ msgstr "Konversiyalar"
+
+#~ msgid "Visit Durations (minutes)"
+#~ msgstr "Ziyarət müddətləri (dəqiqə)"
+
+#~ msgid "Duration"
+#~ msgstr "Müddət"
+
+#~ msgid "Google Search: Impressions & Clicks"
+#~ msgstr "Google Axtarış: göstərilmələr və kliklər"
+
+#~ msgid "Impressions"
+#~ msgstr "Göstərilmələr"
+
+#~ msgid "Clicks"
+#~ msgstr "Kliklər"
+
+#~ msgid "Google Search: Click-through rate"
+#~ msgstr "Google Axtarış: Kliklənmə nisbəti"
+
+#~ msgid "Percentage"
+#~ msgstr "Faiz"
+
+#~ msgid "Page Views"
+#~ msgstr "Səhifə baxışları"
+
+#~ msgid "Page Visits"
+#~ msgstr "Səhifə ziyarətləri"
+
+#~ msgid "Visit Duration (minutes)"
+#~ msgstr "Ziyarət müddəti (dəqiqə)"
+
+#~ msgid "Google Impressions"
+#~ msgstr "Google göstərilmələri"
+
+#~ msgid "Google Clicks"
+#~ msgstr "Google klikləri"
+
+#~ msgid "Google click-through rate"
+#~ msgstr "Google kliklənmə nisbəti"
+
+#~ msgid "Round trip time"
+#~ msgstr "Gediş-qayıdış vaxtı"
+
+#~ msgid "Time to first byte"
+#~ msgstr "İlk bayta qədər vaxt"
+
+#~ msgid "First contentful paint"
+#~ msgstr "İlk məzmunlu çəkiliş"
+
+#~ msgid "Largest contentful paint"
+#~ msgstr "Ən böyük məzmunlu çəkiliş"
+
+#~ msgid "Interaction to next paint"
+#~ msgstr "Növbəti çəkilişə qədər qarşılıqlı əlaqə"
+
+#~ msgid "Cumulative layout shift"
+#~ msgstr "Kumulyativ tərtibat sürüşməsi"
+
+#~ msgid "Error fetching metrics"
+#~ msgstr "Statistikanın alınmasında xəta"
+
+#~ msgid "Page metrics"
+#~ msgstr "Səhifə metrikləri"
+
+#~ msgid "Days"
+#~ msgstr "Gün"
+
+#~ msgid "Weekly Insights"
+#~ msgstr "Həftəlik icmal"
+
+#~ msgid "Referrers"
+#~ msgstr "Yönləndirənlər"
+
+#~ msgid "Countries"
+#~ msgstr "Ölkələr"
+
+#~ msgid "Page Speed"
+#~ msgstr "Səhifə sürəti"
+
+#~ msgid "Google Search: Queries"
+#~ msgstr "Google Axtarış: sorğular"
+
+#~ msgid "Percent"
+#~ msgstr "Faiz"
+
+#~ msgctxt "search ranking"
+#~ msgid "Position"
+#~ msgstr "Mövqe"
+
+#~ msgid "Metrics"
+#~ msgstr "Metriklər"

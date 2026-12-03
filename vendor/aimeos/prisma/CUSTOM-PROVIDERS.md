@@ -95,17 +95,27 @@ Prisma::fake( [TextResponse::fromText( 'Hello' )] );
 ### Available contracts
 
 Each provider type has a set of contracts (interfaces) you can implement. A provider
-only needs to implement the ones it supports.
+only needs to implement the ones it supports. `Cancel` and `Resume` are shared by all
+provider types and live in `Aimeos\Prisma\Contracts` instead of the type namespace.
+
+#### Shared
+
+| Contract | Method | Returns |
+|----------|--------|---------|
+| Cancel | `cancel( string $jobId )` | void |
+| Resume | `resume( string $jobId )` | FileResponse\|TextResponse |
 
 #### Audio
 
 | Contract | Method | Returns |
 |----------|--------|---------|
+| Compose | `compose( string $prompt, array $options = [] )` | FileResponse |
 | Demix | `demix( Audio $audio, int $stems, array $options = [] )` | FileResponse |
 | Denoise | `denoise( Audio $audio, array $options = [] )` | FileResponse |
 | Describe | `describe( Audio $audio, ?string $lang = null, array $options = [] )` | TextResponse |
 | Revoice | `revoice( Audio $audio, string $voice, array $options = [] )` | FileResponse |
 | Speak | `speak( string $text, ?string $voice = null, array $options = [] )` | FileResponse |
+| Synthesize | `synthesize( string $prompt, array $options = [] )` | FileResponse |
 | Transcribe | `transcribe( Audio $audio, ?string $lang = null, array $options = [] )` | TextResponse |
 | Vectorize | `vectorize( array $audio, ?int $size = null, array $options = [] )` | VectorResponse |
 
@@ -171,6 +181,10 @@ interface Embed
     public function embed( array $texts, ?int $size = null, array $options = [] ) : VectorResponse;
 }
 ```
+
+`has()` and `ensure()` look up `Contracts\{Type}\{Method}` first and fall back to
+`Contracts\{Method}`, so type-independent capabilities like `Cancel` and `Resume`
+work for the new type without adding an interface.
 
 **2. Choose a response class**
 
@@ -367,9 +381,14 @@ $file = Image::fromStream( $stream, 'image/png' );
 ```
 
 The mime type parameter is optional but recommended. If omitted, it will be
-guessed from the content when accessed. URL-backed files probe the first 255 bytes.
+guessed from the content when accessed. URL-backed files fetch the first 64 KiB by a range request.
 `fromStoragePath()` requires Laravel's storage facade. `fromUrl()` also accepts
 `bool $strict = true` as its third argument.
+
+For URLs of results returned by the API, add them to the response with `addUrl()`
+instead, so they are downloaded with the handler and `withInternalHosts()` setting of
+the provider (see [File response](#file-response)). Neither client options like the
+API key nor middleware of the handler stack are used for downloads.
 
 `fromStream()` retains the supplied resource without reading it. Keep the
 resource open while the file object uses it. Conversion is deferred until another
@@ -377,7 +396,8 @@ representation or automatic mime detection is requested. Streams are treated as
 forward-only: `stream()` returns the retained resource at its current position,
 and conversion consumes and caches its remaining bytes. When no retained input
 stream remains, every `stream()` call returns a fresh resource that the caller is
-responsible for closing.
+responsible for closing. URL files not fetched yet are downloaded into a temporary
+stream on each `stream()` call instead of being kept in memory.
 
 #### Accessors
 
@@ -455,9 +475,9 @@ public function describe( Image $image, ?string $lang = null, array $options = [
 
 ### Error handling
 
-The *validate()* method checks for HTTP 200, extracts the error message from
-the JSON body (`error.message` or `message`), and calls *throw()* which maps
-status codes to typed exceptions:
+The *validate()* method accepts all 2xx status codes, extracts the error message of
+other responses from the JSON body (`error`, `error.message`, `message` or the FastAPI
+`detail`), and calls *throw()* which maps status codes to typed exceptions:
 
 | HTTP Status | Exception |
 |-------------|-----------|
@@ -465,13 +485,22 @@ status codes to typed exceptions:
 | 401 | UnauthorizedException |
 | 402 | PaymentRequiredException |
 | 403 | ForbiddenException |
-| 404 | NotFoundException |
+| 404, 410 | NotFoundException |
 | 413 | SizeException |
 | 429 | RateLimitException |
 | 502, 503, 504 | OverloadedException |
 | other | PrismaException |
 
 All exceptions extend `PrismaException` (`Aimeos\Prisma\Exceptions` namespace).
+Pass the response as third argument of *throw()* in your own *validate()* method, so
+`RateLimitException::retryAfter()` contains the seconds from the `Retry-After` header.
+The *retryHeader()* method reads that header.
+`$this->errorMessage( $this->errorData( $response ) )` returns the error message like
+*validate()* reads it, or NULL if the body contains none.
+Video providers use *validate()* as well; the *validateVideoResponse()* method of the
+`GeneratesVideo` trait was removed after 0.7.
+Throw `FailedException` if the provider reports a failed or canceled job or if a
+finished job has no results, so callers know that retrying won't succeed.
 
 The *fromJson()* method decodes a JSON response body into an array, throwing
 `PrismaException` on invalid JSON.
@@ -490,18 +519,16 @@ use Psr\Http\Message\ResponseInterface;
 
 protected function validate( ResponseInterface $response ) : void
 {
-    if( $response->getStatusCode() === 200 ) {
+    if( ( $status = $response->getStatusCode() ) >= 200 && $status < 300 ) {
         return;
     }
 
-    $data = $this->fromJson( $response );
-    $error = $data['detail'] ?? $response->getReasonPhrase();
+    // errorData() doesn't throw for bodies that aren't JSON, so the status decides the exception
+    $data = $this->errorData( $response );
+    $error = $data['errors'][0]['description'] ?? null;
 
-    // remap status codes if needed (e.g. treat 422 as a bad request)
-    $this->throw( match( $response->getStatusCode() ) {
-        422 => 400,
-        default => $response->getStatusCode(),
-    }, is_string( $error ) ? $error : '' );
+    // remap status codes if needed (e.g. an API reporting rate limits as 403)
+    $this->throw( $status === 403 ? 429 : $status, is_string( $error ) ? $error : $response->getReasonPhrase(), $response );
 }
 ```
 
@@ -523,6 +550,9 @@ $response = FileResponse::fromBase64( '...', 'image/png' );
 $response = FileResponse::fromStream( $stream, 'image/png' );
 $response = FileResponse::fromUrl( '...', 'image/png' );
 
+// URLs returned by the API, downloaded like requests of the provider
+$response = $this->fileResponse()->addUrl( '...', Image::class, 'image/png' );
+
 $stream = $response->stream(); // close the returned resource after use
 ```
 
@@ -532,6 +562,23 @@ Add multiple files with *add()*:
 use Aimeos\Prisma\Files\File;
 
 $response->add( File::fromBinary( '...', 'image/png' ) );
+```
+
+`fileResponse()` returns an empty FileResponse with the network of the provider and
+`asyncResponse()` an asynchronous one (see [Async operations](#async-operations)). *addUrl()*
+throws an exception for responses without a network, e.g. those created by
+*FileResponse::fromAsync()* directly. *withMaxSize()* limits the downloads of the added URLs:
+
+```php
+return $this->async( $this->poll( $jobId ), 5, jobId: $jobId )->withMaxSize( 64 * 1024 * 1024 );
+```
+
+Pass the mime type to *addUrl()* if it's known, otherwise the beginning of the file is
+downloaded to detect it. *formatMime()* returns the mime type of the output format sent
+in the request, e.g. "png" or "mp3", or NULL for unknown formats:
+
+```php
+$response->addUrl( $url, Image::class, $this->formatMime( $request['output_format'] ) );
 ```
 
 For asynchronous APIs, see the [Async operations](#async-operations) section.
@@ -997,12 +1044,27 @@ For APIs that require polling, both FileResponse and TextResponse support
 *fromAsync()* with this shared signature:
 
 ```php
-public static function fromAsync( \Closure $closure, int $retry = 5, int $timeout = 0 ) : static
+public static function fromAsync( \Closure $closure, int $retry = 5, int $timeout = 0, ?string $jobId = null ) : static
 ```
 
 The closure receives the response object and returns `true` when ready or
-`false` to keep polling. `$retry` is the sleep interval in seconds. `$timeout`
-limits the complete polling lifecycle; zero disables the deadline.
+`false` to keep polling. `$retry` is the sleep interval in seconds, which queue
+jobs get from the response's `retryAfter()` method to delay the next poll. `$timeout`
+limits the complete polling lifecycle; zero disables the deadline. `$jobId` is the
+provider job ID returned by the response's `jobId()` method. Providers create async
+file responses with `$this->asyncResponse()`, which takes the same arguments and sets the network
+of the provider, so the closure can add the result URLs with *addUrl()*.
+
+If the API estimates how long the job takes, pass that estimate to
+`$response->withRetry( $seconds )` in the polling closure, so waiting queue jobs and
+polling loops use the interval of the provider instead of the initial one. A polling
+closure that throws a `FailedException` isn't called again because a failed job doesn't
+change any more; `ready()` and the response accessors throw the same exception instead.
+Other exceptions aren't kept, so the next `ready()` call polls again, e.g. after a network
+error. Unknown or expired jobs throw a `NotFoundException` instead of a `FailedException`
+because they may have succeeded before, and callers stop polling them. Blocking accessors
+only keep polling after a `RateLimitException` and the response's `retryAfter()` returns
+the seconds from the `Retry-After` header then; all other exceptions are thrown to the caller.
 
 The third argument changed from an optional sleep closure in 0.5/0.6 to an
 integer timeout. Replace `fromAsync( $poll, 5, $sleep )` with
@@ -1022,7 +1084,7 @@ public function imagine( string $prompt, array $images = [], array $options = []
     $this->validate( $response );
     $data = $this->fromJson( $response );
 
-    return FileResponse::fromAsync( $this->download( $data['polling_url'] ?? '' ), 2 );
+    return $this->async( $this->download( $data['polling_url'] ?? '' ), 2 );
 }
 
 
@@ -1038,7 +1100,7 @@ protected function download( string $url ) : \Closure
             return false;
         }
 
-        $fr->add( Image::fromUrl( $data['url'] ?? '' ) );
+        $fr->addUrl( $data['url'] ?? '', Image::class );
         return true;
     };
 }
@@ -1067,6 +1129,80 @@ sleep; the polling closure's HTTP request still blocks. Accessing content
 (`files()`, `text()`) blocks until the operation completes. `ready()` only tracks
 async polling: streamed text responses are ready immediately and must be consumed
 via `stream()` or a text accessor to assemble their content.
+
+#### Resuming jobs
+
+Pending responses can't be serialized because they contain the polling closure, so
+they can only be continued in another process, e.g. a queue job, if the provider can
+resume them by their job ID. Pass the job ID to `fromAsync()` and implement the
+`Resume` contract. Let the submitting method end with
+`resume()`, so both use the same polling code. Throw a `BadRequestException` in
+`resume()` if the job ID is empty or doesn't match the format of the provider's job
+IDs, so submit responses without a job ID fail and IDs passed by callers aren't
+polled:
+
+```php
+use Aimeos\Prisma\Contracts\Resume;
+use Aimeos\Prisma\Exceptions\BadRequestException;
+use Aimeos\Prisma\Responses\FileResponse;
+
+public function imagine( string $prompt, array $media = [], array $options = [] ) : FileResponse
+{
+    $response = $this->client()->post( 'v1/videos', ['json' => ['prompt' => $prompt]] );
+    $this->validate( $response );
+    $data = $this->fromJson( $response );
+
+    return $this->resume( $data['id'] ?? '' );
+}
+
+
+public function resume( string $jobId ) : FileResponse
+{
+    // IDs only, no empty ones, dot segments or queries to reach other endpoints
+    if( !preg_match( '#^\w[\w.-]*$#D', $jobId ) ) {
+        throw new BadRequestException( 'Invalid job ID' );
+    }
+
+    return $this->async( $this->poll( $jobId ), 5, jobId: $jobId );
+}
+```
+
+The job ID is passed back by callers and sent with your API credentials, so match
+the whole job ID with an anchored pattern (`^...$` with the `D` modifier) before using
+it in a request URL. The pattern above accepts IDs like `task-1` or `job.1`, but no
+slashes, queries or `.` and `..` segments, which would reach other endpoints of the
+API. If the job ID is a status path, match the complete path instead, e.g.
+`'#^operations/\w[\w.-]*$#D'`. For opaque IDs without a known format, use
+`$jobId = $this->jobId( $jobId );` of the base class, which rejects empty IDs and the
+relative segments that escape the endpoint when the request URL is resolved.
+
+`Resume::resume()` returns a `FileResponse` or a `TextResponse`, so declare the
+response type your provider returns, e.g. `: FileResponse` for generated files or
+`: TextResponse` for transcriptions. Implement `Resume` only if the job ID alone is
+enough to poll the job: either an ID
+the status URL is built from, or the full status URL if `resume()` only accepts URLs
+the API credentials can be sent to. *jobUrl()* checks if a URL uses the scheme, host
+and port of the configured base URL, or an HTTPS host matching the passed regular
+expression, e.g. for regional hosts, and if the end of its path matches the endpoint
+pattern. List the API hosts only, not the whole domain, because other subdomains like
+documentation or status pages are often run by third parties:
+
+```php
+$uri = $this->jobUrl( $jobId, '#/v\d+/get_result$#D', '#^api(\.[a-z0-9-]+)?\.bfl\.ai$#D', 'Invalid polling URL' );
+```
+
+It returns the validated URL or throws a `BadRequestException`. The endpoint pattern
+only matches the end of the path, so API gateways that add a path prefix still work.
+
+Disable redirects when requesting such URLs, e.g. with `['allow_redirects' => false]`.
+
+Update the response meta data with each status response, e.g. with
+`$response->withMeta( $data )`, so callers can show the progress of pending jobs.
+
+If the API can cancel jobs, implement the `Cancel` contract using the same job ID
+as `resume()`. Validate the response, so jobs that can't be
+canceled anymore throw an exception, and let the polling closure throw a
+`FailedException` for canceled jobs.
 
 ### OpenAI-compatible APIs
 
@@ -1424,6 +1560,28 @@ $fake->use( new \Aimeos\Prisma\Providers\Text\Myprovider( ['api_key' => 'test'] 
 
 $result = $fake->write( 'prompt' );  // TextResponse containing "Hello"
 $result = $fake->write( 'prompt' );  // TextResponse containing "World"
+```
+
+A queued exception is thrown by the call itself. To test code polling asynchronous
+jobs, e.g. queue jobs using `resume()`, fake pending jobs with *fromAsync()*: its
+closure returns `false` while the job is pending or throws the exception `ready()`
+should throw. Methods without a return value like `cancel()` still consume a queued
+response, so queue `null` for them:
+
+```php
+use Aimeos\Prisma\Exceptions\FailedException;
+use Aimeos\Prisma\Prisma;
+use Aimeos\Prisma\Responses\FileResponse;
+
+$fake = Prisma::fake( [
+    FileResponse::fromAsync( fn() => false, 10, jobId: 'job-1' ), // pending, retryAfter() is 10
+    FileResponse::fromAsync( fn() => throw new FailedException( 'Failed' ), jobId: 'job-1' ),
+    FileResponse::fromBinary( 'video bytes', 'video/mp4' ),        // ready
+    null,                                                          // cancel()
+] );
+
+// run the code under test, then check the calls
+$fake->assertCalled( 'resume', fn( array $args ) => $args[0] === 'job-1' );
 ```
 
 When using `Prisma::fake()` instead of constructing `Fake` directly, call

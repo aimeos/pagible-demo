@@ -7,8 +7,6 @@
 
 namespace Aimeos\Cms\Concerns;
 
-use Illuminate\Database\Eloquent\Model;
-
 
 /**
  * Provides multi-tenancy for models
@@ -16,26 +14,14 @@ use Illuminate\Database\Eloquent\Model;
 trait Tenancy
 {
     /**
-     * Returns the name of the tenant column.
-     *
-     * @return string Tenant column name
-     */
-    public function getTenantColumn() : string
-    {
-        return 'tenant_id';
-    }
-
-
-    /**
      * Boots tenant scoping for the model.
      */
     protected static function bootTenancy() : void
     {
         static::addGlobalScope( new \Aimeos\Cms\Scopes\Tenancy() );
 
-        static::creating( function( Model $model ) {
-            /** @phpstan-ignore method.notFound */
-            $model->setAttribute( $model->getTenantColumn(), \Aimeos\Cms\Tenancy::value() );
+        static::creating( function( self $model ) {
+            $model->setAttribute( 'tenant_id', \Aimeos\Cms\Tenancy::value() );
         } );
     }
 }

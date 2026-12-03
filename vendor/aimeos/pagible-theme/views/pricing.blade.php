@@ -4,7 +4,7 @@
 @endPushOnce
 
 @if($data->title ?? null)
-	<h2 class="title">{{ $data->title }}</h2>
+	<h2 class="title">@text($data->title)</h2>
 @endif
 
 @if($data->text ?? null)
@@ -20,7 +20,7 @@
 			@endif
 
 			@if($file = cms($files, $item->file?->id ?? null))
-				@include('cms::pic', ['file' => $file, 'class' => 'pricing-image', 'sizes' => '(max-width: 576px) 100vw, 33vw'])
+				<x-cms::image :page="$page" :file="$file" class="pricing-image" sizes="(max-width: 576px) 100vw, 33vw" />
 			@endif
 
 			<div class="pricing-header">
@@ -55,6 +55,7 @@
 				<form method="POST" action="{{ route('cms.cashier') }}">
 					<input type="hidden" name="_token" value="">
 					<input type="hidden" name="page" value="{{ $page->id }}">
+					<input type="hidden" name="lang" value="{{ $page->lang }}">
 					<input type="hidden" name="element" value="{{ $id }}">
 					<input type="hidden" name="package" value="{{ $item->id }}">
 					<input type="hidden" name="price" value="{{ ($item->prices[0] ?? null)?->id ?? '' }}">

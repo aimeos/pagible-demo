@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Katselukerrat ja vierailut"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Katselukerrat"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Vierailut"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konversiot"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Vierailujen kesto (minuuttia)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Kesto"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google-haku: näyttökerrat ja klikkaukset"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Näyttökerrat"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klikkaukset"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google-haku: klikkausprosentti"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Prosenttiosuus"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Sivun katselukerrat"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Sivun vierailut"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Vierailun kesto (minuuttia)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google-näyttökerrat"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google-klikkaukset"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Googlen klikkausprosentti"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Edestakainen viive"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Aika ensimmäiseen tavuun"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Ensimmäinen sisällön piirto"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Suurimman sisällön piirto"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaktiosta seuraavaan piirtoon"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulatiivinen layout-siirtymä"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Virhe tilastojen hakemisessa"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Sivun mittarit"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Päivät"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Viikkokatsaus"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Viittauslähteet"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Maat"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Sivun nopeus"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google-haku: kyselyt"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Prosentti"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Mittarit"

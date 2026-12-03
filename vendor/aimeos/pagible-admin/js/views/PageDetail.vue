@@ -2,47 +2,55 @@
 
 <script>
 import gql from 'graphql-tag'
-import AsideMeta from '../components/AsideMeta.vue'
 import AsideCount from '../components/AsideCount.vue'
+import AsideMeta from '../components/AsideMeta.vue'
+import ActionItem from '../components/ActionItem.vue'
 import ActionMenu from '../components/ActionMenu.vue'
 import ChatDialog from '../components/ChatDialog.vue'
-import DetailAppBar from '../components/DetailAppBar.vue'
 import PageDetailContent from '../components/PageDetailContent.vue'
+import { assignMerged, hasUnresolved, resolveChange } from '../merge'
+import { ask } from '../modal'
+import { detailVariants } from '../variants'
+import { detailBase, useDetail } from '../detail'
+import { realtime } from '../echo'
+import { FILE_FIELDS, fileMap } from '../files'
+import { references } from '../history'
+import { defineAsyncComponent, markRaw } from 'vue'
+import { frozenParse, safeParse } from '../json'
+import { setAccess } from '../pages'
+import { invalid, uid } from '../utils'
+import {
+  useAppStore,
+  useChatStore,
+  useDrawerStore,
+  useLanguageStore,
+  useSchemaStore,
+  useTranslationStore
+} from '../stores'
+import {
+  mdiCreation,
+  mdiCheck,
+  mdiCheckAll,
+  mdiDelete,
+  mdiPlus,
+  mdiSync,
+  mdiTranslate
+} from '@mdi/js'
 
 const FieldsAside = defineAsyncComponent(() => import('../components/FieldsAside.vue'))
 const PageDetailItem = defineAsyncComponent(() => import('../components/PageDetailItem.vue'))
 const PageDetailEditor = defineAsyncComponent(() => import('../components/PageDetailEditor.vue'))
-import { applyResult, hasUnresolved } from '../merge'
-import { FILE_FIELDS, fileMap } from '../files'
-import { invalidateList } from '../graphql'
-import { pluginLabel } from '../i18n'
-import { publishDate, publishItem } from '../publish'
-import { defineAsyncComponent, markRaw } from 'vue'
-import { focusInvalid, frozenParse, hasTrue, safeParse, txlocales } from '../utils'
-import { setupReload, cleanEcho } from '../echo'
-import { loadVersions, reloadVersion } from '../version'
-import {
-  useAppStore,
-  useDrawerStore,
-  useDirtyStore,
-  useSideStore,
-  useUserStore,
-  useMessageStore,
-  usePluginStore,
-  useSchemaStore,
-  useViewStack,
-  useChangeStore
-} from '../stores'
-import {
-  mdiCreation,
-  mdiTranslate,
-  mdiArrowRightThin
-} from '@mdi/js'
 
+// copy of the element without the internal "_" properties
+function strip(el) {
+  const out = {}
 
-const ChangesDialog = defineAsyncComponent(() => import('../components/ChangesDialog.vue'))
-const HistoryDialog = defineAsyncComponent(() => import('../components/HistoryDialog.vue'))
-const PageDetailMetrics = defineAsyncComponent(() => import('../components/PageDetailMetrics.vue'))
+  for (const k in el) {
+    if (!k.startsWith('_')) out[k] = el[k]
+  }
+
+  return out
+}
 
 const PAGE_DETAIL_FIELDS = `
   id
@@ -70,12 +78,21 @@ const PAGE_DETAIL_FIELDS = `
 
 const FETCH_PAGE = gql`
   ${FILE_FIELDS}
-  query($id: ID!, $access: Boolean!) {
-    page(id: $id) {
+  query($id: ID!, $lang: String, $access: Boolean!) {
+    page(id: $id, lang: $lang) {
       id
+      lang
+      source
+      stale
       access @include(if: $access)
       has
       restricted
+      variants {
+        id
+        lang
+        source
+        state
+      }
       latest {
         ${PAGE_DETAIL_FIELDS}
       }
@@ -85,8 +102,8 @@ const FETCH_PAGE = gql`
 
 const FETCH_PAGE_VERSIONS = gql`
   ${FILE_FIELDS}
-  query($id: ID!) {
-    page(id: $id) {
+  query($id: ID!, $lang: String) {
+    page(id: $id, lang: $lang) {
       id
       versions {
         ${PAGE_DETAIL_FIELDS}
@@ -96,9 +113,10 @@ const FETCH_PAGE_VERSIONS = gql`
 `
 
 const SAVE_PAGE = gql`
-  mutation ($id: ID!, $input: PageInput!, $latestId: ID) {
-    savePage(id: $id, input: $input, latestId: $latestId) {
+  mutation ($id: ID!, $input: PageInput!, $latestId: ID, $lang: String, $restore: Boolean) {
+    savePage(id: $id, input: $input, latestId: $latestId, lang: $lang, restore: $restore) {
       id
+      stale
       latest { id published publish_at editor created_at }
       changed
     }
@@ -106,59 +124,51 @@ const SAVE_PAGE = gql`
 `
 
 export default {
+  extends: detailBase,
+
+  // sections checked for unresolved conflicts
+  changeSections: ['data', 'content', 'meta', 'config'],
+
+  mixins: [detailVariants],
+
   components: {
+    ...detailBase.components,
+    ActionItem,
     ActionMenu,
-    AsideMeta,
     AsideCount,
-    ChatDialog,
-    ChangesDialog,
-    DetailAppBar,
+    AsideMeta,
     FieldsAside,
-    HistoryDialog,
     PageDetailItem,
     PageDetailEditor,
-    PageDetailContent,
-    PageDetailMetrics
-  },
-
-  props: {
-    item: { type: Object, required: true },
-    stacked: { type: Boolean, default: false }
+    PageDetailContent
   },
 
   provide() {
     return {
-      // re-provide custom methods
-      write: this.writeText,
-      translate: this.translateText
+      // lets page link fields list the pages in the language of the edited variant
+      pageLang: () => this.variantLang || this.item?.lang,
+      // lets file fields refresh the preview after editing a file in the stacked FileDetail
+      update: () => this.$refs.editor?.reload()
     }
   },
 
   setup() {
-    const dirtyStore = useDirtyStore()
-    const drawer = useDrawerStore()
-    const messages = useMessageStore()
-    const schemas = useSchemaStore()
-    const side = useSideStore()
-    const user = useUserStore()
-    const app = useAppStore()
-    const viewStack = useViewStack()
-    const changes = useChangeStore()
-
     return {
-      app,
-      drawer,
-      dirtyStore,
-      side,
-      user,
-      messages,
-      schemas,
-      viewStack,
-      changes,
+      ...useDetail('page', { fetch: FETCH_PAGE, versions: FETCH_PAGE_VERSIONS }),
+      app: useAppStore(),
+      chats: useChatStore(),
+      drawer: useDrawerStore(),
+      languages: useLanguageStore(),
+      schemas: useSchemaStore(),
+      translationStore: useTranslationStore(),
+      setAccess,
       mdiCreation,
-      mdiTranslate,
-      mdiArrowRightThin,
-      txlocales
+      mdiCheck,
+      mdiCheckAll,
+      mdiDelete,
+      mdiPlus,
+      mdiSync,
+      mdiTranslate
     }
   },
 
@@ -167,58 +177,53 @@ export default {
       tab: this.app.urlpage ? 'editor' : 'content',
       aside: '',
       asidePage: 'meta',
-      chatOpen: false,
-      dirty: {},
-      errors: {},
-      assets: {},
       elements: {},
       editorActions: false,
       editorElement: null,
       previewSize: 'computer',
-      latest: null,
-      publishAt: null,
-      publishTime: null,
-      publishing: false,
-      translating: false,
-      vhistory: false,
-      changed: null,
-      vchanged: false,
-      destroyed: false,
-      echoCleanup: null,
-      echoPromise: null,
-      loading: true,
-      saving: false,
-      savecnt: 0,
-      historyData: null
+      // changes restored from an old version, which marks translations as outdated
+      restored: false,
+      savecnt: 0
     }
   },
 
   computed: {
+    // instructions for the AI model, not translated like those of the element and file lists
+    // the chat works on the language variant shown in the editor, the page tools use the source variant otherwise
     chatContext() {
-      return this.$gettext(
-        'The user is viewing the page with ID "%{id}". When they refer to "this page", use get-page with that ID.',
-        { id: this.item.id }
+      const lang = this.variantLang || this.item.lang
+
+      if (!lang) {
+        return `The user is viewing the page with ID "${this.item.id}". When they refer to "this page", use get-page with that ID.`
+      }
+
+      return (
+        `The user is viewing the "${lang}" language variant of the page with ID "${this.item.id}". ` +
+        `When they refer to "this page", use get-page with that ID and lang "${lang}". ` +
+        `Rate, suggest and change only this language variant: pass lang "${lang}" to all tools working on the page, ` +
+        `e.g. save-page, get-page-history and publish-page, and use the URL of this variant for tools expecting a page URL.`
       )
     },
 
-    hasChanged() {
-      return hasTrue(this.dirty)
-    },
-
-    hasConflict() {
-      return hasUnresolved(this.changed, ['data', 'content', 'meta', 'config'])
-    },
-
     hasContentConflict() {
-      return hasUnresolved(this.changed, ['content', 'meta', 'config'])
+      return hasUnresolved(this.changed, ['content'])
     },
 
     hasPageConflict() {
-      return hasUnresolved(this.changed)
+      return hasUnresolved(this.changed, ['data', 'meta', 'config'])
+    },
+
+    hasContentError() {
+      return invalid(this.item.content)
     },
 
     hasError() {
-      return hasTrue(this.errors)
+      return this.hasContentError || this.hasPageError
+    },
+
+    // the error of the base view is the state of the details form
+    hasPageError() {
+      return this.error || invalid(this.item.meta) || invalid(this.item.config)
     },
 
     changeTargets() {
@@ -226,97 +231,29 @@ export default {
       return markRaw({ data: item, meta: item.meta, config: item.config, content: item.content })
     },
 
-    saveConfig() {
-      return { fcn: this.save, count: this.savecnt }
-    },
-
-    subpanels() {
-      return usePluginStore().subpanels.page || {}
+    // sent to the chat and shown as the title of the review button
+    reviewPrompt() {
+      return this.$gettext('Score this page 1–10 per area (content quality, readability, SEO, UX, engagement) and suggest improvements')
     }
   },
 
   created() {
-    this.dirtyStore.register(() => this.save(true))
-    this.schemas.load()
-
-    if (!this.item?.id || !this.user.can('page:view')) {
-      this.loading = false
-      return
-    }
-
-    this.reload().then((ok) => {
-      if (!ok) return
-
-      // reload the open page when its own item is saved elsewhere or after a reconnect that may
-      // have missed a save, unless the user has unsaved edits
-      setupReload(this, 'page', this.item.id, () => this.refresh(), () => !this.hasChanged && this.user.can('page:view'))
-    })
+    // own conversation per view instance, dropped when the view is left like before
+    this.chatId = 'page:' + uid()
+    this.schemas.load().catch((error) => this.messages.error(this.$gettext('Error fetching content elements'), error))
   },
 
   beforeUnmount() {
-    this.side.$reset()
-    this.dirtyStore.unregister()
-
-    this.assets = markRaw({})
-    this.elements = markRaw({})
-    this.editorActions = false
-    this.editorElement = null
-    this.destroyed = true
-    this.changed = null
-    this.latest = null
-    this.dirty = null
-    this.errors = null
-
-    cleanEcho(this)
+    this.chats.drop(this.chatId)
   },
 
   methods: {
-    label(panel) {
-      return pluginLabel(panel, this)
-    },
-
-    // loads the latest version into the open editor; resolves true on success so the caller
-    // can defer the websocket subscription until the initial load completed
-    reload() {
-      return reloadVersion(this, FETCH_PAGE, 'page', this.$gettext('Error fetching page'), (page) => {
-        this.latest = page.latest
-
-        Object.assign(this.item, safeParse(this.latest?.data))
-        this.item.access = page.access
-        this.item.has = page.has
-        this.item.restricted = page.restricted
-        this.item.published = this.latest?.published
-        this.item.editor = this.latest?.editor
-        this.item.updated_at = this.latest?.created_at
-
-        const aux = safeParse(this.latest?.aux)
-        this.item.content = aux.content ?? []
-        this.item.config = aux.config ?? {}
-        this.item.meta = aux.meta ?? {}
-
-        const elements = this.elems(this.latest?.elements || [])
-        this.assets = markRaw(this.files(this.latest?.files || [], elements))
-        this.elements = markRaw(elements)
-        this.item.content = this.obsolete(this.item.content)
-        this.latest = { id: this.latest?.id }
-      }, () => !this.hasChanged, { access: this.user.can('page:access') })
-    },
-
     apply(changes, version) {
       if (version) {
-        this.elements = { ...this.elems(version.elements || []), ...this.elements }
-        this.assets = { ...version.files, ...this.assets }
+        this.elements = markRaw({ ...this.elems(version.elements || []), ...this.elements })
       }
 
       if (changes.content) {
-        const strip = (el) => {
-          const out = {}
-          for (const k in el) {
-            if (!k.startsWith('_')) out[k] = el[k]
-          }
-          return out
-        }
-
         const prev = {}
         for (const el of this.item.content || []) {
           prev[el.id || el.refid] = JSON.stringify(strip(el))
@@ -334,54 +271,45 @@ export default {
         })
       }
 
-      Object.assign(this.item, changes)
-      this.dirty.page = true
-      if (changes.content) this.dirty.content = true
-      this.vhistory = false
+      const keys = changes.content ? ['page', 'content', ...this.resized(changes.content)] : 'page'
+
+      detailBase.methods.apply.call(this, changes, version, keys)
+      this.restored = true
     },
 
+    // applies the elements and files of a version
+    assign(elements, files) {
+      const map = this.elems(elements)
+
+      this.assets = markRaw(this.files(files, map))
+      this.elements = markRaw(map)
+    },
+
+    // removes internal properties and data not defined by the schema of the elements,
+    // the referenced files are derived from the remaining data
     clean(data, type) {
       if (!data || !type) return data
 
-      const isArray = Array.isArray(data)
-      const result = isArray ? [] : {}
+      const map = (el) => {
+        const cleaned = strip(el)
+        const fields = this.schemas[type]?.[el.type]?.fields
 
-      for (const key in data) {
-        const el = data[key]
-        const cleaned = {}
-
-        for (const k in el) {
-          if (!k.startsWith('_')) {
-            cleaned[k] = el[k]
-          }
+        if (cleaned.data && fields) {
+          cleaned.data = Object.fromEntries(Object.entries(cleaned.data).filter(([name]) => {
+            return fields[name] || (name.endsWith('-rel') && fields[name.slice(0, -4)]?.rel)
+          }))
         }
 
-        if (cleaned.data) {
-          const fields = this.schemas[type]?.[el.type]?.fields
-
-          if (fields) {
-            const cleanedData = {}
-
-            for (const name in cleaned.data) {
-              const url = name.endsWith('-rel') ? name.slice(0, -4) : null
-
-              if (fields[name] || (url && fields[url]?.rel)) {
-                cleanedData[name] = cleaned.data[name]
-              }
-            }
-
-            cleaned.data = cleanedData
-          }
+        if (cleaned.data && cleaned.type !== 'reference') {
+          cleaned.files = references(cleaned.data)
         }
 
-        if (isArray) {
-          result.push(cleaned)
-        } else {
-          result[key] = cleaned
-        }
+        return cleaned
       }
 
-      return result
+      return Array.isArray(data)
+        ? data.map(map)
+        : Object.fromEntries(Object.entries(data).map(([key, el]) => [key, map(el)]))
     },
 
     elems(entries) {
@@ -398,14 +326,6 @@ export default {
       return map
     },
 
-    editorAction(action) {
-      const editor = this.$refs.editor
-
-      if (typeof editor?.[action] === 'function') {
-        editor[action]()
-      }
-    },
-
     editElement(element, actions = false) {
       this.editorActions = !!element && actions
       this.editorElement = element
@@ -413,20 +333,13 @@ export default {
       this.drawer.aside = !!element
     },
 
-    fileIds() {
+    // IDs of the files referenced by the cleaned content, meta and config entries and the shared elements
+    fileIds(content, meta, config) {
       const files = new Set()
 
-      for (const entry of this.item.content || []) {
+      for (const entry of [...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})]) {
         for (const id of entry.files || []) files.add(id)
         for (const file of this.elements[entry.refid]?.files || []) files.add(file.id)
-      }
-
-      for (const key in this.item.meta || {}) {
-        for (const id of this.item.meta[key].files || []) files.add(id)
-      }
-
-      for (const key in this.item.config || {}) {
-        for (const id of this.item.config[key].files || []) files.add(id)
       }
 
       return [...files]
@@ -442,14 +355,22 @@ export default {
       return map
     },
 
+    // selects the element added in the sidebar or saves the page after the selected element
+    // has been removed, which reloads the preview showing the saved version
+    editorSelect(element) {
+      this.editElement(element, true)
+      if (!element) this.save(true)
+    },
+
     historyCurrent() {
       const item = this.item
-      const fileIds = new Set(this.fileIds())
-      const files = Object.fromEntries(Object.entries(this.assets).filter(([id]) => fileIds.has(id)))
+      const meta = this.clean(item.meta, 'meta')
+      const config = this.clean(item.config, 'config')
+      const content = this.clean(item.content, 'content')
+      const refids = new Set((item.content || []).map(block => block.refid).filter(Boolean))
 
       return markRaw({
         data: Object.freeze({
-          related_id: item.related_id || null,
           scheduled: item.publish_at ? 1 : 0,
           cache: item.cache,
           domain: item.domain,
@@ -462,59 +383,152 @@ export default {
           to: item.to,
           type: item.type,
           theme: item.theme,
-          meta: this.clean(item.meta, 'meta'),
-          config: this.clean(item.config, 'config'),
-          content: this.clean(item.content, 'content')
+          meta,
+          config,
+          content
         }),
-        elements: Object.values(this.elements).filter(element => item.content.some(block => block.refid === element.id)),
-        files: markRaw(files)
+        elements: Object.values(this.elements).filter(element => refids.has(element.id)),
+        files: this.used(this.fileIds(content, meta, config))
       })
     },
 
-    invalidate() {
-      invalidateList(this.$apollo.provider.defaultClient.cache, 'pages')
-    },
+    /**
+     * Adds a content entry for the schema or the shared element
+     *
+     * The entry is added before (pos = 0) or after (pos = 1) the "near" entry, at the end of
+     * the group if "near" isn't part of the content, e.g. for empty or inherited sections.
+     *
+     * @param {Object} item Schema with "type" or shared element with "id" and "files"
+     * @param {Object|null} near Entry the new one is added next to
+     * @param {Number} pos Position relative to the "near" entry
+     * @param {String} group Content section of the new entry
+     * @returns {Object|undefined} Added content entry or undefined if not allowed
+     */
+    insert(item, near = null, pos = 0, group = 'main') {
+      if (!this.canWrite('save')) return this.messages.denied()
 
-    obsolete(content) {
-      for (const entry of content) {
-        if (entry.files && Array.isArray(entry.files)) {
-          entry.files = entry.files.filter((id) => {
-            return typeof this.assets[id] !== 'undefined'
-          })
-        }
+      // new entries are unsaved and marked like the edited ones, reset() clears the marker
+      const entry = item.id
+        ? { id: uid(), group, type: 'reference', refid: item.id, _changed: true }
+        : { id: uid(), group, type: item.type, data: {}, _changed: true }
+
+      if (item.id) {
+        this.addRaw('assets', item.files || [])
+        this.addRaw('elements', item)
       }
 
-      return content
+      const content = [...(this.item.content || [])]
+      let idx = near ? content.indexOf(near) : -1
+
+      if (idx === -1) {
+        idx = content.findLastIndex((el) => (el.group || 'main') === group)
+        idx = idx === -1 ? content.length : idx + 1
+      } else {
+        idx += pos
+      }
+
+      content.splice(idx, 0, entry)
+      this.contentUpdated(content, group)
+
+      return this.item.content[idx]
     },
 
-    pageUpdated(event) {
+    // applies the fetched page variant and its latest version
+    load(page) {
+      const latest = page.latest
+      this.variantLang = page.lang || this.variantLang
+
+      const data = safeParse(latest?.data)
+
+      Object.assign(this.item, data)
+      // versions created without the language in their data, e.g. by seeders, are in the language of the variant
+      this.item.lang = data.lang || page.lang || this.item.lang
+      this.item.access = page.access
+      this.item.source = page.source
+      this.item.stale = page.stale
+      this.item.variants = page.variants || []
+      this.item.has = page.has
+      this.item.restricted = page.restricted
+
+      const aux = safeParse(latest?.aux)
+      this.item.content = aux.content ?? []
+      this.item.config = aux.config ?? {}
+      this.item.meta = aux.meta ?? {}
+
+      this.assign(latest?.elements || [], latest?.files || [])
+      this.item.latestId = latest?.id
+    },
+
+    // group is the content section whose list was changed, its sub-tab is marked as changed
+    contentUpdated(list, group = null) {
+      this.item.content = list
+      this.markChanged(group ? ['content', 'content:' + group] : 'content')
+    },
+
+    // section is "details", "meta" or "config" to mark the changed sub-tab
+    pageUpdated(event, section = null) {
       Object.assign(this.item, event)
-      this.dirty.page = true
+      this.markChanged(section ? ['page', section] : 'page')
     },
 
-    publish(at = null, close = false) {
-      publishItem(this, 'page', {
-        success: this.$gettext('Page published successfully'),
-        scheduled: (d) => this.$gettext('Page scheduled for publishing at %{date}', { date: d.toLocaleDateString() }),
-        error: this.$gettext('Error publishing page')
-      }, at, close)
+    // removes the content entry, returns false if it isn't part of the content
+    remove(entry) {
+      if (!this.canWrite('save')) return this.messages.denied()
+
+      const content = this.item.content || []
+
+      if (!content.includes(entry)) {
+        return false
+      }
+
+      this.contentUpdated(content.filter((el) => el !== entry), entry.group || 'main')
+      return true
     },
 
-    schedule(close = false) {
-      this.publish(publishDate(this.publishAt, this.publishTime), close)
+    // content sections of the new list whose number of entries differs from the current content
+    resized(list) {
+      const count = (entries) => entries.reduce((map, el) => {
+        const group = el.group || 'main'
+        map[group] = (map[group] || 0) + 1
+        return map
+      }, {})
+      const prev = count(this.item.content || [])
+      const next = count(list || [])
+
+      return Object.keys({ ...prev, ...next }).filter((group) => prev[group] !== next[group]).map((group) => 'content:' + group)
+    },
+
+    // content is edited in the content tab, all other sections like data, meta and config in the page tab
+    // and their sub-tabs are marked as changed too
+    resolved({ section, key, value }) {
+      resolveChange(this.changed, this.changeTargets, section, key, value)
+      this.markChanged(
+        section === 'content'
+          ? ['content', 'content:' + (value?.group || 'main')]
+          : ['page', section === 'data' ? 'details' : section]
+      )
     },
 
     reset() {
-      this.$refs.page?.reset()
-      this.$refs.content?.reset()
+      const entries = [
+        ...(this.item.content || []),
+        ...Object.values(this.item.meta || {}),
+        ...Object.values(this.item.config || {})
+      ]
 
+      for (const entry of entries) {
+        delete entry?._changed
+        delete entry?._error
+      }
+
+      // the details form isn't reset, so its error state stays
       this.dirty = {}
       this.changed = null
-      this.errors = {}
+      this.restored = false
     },
 
     async showError() {
-      const tab = this.errors.content ? 'content' : this.errors.page ? 'page' : null
+      const tab = this.hasContentError ? 'content' : this.hasPageError ? 'page' : null
 
       if (!tab) {
         return
@@ -527,444 +541,302 @@ export default {
       await this.$refs[tab]?.showError()
       await this.$nextTick()
 
-      focusInvalid(this.$refs.form)
+      this.$refs.shell?.focusInvalid()
     },
 
-    // a chat turn may have changed this page via tool calls; reload it unless the user has unsaved edits
+    // a chat turn may have changed this page via tool calls; reload it unless the user has unsaved edits.
+    // With realtime updates, the broadcast of the change already reloads this tab
     chatDone() {
-      if (!this.hasChanged && this.user.can('page:view')) {
-        this.refresh()
-      }
+      if (!realtime() && this.reloadable()) this.refresh()
     },
 
-    // reloads the page data and, on success, the preview iframe which renders the saved version
+    // reloads the page data and, on success, the preview which renders the saved (maybe moved) version
     refresh() {
       return this.reload().then((ok) => {
-        if (ok) this.$refs.editor?.reload()
+        if (ok) this.savecnt++
         return ok
       })
     },
 
     review() {
-      this.chatOpen = true
-      this.$nextTick(() => this.$refs.chat?.send(this.$gettext('Rate this page and suggest improvements')))
+      if (!this.user.can('page:chat')) return this.messages.denied()
+
+      const vm = this
+
+      // the getter keeps the context of the open dialog up to date, e.g. after switching the language
+      ask(ChatDialog, { id: this.chatId, done: this.chatDone, get context() { return vm.chatContext } })
+      this.chats.send(this.chatId, this.reviewPrompt, this.chatContext, this.chatDone)
     },
 
-    async save(quiet = false) {
-      await this.$nextTick()
-      this.$refs.content?.flush()
-
-      if (!this.user.can('page:save')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return Promise.resolve(false)
+    // the editor still holds the content of the previous language until the switch is done
+    // and all saves are started by the user, also the quiet ones from publishing or leaving the page
+    saveBlocked() {
+      if (this.switching) {
+        this.messages.add(this.$gettext('Please wait until the language is switched'), 'info')
       }
 
-      if (this.hasError) {
-        this.messages.add(
-          this.$gettext('There are invalid fields, please resolve the errors first'),
-          'error'
-        )
-        this.showError()
-        return Promise.resolve(false)
-      }
-
-      if (!this.hasChanged) {
-        return Promise.resolve(true)
-      }
-
-      const meta = this.clean(this.item.meta || {}, 'meta')
-      const config = this.clean(this.item.config || {}, 'config')
-
-      this.saving = true
-
-      return this.$apollo
-        .mutate({
-          mutation: SAVE_PAGE,
-          variables: {
-            id: this.item.id,
-            input: {
-              cache: this.item.cache || 0,
-              domain: this.item.domain || '',
-              lang: this.item.lang || '',
-              name: this.item.name || '',
-              path: this.item.path || '',
-              status: this.item.status || 0,
-              title: this.item.title || '',
-              tag: this.item.tag || '',
-              to: this.item.to || '',
-              type: this.item.type || '',
-              theme: this.item.theme || '',
-              related_id: this.item.related_id || null,
-              meta: JSON.stringify(this.clean(meta, 'meta')),
-              config: JSON.stringify(this.clean(config, 'config')),
-              content: JSON.stringify(this.clean(this.item.content, 'content'))
-            },
-            latestId: this.latest?.id
-          }
-        })
-        .then((response) => {
-          if (response.errors) {
-            throw response.errors
-          }
-
-          const page = response.data?.savePage
-          const changed = page?.changed ? markRaw(safeParse(page.changed)) : null
-
-          if (changed?.latest?.id || page?.latest?.id) {
-            this.latest = { id: changed?.latest?.id ?? page.latest.id }
-          }
-
-          applyResult(this, changed, this.$gettext('Page saved successfully'), quiet)
-
-          if (changed) {
-            const aux = changed.latest?.aux
-            this.item.content = aux?.content ?? this.item.content
-            this.item.config = aux?.config ?? this.item.config
-            this.item.meta = aux?.meta ?? this.item.meta
-          }
-
-          this.invalidate()
-          this.savecnt++
-
-          const version = page?.latest
-          this.item.published = version?.published ?? false
-          this.item.publish_at = version?.publish_at ?? null
-          this.item.editor = version?.editor ?? this.item.editor
-          this.item.updated_at = version?.created_at ?? this.item.updated_at
-          this.changes.notify('page', this.item)
-
-          return true
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error saving page') + ':\n' + error, 'error')
-          this.$log(`PageDetail::save(): Error saving page`, error)
-        })
-        .finally(() => {
-          this.saving = false
-        })
+      return this.switching
     },
 
-    async translatePage(lang) {
-      if (!this.user.can('text:translate')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      if (!this.schemas.content) {
-        this.messages.add(this.$gettext('No page schema for "content" found'), 'error')
-        return
-      }
-
-      const allowed = ['text', 'markdown', 'plaintext', 'string']
-      const list = [
-        { item: this.item, key: 'title', text: this.item.title },
-        { item: this.item, key: 'name', text: this.item.name },
-        { item: this.item, key: 'path', text: this.item.path }
-      ]
-
-      for (const el of Object.values(this.item.meta)) {
-        for (const name in el.data) {
-          const fieldtype = this.schemas.meta[el.type]?.fields?.[name]?.type
-
-          if (el.data[name] && allowed.includes(fieldtype)) {
-            list.push({ item: el.data, key: name, text: el.data[name] })
-          }
+    saveItem(quiet) {
+      return this.saveWith(() => ({
+        mutation: SAVE_PAGE,
+        variables: {
+          id: this.item.id,
+          input: {
+            cache: this.item.cache || 0,
+            domain: this.item.domain || '',
+            lang: this.item.lang || '',
+            name: this.item.name || '',
+            path: this.item.path || '',
+            status: this.item.status || 0,
+            title: this.item.title || '',
+            tag: this.item.tag || '',
+            to: this.item.to || '',
+            type: this.item.type || '',
+            theme: this.item.theme || '',
+            meta: JSON.stringify(this.clean(this.item.meta || {}, 'meta')),
+            config: JSON.stringify(this.clean(this.item.config || {}, 'config')),
+            content: JSON.stringify(this.clean(this.item.content || [], 'content'))
+          },
+          latestId: this.item.latestId,
+          lang: this.langParam,
+          restore: this.restored
         }
-      }
+      }), (response, edited, sent) => {
+        const page = response.data?.savePage
 
-      this.item.content.forEach((el) => {
-        for (const name in el.data) {
-          const fields = this.schemas.content[el.type]?.fields
-          const fieldtype = fields?.[name]?.type
-
-          if (fieldtype === 'items') {
-            for (const idx in el.data[name]) {
-              const item = el.data[name][idx]
-
-              for (const key in item) {
-                if (allowed.includes(fields[name]?.item?.[key]?.type)) {
-                  list.push({ item: item, key: key, text: item[key] })
-                }
-              }
-            }
-          } else if (el.type !== 'code' && el.data[name] && allowed.includes(fieldtype)) {
-            list.push({ item: el.data, key: name, text: el.data[name] })
-          }
+        // a version restored while saving is sent by the next save
+        if (!edited) {
+          this.restored = false
         }
-      })
 
-      this.translating = true
+        if (this.isTranslation && page?.stale && !this.item.stale) {
+          this.setVariantState(true)
+        }
 
-      const { translate } = await import('../ai')
-      translate(
-        list.map((entry) => entry.text),
-        lang,
-        this.item.lang
-      )
-        .then((result) => {
-          result.forEach((text, index) => {
-            if (list[index]) {
-              list[index].item[list[index].key] = text
-            }
-          })
+        const changed = this.savedResult(page, this.$gettext('Page saved successfully'), quiet, edited, sent)
 
-          this.dirty['content'] = true
-          this.dirty['page'] = true
+        if (changed) {
+          const aux = changed.latest?.aux || {}
+          const merged = Object.fromEntries(['content', 'config', 'meta'].filter((key) => aux[key]).map((key) => [key, aux[key]]))
+          assignMerged(this.item, merged, edited ? sent : null)
+        }
 
-          this.item.lang = lang
-        })
-        .finally(() => {
-          this.translating = false
-        })
-    },
-
-    translateText(texts, to, from = null) {
-      return import('../ai').then(({ translate }) => translate(texts, to, from || this.item.lang))
-    },
-
-    update(what, value) {
-      if (what === 'page') {
-        Object.assign(this.item, value)
-      } else {
-        this[what] = value
-      }
-
-      this.dirty[what] = true
+        this.savecnt++
+        this.saved(page?.latest, sent)
+      }, this.$gettext('Error saving page'))
     },
 
     use(version, clean = false) {
+      const keys = ['content', 'page', ...(version.data?.content ? this.resized(version.data.content) : [])]
+
       Object.assign(this.item, version.data)
+      this.assign(version.elements || [], Object.values(version.files || {}))
 
-      const elements = this.elems(version.elements || [])
-      this.assets = this.files(Object.values(version.files || {}), elements)
-      this.elements = elements
-      this.item.content = this.obsolete(this.item.content)
-
-      this.dirty['content'] = true
-      this.dirty['page'] = true
-
-      this.vhistory = false
+      this.markChanged(keys)
+      // discarding unsaved changes returns to the latest version instead of an old one
       if (clean) this.reset()
+      else this.restored = true
     },
 
-    validate() {
-      return Promise.all(
-        [this.$refs.page?.validate(), this.$refs.content?.validate()].filter((v) => v)
-      ).then((results) => {
-        return results.every((result) => result)
-      })
+    // the latest version is fetched with the access rules if the user may see them
+    variables(latest) {
+      return latest ? { lang: this.langParam, access: this.user.can('page:access') } : { lang: this.langParam }
     },
 
-    versions(id) {
-      return loadVersions(this, FETCH_PAGE_VERSIONS, 'page', id, v => {
-        const elements = this.elems(v.elements || [])
-        const item = {
-          ...v,
-          data: Object.freeze(Object.assign(safeParse(v.data), safeParse(v.aux)))
-        }
-        item.files = Object.freeze(this.files(v.files || [], elements))
-        delete item.aux
-        return Object.freeze(item)
-      })
+    // files of the shared elements win over the version files
+    versionFiles(version) {
+      return fileMap([...(version.files || []), ...(version.elements || []).flatMap((e) => e.files || [])])
     },
 
-    writeText(prompt, context = [], files = []) {
-      if (!Array.isArray(context)) {
-        context = [context]
-      }
-
-      context.push('page content as JSON: ' + JSON.stringify(this.item.content))
-      context.push('required output language: ' + (this.item.lang || 'en'))
-
-      return import('../ai').then(({ write }) => write(prompt, context, files))
+    writeContext() {
+      return 'page content as JSON: ' + JSON.stringify(this.item.content)
     }
   },
 
   watch: {
-    asidePage(newAside) {
-      this.aside = newAside
+    // the content is replaced e.g. after loading, merging, using a version or switching the language,
+    // so the aside edits the new entry instead of a detached one and is closed if it's gone
+    'item.content'(content) {
+      if (!this.editorElement) return
+
+      const entry = content?.find((el) => el.id === this.editorElement.id)
+
+      if (entry) {
+        this.editorElement = entry
+      } else if (this.aside === 'editor') {
+        this.editElement(null)
+      } else {
+        this.editorElement = null
+      }
     },
 
-    hasChanged(value, old) {
-      if (value !== old) this.dirtyStore.set(value)
-    },
-
-    vhistory(val) {
-      if (val) this.historyData = this.historyCurrent()
+    // the plugin sub-panels have no aside
+    tab(value) {
+      if (value.startsWith('ext-')) this.aside = ''
     }
   }
 }
 </script>
 
 <template>
-  <DetailAppBar
-    type="page"
+  <DetailShell
+    ref="shell"
+    v-model:tab="tab"
+    :bar="bar"
+    :item="item"
+    :assets="assets"
     :label="$gettext('Page')"
-    :name="item.name"
-    :stacked="stacked"
-    :dirty="hasChanged"
-    :error="hasError"
-    :conflict="hasConflict"
-    :changed="changed"
-    :published="item.published"
-    :has-latest="!!latest"
-    :saving="saving"
-    :publishing="publishing"
-    v-model:publish-at="publishAt"
-    v-model:publish-time="publishTime"
-    @save="save()"
-    @publish="publish(null, $event)"
-    @schedule="schedule($event)"
-    @history="vhistory = true"
-    @changes="vchanged = true"
+    :loading="loading"
   >
     <template #actions>
-      <v-btn
-        v-if="user.can('page:chat')"
-        @click="review()"
-        :title="$gettext('Rate this page and suggest improvements')"
-        :icon="mdiCreation"
-        class="btn-review-page"
-      />
-      <span class="btn-translate-page" v-if="user.can('text:translate')">
-        <ActionMenu :title="$gettext('Translate page')">
+      <span class="btn-lang-switch" v-if="langs.length > 1">
+        <ActionMenu :title="$gettext('Language')">
           <template #activator="{ props, label }">
             <v-btn
               v-bind="props"
               :title="label"
-              :loading="translating"
-              :icon="mdiTranslate"
-            />
+              :loading="switching || publishing || isTranslating"
+              :append-icon="isTranslation && item.stale ? mdiSync : undefined"
+            >
+              {{ variantLang || item.lang }}
+            </v-btn>
           </template>
-          <v-list-item v-for="lang in txlocales(item.lang)" :key="lang.code">
+          <v-list-item v-for="entry in langs" :key="entry.code">
             <v-btn
-              @click="translatePage(lang.code)"
-              :prepend-icon="mdiArrowRightThin"
+              @click="switchLang(entry)"
+              :active="entry.code === variantLang"
+              :disabled="entry.state === 'trashed' || (entry.state === 'missing' && !user.canLang('variant:add', entry.code))"
+              :prepend-icon="{ current: mdiCheck, stale: mdiSync, trashed: mdiDelete, missing: mdiPlus }[entry.state]"
+              :class="'lang-' + entry.state"
+              :data-lang="entry.code"
               variant="text"
             >
-              {{ lang.name }}
+              {{ entry.name }}
+              <span class="lang-state">{{
+                entry.source
+                  ? $gettext('Source')
+                  : {
+                      current: $gettext('Up to date'),
+                      stale: $gettext('Needs update'),
+                      trashed: $gettext('Trashed'),
+                      missing: $gettext('Create')
+                    }[entry.state]
+              }}</span>
             </v-btn>
           </v-list-item>
+          <template v-if="isTranslation && item.stale && canWrite('save')">
+            <v-divider />
+            <ActionItem
+              v-if="user.can('text:translate')"
+              @click="translate()"
+              :prepend-icon="mdiTranslate"
+              class="btn-translate-page"
+            >
+              {{ $gettext('Translate') }}
+            </ActionItem>
+            <ActionItem @click="ignoreChanges()" :prepend-icon="mdiCheckAll" class="btn-ignore-changes">
+              {{ $gettext('Ignore changes') }}
+            </ActionItem>
+          </template>
         </ActionMenu>
       </span>
+      <v-btn
+        v-if="user.can('page:chat')"
+        @click="review()"
+        :title="reviewPrompt"
+        :icon="mdiCreation"
+        class="btn-review-page"
+      />
     </template>
-  </DetailAppBar>
 
-  <v-main class="page-details" :aria-label="$gettext('Page')">
-    <v-progress-linear v-if="loading" indeterminate color="primary" />
-    <v-form v-else ref="form" @submit.prevent>
-      <v-tabs class="detail-tabs" fixed-tabs hide-slider v-model="tab">
-        <v-tab v-if="app.urlpage" value="editor" @click="aside = editorElement ? 'editor' : ''">
-          {{ $gettext('Editor') }}
-        </v-tab>
-        <v-tab
-          value="content"
-          :class="{ changed: dirty.content, error: errors.content, conflict: hasContentConflict }"
-          @click="aside = 'count'"
-        >
-          {{ $gettext('Content') }}
-        </v-tab>
-        <v-tab
-          value="page"
-          :class="{ changed: dirty.page, error: errors.page, conflict: hasPageConflict }"
-          @click="aside = asidePage"
-        >
-          {{ $gettext('Page') }}
-        </v-tab>
-        <v-tab v-if="user.can('page:metrics')" value="metrics" @click="aside = ''">
-          {{ $gettext('Metrics') }}
-        </v-tab>
-        <v-tab v-for="(sp, key) in subpanels" :key="key" :value="'ext-' + key" @click="aside = ''">
-          {{ label(sp) }}
-        </v-tab>
-      </v-tabs>
+    <template #tabs>
+      <v-tab v-if="app.urlpage" value="editor" @click="aside = editorElement ? 'editor' : ''">
+        {{ $pgettext('editing interface', 'Editor') }}
+      </v-tab>
+      <v-tab
+        value="content"
+        :class="{ changed: dirty.content, error: hasContentError, conflict: hasContentConflict }"
+        @click="aside = 'count'"
+      >
+        {{ $gettext('Content') }}
+      </v-tab>
+      <v-tab
+        value="page"
+        :class="{ changed: dirty.page, error: hasPageError, conflict: hasPageConflict }"
+        @click="aside = asidePage"
+      >
+        {{ $gettext('Page') }}
+      </v-tab>
+    </template>
 
-      <v-window v-model="tab" :touch="false">
-        <v-window-item v-if="app.urlpage" value="editor">
-          <PageDetailEditor
-            ref="editor"
-            :aside-visible="aside === 'editor' && drawer.aside"
-            :save="saveConfig"
-            :item="item"
-            :assets="assets"
-            :elements="elements"
-            :preview-size="previewSize"
-            @change="dirty.content = true"
-            @edit="editElement"
-          />
-        </v-window-item>
+    <template #windows>
+      <v-window-item v-if="app.urlpage" value="editor">
+        <PageDetailEditor
+          ref="editor"
+          :aside-visible="aside === 'editor' && drawer.aside"
+          :item="item"
+          :preview-size="previewSize"
+          :save-count="savecnt"
+          @edit="editElement"
+        />
+      </v-window-item>
 
-        <v-window-item value="content">
-          <PageDetailContent
-            ref="content"
-            :item="item"
-            :assets="assets"
-            :changed="changed?.content"
-            :elements="elements"
-            @error="errors.content = $event"
-            @change="dirty.content = true"
-          />
-        </v-window-item>
+      <v-window-item value="content">
+        <PageDetailContent
+          ref="content"
+          :item="item"
+          :changed="changed?.content"
+          :dirty="dirty"
+          @update:content="contentUpdated"
+        />
+      </v-window-item>
 
-        <v-window-item value="page">
-          <PageDetailItem
-            ref="page"
-            :item="item"
-            :assets="assets"
-            @update:item="pageUpdated"
-            @update:aside="asidePage = $event"
-            @error="errors.page = $event"
-          />
-        </v-window-item>
+      <v-window-item value="page">
+        <PageDetailItem
+          ref="page"
+          :item="item"
+          :dirty="dirty"
+          :invalid="error"
+          @patch="pageUpdated"
+          @update:access="setAccess(item, $event)"
+          @update:aside="aside = asidePage = $event"
+          @error="error = $event"
+        />
+      </v-window-item>
+    </template>
 
-        <v-window-item v-if="user.can('page:metrics')" value="metrics">
-          <PageDetailMetrics ref="metrics" :item="item" />
-        </v-window-item>
+    <template #aside>
+      <AsideMeta v-if="aside === 'meta'" :item="item" />
+      <AsideCount v-if="aside === 'count'" />
+      <FieldsAside
+        v-if="aside === 'editor' && editorElement"
+        :actions="editorActions && canWrite('save')"
+        :element="editorElement.type === 'reference' ? elements[editorElement.refid] : editorElement"
+        :entry="editorElement"
+        :lang="item.lang"
+        :preview-size="previewSize"
+        :readonly="!canWrite('save') || !!editorElement.refid"
+        :save-count="savecnt"
+        @close="drawer.aside = false"
+        @edit="editorSelect"
+        @update:preview-size="previewSize = $event"
+      />
+    </template>
 
-        <v-window-item v-for="(sp, key) in subpanels" :key="key" :value="'ext-' + key">
-          <component :is="sp.component" :item="item" :assets="assets" />
-        </v-window-item>
-      </v-window>
-    </v-form>
-  </v-main>
-
-  <AsideMeta v-if="aside === 'meta'" :item="item" />
-  <AsideCount v-if="aside === 'count'" />
-  <FieldsAside
-    v-if="aside === 'editor' && editorElement"
-    :actions="editorActions && user.can('page:save')"
-    :assets="assets"
-    :element="editorElement.type === 'reference' ? elements[editorElement.refid] : editorElement"
-    :preview-size="previewSize"
-    :readonly="!user.can('page:save') || !!editorElement.refid"
-    :save-count="savecnt"
-    @add-after="editorAction('addAfter')"
-    @add-before="editorAction('addBefore')"
-    @change="dirty.content = true"
-    @remove="editorAction('remove')"
-    @update:preview-size="previewSize = $event"
-  />
-
-  <Teleport to="body">
-    <ChatDialog ref="chat" v-model="chatOpen" :context="chatContext" @done="chatDone" />
-    <HistoryDialog
-      v-if="vhistory"
-      v-model="vhistory"
-      :readonly="!user.can('page:save')"
-      :current="historyData"
-      :load="() => versions(item.id)"
-      @apply="apply"
-      @use="use"
-    />
-    <ChangesDialog v-model="vchanged" :changed="changed"
-      :targets="changeTargets"
-      @resolve="dirty.page = true"
-    />
-  </Teleport>
+  </DetailShell>
 </template>
 
 <style scoped>
-.detail-tabs .v-tab.conflict {
-  color: color-mix(in srgb, rgb(var(--v-theme-error)) 50%, rgb(var(--v-theme-on-background)));
+.btn-lang-switch .v-btn {
+  text-transform: uppercase;
+}
+
+.lang-state {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: 0.75rem;
+  margin-inline-start: 0.5rem;
+  text-transform: none;
 }
 </style>

@@ -7,8 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Element;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
@@ -20,7 +19,7 @@ use Illuminate\Support\Str;
 class NewsDemo extends AbstractDemo
 {
     /** @var array<string, string> Meta descriptions keyed by page path */
-    private const DESCRIPTIONS = [
+    protected const DESCRIPTIONS = [
         'economy' => 'The Ledger Companies desk explains industry, energy, technology, and independent business with careful reporting and clear writing.',
         'industry-without-a-blueprint' => 'How industrial companies are rebuilding production while energy costs, supply chains, and skills shortages apply pressure at the same time.',
         'who-owns-the-grid' => 'Networks, storage, and new power generation will shape the energy transition. The Ledger follows the missing capital and the models that can work.',
@@ -42,7 +41,7 @@ class NewsDemo extends AbstractDemo
      *
      * @var array<string, array{0: string, 1: string, 2: string}>
      */
-    private const PHOTOS = [
+    protected const PHOTOS = [
         'architecture' => ['photo-1486406146926-c627a92ad1ab', 'A changing city', 'Modern office architecture with a gridded glass facade'],
         'boardroom' => ['photo-1497366754035-f200968a6e72', 'Editorial conference', 'Bright office with a long table prepared for an editorial conference'],
         'city' => ['photo-1449824913935-59a10b8d2000', 'Metropolis in transition', 'Broad avenue running between dense towers in an international city'],
@@ -66,7 +65,7 @@ class NewsDemo extends AbstractDemo
     /**
      * Creates the publication page below the home page.
      */
-    protected function addAbout( Page $home ) : static
+    protected function addAbout( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -122,7 +121,7 @@ class NewsDemo extends AbstractDemo
     /**
      * Creates an editorial section and its stories below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @param string $id Section page ID
      * @param string $name Section name
      * @param string $path Section path
@@ -133,7 +132,7 @@ class NewsDemo extends AbstractDemo
      * @return static Same object for fluent calls
      */
     protected function addSection(
-        Page $home,
+        PageView $home,
         string $id,
         string $name,
         string $path,
@@ -210,7 +209,7 @@ class NewsDemo extends AbstractDemo
     /**
      * Creates the subscription page below the home page.
      */
-    protected function addSubscribe( Page $home ) : static
+    protected function addSubscribe( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -275,24 +274,6 @@ class NewsDemo extends AbstractDemo
 
 
     /**
-     * Creates an article lead element with the file reference used by previews.
-     *
-     * @param string $title Article title
-     * @param string $text Article introduction
-     * @param string $fileId Cover file ID
-     * @return array<string, mixed> Article content element
-     */
-    protected function article( string $title, string $text, string $fileId ) : array
-    {
-        return ['id' => Utils::uid(), 'type' => 'article', 'group' => 'main', 'files' => [$fileId], 'data' => [
-            'title' => $title,
-            'file' => ['id' => $fileId, 'type' => 'file'],
-            'text' => $text,
-        ]];
-    }
-
-
-    /**
      * Creates a closing call to action for an article.
      *
      * @param string $section Section name
@@ -305,10 +286,10 @@ class NewsDemo extends AbstractDemo
             'title' => 'Continue reading in ' . $section,
             'subtitle' => 'The Ledger',
             'text' => 'Analysis, conversations, and numbers that reveal the wider context.',
-            'url' => '/' . $path,
-            'button' => 'Visit the section',
-            'url-alternative' => '/subscribe',
-            'button-alternative' => 'Subscribe to The Ledger',
+            'buttons' => [
+                ['label' => 'Visit the section', 'url' => '/' . $path],
+                ['label' => 'Subscribe to The Ledger', 'url' => '/subscribe'],
+            ],
         ]];
     }
 
@@ -320,40 +301,12 @@ class NewsDemo extends AbstractDemo
      */
     protected function element() : string
     {
-        if( !isset( $this->element ) )
-        {
-            $cards = [
-                ['title' => 'Sections', 'text' => "- [Companies](/economy)\n- [Markets](/money)\n- [Real estate](/property)\n- [Work & careers](/work)"],
-                ['title' => 'The Ledger', 'text' => "- [About the editors](/about-ledger)\n- [Contact](/about-ledger#contact)\n- [Subscribe](/subscribe)"],
-                ['title' => 'Briefings', 'text' => "- [The Ledger Morning](/subscribe)\n- [Friday Briefing](/subscribe)\n- [Topic dossiers](/economy)"],
-                ['title' => 'Editorial', 'text' => "- [editorial@ledger.example](mailto:editorial@ledger.example)\n- Hamburg · Berlin · Frankfurt"],
-            ];
-
-            $element = Element::forceCreate( [
-                'lang' => 'en',
-                'type' => 'cards',
-                'name' => 'The Ledger Footer',
-                'data' => ['type' => 'cards', 'data' => ['cards' => $cards]],
-                'editor' => 'demo',
-            ] );
-
-            $version = $element->versions()->forceCreate( [
-                'lang' => 'en',
-                'data' => [
-                    'lang' => 'en',
-                    'type' => 'cards',
-                    'name' => 'The Ledger Footer',
-                    'data' => ['cards' => $cards],
-                ],
-                'editor' => 'demo',
-            ] );
-
-            $element->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-            $element->publish( $version );
-            $this->element = (string) $element->refresh()->id;
-        }
-
-        return $this->element;
+        return $this->element ??= $this->saveElement( 'cards', 'The Ledger Footer', ['cards' => [
+            ['title' => 'Sections', 'text' => "- [Companies](/economy)\n- [Markets](/money)\n- [Real estate](/property)\n- [Work & careers](/work)"],
+            ['title' => 'The Ledger', 'text' => "- [About the editors](/about-ledger)\n- [Contact](/about-ledger#contact)\n- [Subscribe](/subscribe)"],
+            ['title' => 'Briefings', 'text' => "- [The Ledger Morning](/subscribe)\n- [Friday Briefing](/subscribe)\n- [Topic dossiers](/economy)"],
+            ['title' => 'Editorial', 'text' => "- [editorial@ledger.example](mailto:editorial@ledger.example)\n- Hamburg · Berlin · Frankfurt"],
+        ]] );
     }
 
 
@@ -372,9 +325,9 @@ class NewsDemo extends AbstractDemo
      * Creates the The Ledger home page and returns it.
      *
      * @param array<string, string> $sections Section IDs keyed by path
-     * @return Page Home page
+     * @return PageView Home page
      */
-    protected function home( array $sections ) : Page
+    protected function home( array $sections ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -382,25 +335,16 @@ class NewsDemo extends AbstractDemo
 
         $config = [
             'website' => Validation::entry( 'website', ['title' => 'The Ledger'], 'config' ),
-            'logo' => [
-                'type' => 'logo',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-            'logo-alternative' => [
-                'type' => 'logo-alternative',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-        ];
+        ] + $this->logos( $logoId );
 
         $content = [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Europe’s industrial rebuild enters its decisive phase',
                 'subtitle' => 'Companies',
                 'text' => 'Manufacturers are investing while production continues. The next round of decisions will determine where batteries, chips, and clean-energy equipment are made.',
-                'url' => '/industry-without-a-blueprint',
-                'button' => 'Europe’s industrial rebuild',
+                'buttons' => [
+                    ['label' => 'Europe’s industrial rebuild', 'url' => '/industry-without-a-blueprint'],
+                ],
                 'files' => [['id' => $fileId, 'type' => 'file']],
             ]],
             ['id' => 'top-stories', 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -460,87 +404,7 @@ class NewsDemo extends AbstractDemo
             ], 'meta' ),
         ];
 
-        $page = Page::forceCreate( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'The Ledger | Business in context',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 5,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => 'en',
-            'data' => [
-                'name' => 'Home',
-                'title' => 'The Ledger | Business in context',
-                'path' => '',
-                'tag' => 'root',
-                'domain' => '',
-                'theme' => $this->theme,
-                'status' => 1,
-                'cache' => 5,
-            ],
-            'aux' => [
-                'config' => $config,
-                'meta' => $meta,
-                'content' => $content,
-            ],
-            'editor' => 'demo',
-        ] );
-
-        $version->files()->attach( array_unique( array_merge( [$fileId], $this->ids( $config ), $this->ids( $content ), $this->ids( $meta ) ) ) );
-        $version->elements()->attach( $elementId );
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
-    }
-
-
-    /**
-     * Returns file IDs referenced anywhere in the given data.
-     *
-     * @param mixed $value Content or metadata
-     * @return array<int, string> File IDs
-     */
-    protected function ids( mixed $value ) : array
-    {
-        $ids = [];
-
-        if( is_array( $value ) )
-        {
-            if( ( $value['type'] ?? null ) === 'file' && is_string( $value['id'] ?? null )
-                && !isset( $value['data'] ) && !isset( $value['group'] )
-            ) {
-                $ids[] = $value['id'];
-            }
-
-            foreach( $value as $item ) {
-                $ids = array_merge( $ids, $this->ids( $item ) );
-            }
-        }
-
-        return $ids;
-    }
-
-
-    /**
-     * Returns the file ID for a curated demo photo.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function img( string $key ) : string
-    {
-        [$photo, $name, $desc] = self::PHOTOS[$key];
-        return $this->image( $photo, $name, $desc, 'en' );
+        return $this->saveRoot( 'The Ledger | Business in context', $config, $meta, $content, $elementId, $fileId );
     }
 
 
@@ -580,56 +444,21 @@ SVG;
      *
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
-     * @param Page $parent Parent page
+     * @param PageView $parent Parent page
      * @param array<int, string> $fileIds Additional file IDs to attach
      * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
-     * @return Page Created page
+     * @return PageView Created page
      */
-    protected function page( array $data, array $content, Page $parent, array $fileIds = [], array $meta = [] ) : Page
+    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
-        $description = self::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
 
-        $meta = $data['meta'] ?? $meta ?: [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => $description,
-                'keywords' => 'The Ledger, business newspaper, companies, markets, real estate, work',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => $data['title'] ?? '',
-                'description' => $description,
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
+        $footer = [
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $content[] = ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'];
-
-        $page = Page::forceCreate( $data + [
-            'theme' => $this->theme,
-            'editor' => 'demo',
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-        $page->appendToNode( $parent )->save();
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => $data['lang'] ?? 'en',
-            'data' => array_diff_key( $data, ['content' => 1, 'meta' => 1, 'id' => 1] ) + [
-                'domain' => '',
-                'theme' => $this->theme,
-            ],
-            'aux' => ['meta' => $meta, 'content' => $content],
-            'editor' => 'demo',
-        ] );
-
-        $version->elements()->attach( $elementId );
-        $version->files()->attach( array_unique( array_merge( [$fileId], $fileIds, $this->ids( $content ), $this->ids( $meta ) ) ) );
-
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
+        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'The Ledger, business newspaper, companies, markets, real estate, work', $fileIds, $meta );
     }
 
 

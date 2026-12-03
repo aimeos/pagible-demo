@@ -1,4 +1,5 @@
 import Autocomplete from '../../../js/fields/Autocomplete.vue'
+import { REQUEST_DELAY } from '../../../js/utils'
 
 const staticOptions = [
   { label: 'Paris', value: 'paris' },
@@ -106,5 +107,158 @@ describe('Autocomplete', () => {
   it('is readonly when readonly prop is true', () => {
     cy.mount(Autocomplete, { props: { config: { options: staticOptions }, readonly: true } })
     cy.get('.v-input--readonly').should('exist')
+  })
+
+  it('resets loading after a failed request', () => {
+    cy.mount(Autocomplete, {
+      props: { config: { 'api-type': 'GQL', query: 'query{access}' } },
+      global: { mocks: { $apollo: { query: () => Promise.reject(new Error('failed')) } } }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Autocomplete).vm
+      vm.load('a')
+      expect(vm.loading).to.equal(true)
+      cy.wrap(vm).its('loading').should('equal', false)
+    })
+  })
+
+  it('resets loading for an invalid configured query', () => {
+    const query = cy.stub()
+
+    cy.mount(Autocomplete, {
+      props: { config: { 'api-type': 'GQL', query: 'query{' } },
+      global: { mocks: { $apollo: { query }, $log: cy.stub().as('log') } }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Autocomplete).vm
+
+      expect(() => vm.load('a')).not.to.throw()
+      cy.wrap(vm).its('loading').should('equal', false)
+      cy.get('@log').should('have.been.called').then(() => {
+        expect(query).not.to.have.been.called
+      })
+    })
+  })
+
+  it('ignores stale responses of older requests', () => {
+    const resolvers = []
+    cy.mount(Autocomplete, {
+      props: { config: { 'api-type': 'GQL', query: 'query{access}', 'list-key': 'access' } },
+      global: {
+        mocks: { $apollo: { query: () => new Promise((resolve) => resolvers.push(resolve)) } }
+      }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Autocomplete).vm
+      vm.load('a')
+      vm.load('ab')
+
+      cy.wrap(resolvers).should('have.length', 2).then(() => resolvers[1]({ data: { access: ['new'] } }))
+      cy.wrap(vm).its('list').should('deep.equal', ['new']).then(() => {
+        resolvers[0]({ data: { access: ['old'] } })
+      })
+      cy.wrap(vm).its('loading').should('equal', false)
+      cy.wrap(vm).its('list').should('deep.equal', ['new'])
+    })
+  })
+
+  it('maps REST results to the entries', () => {
+    cy.window().then((win) => {
+      cy.stub(win, 'fetch').resolves({ ok: true, json: () => Promise.resolve({ result: [{ name: 'Rome' }] }) }).as('fetch')
+    })
+    cy.mount(Autocomplete, {
+      props: { config: { 'api-type': 'REST', url: '/search?q=_term_', 'list-key': 'result', 'item-value': 'name' } }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Autocomplete).vm
+      vm.load('r o')
+      cy.get('@fetch').should('have.been.calledWith', '/search?q=r%20o')
+      cy.wrap(vm).its('list').should('deep.equal', ['Rome'])
+      cy.wrap(vm).its('loading').should('equal', false)
+    })
+  })
+
+  it('reuses the loaded entries for the same term until a request fails', () => {
+    const query = cy.stub().resolves({ data: { access: ['member'] } })
+
+    cy.mount(Autocomplete, {
+      props: { config: { 'api-type': 'GQL', query: 'query{access}', 'list-key': 'access' } },
+      global: { mocks: { $apollo: { query } } }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Autocomplete).vm
+
+      vm.load('')
+      cy.wrap(vm).its('list').should('deep.equal', ['member']).then(() => {
+        vm.load('')
+        expect(query).to.have.been.calledOnce
+
+        query.rejects(new Error('failed'))
+        vm.load('m')
+      })
+      cy.wrap(vm).its('loading').should('equal', false).then(() => {
+        vm.load('')
+      })
+      // the request is sent asynchronously
+      cy.wrap(query).should('have.been.calledThrice')
+    })
+  })
+
+  it('accepts an array as modelValue without prop warnings', () => {
+    cy.window().then((win) => cy.spy(win.console, 'warn').as('warn'))
+    cy.mount(Autocomplete, {
+      props: { modelValue: [staticOptions[0]], config: { options: staticOptions, multiple: true } }
+    })
+    cy.get('@warn').should((spy) => {
+      expect(spy.getCalls().some((call) => String(call.args[0]).includes('Invalid prop'))).to.equal(false)
+    })
+  })
+
+  it('searches only when the menu opens', () => {
+    cy.mount(Autocomplete, {
+      props: { config: { 'api-type': 'GQL', query: 'query{access}' } },
+      global: { mocks: { $apollo: { query: () => Promise.resolve({ data: {} }) } } }
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Autocomplete).vm
+      const spy = cy.spy().as('search')
+      spy.cancel = () => {}
+      vm.debouncedLoad = spy
+
+      const field = wrapper.findComponent({ name: 'VAutocomplete' })
+      field.vm.$emit('update:menu', false)
+      expect(spy).not.to.have.been.called
+      field.vm.$emit('update:menu', true)
+      expect(spy).to.have.been.calledOnceWith('')
+    })
+  })
+
+  it('loads entries for a set value only after typing', () => {
+    const query = cy.stub().resolves({ data: { access: ['member'] } }).as('query')
+
+    cy.mount(Autocomplete, {
+      props: { modelValue: 'member', config: { 'api-type': 'GQL', query: 'query{access(term:_term_)}', 'list-key': 'access' } },
+      global: { mocks: { $apollo: { query } } }
+    })
+    cy.wait(REQUEST_DELAY + 100)
+    cy.get('@query').should('not.have.been.called')
+
+    cy.get('input[role="combobox"]').type('m')
+    cy.get('@query').should('have.been.called')
+  })
+
+  it('does not load entries when the value changes externally', () => {
+    const query = cy.stub().resolves({ data: { access: [] } }).as('query')
+
+    cy.mount(Autocomplete, {
+      props: { modelValue: 'member', config: { 'api-type': 'GQL', query: 'query{access}', 'list-key': 'access' } },
+      global: { mocks: { $apollo: { query } } }
+    }).then(({ wrapper }) => wrapper.setProps({ modelValue: 'premium' }))
+    cy.wait(REQUEST_DELAY + 100)
+    cy.get('@query').should('not.have.been.called')
+  })
+
+  it('uses config.default only when no value is set', () => {
+    cy.mount(Autocomplete, { props: { config: { options: staticOptions, default: 'paris' } } })
+    cy.get('.v-autocomplete').should('contain', 'Paris')
+  })
+
+  it('keeps a cleared selection empty instead of showing the default', () => {
+    cy.mount(Autocomplete, { props: { modelValue: null, config: { options: staticOptions, default: 'paris' } } })
+    cy.get('.v-autocomplete').should('not.contain', 'Paris')
   })
 })

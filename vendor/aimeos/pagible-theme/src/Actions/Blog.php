@@ -8,7 +8,7 @@
 namespace Aimeos\Cms\Actions;
 
 use Aimeos\Cms\Models\File;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Illuminate\Http\Request;
 
@@ -23,33 +23,37 @@ class Blog
      * Returns the blog articles
      *
      * @param \Illuminate\Http\Request $request
-     * @param \Aimeos\Cms\Models\Page $page
+     * @param \Aimeos\Cms\Models\PageView $page
      * @param object $item
-     * @return \Illuminate\Pagination\LengthAwarePaginator<int, \Aimeos\Cms\Models\Page>
+     * @return \Illuminate\Pagination\LengthAwarePaginator<int, \Aimeos\Cms\Models\PageView>
      */
-    public function __invoke( Request $request, Page $page, object $item ): \Illuminate\Pagination\LengthAwarePaginator
+    public function __invoke( Request $request, PageView $page, object $item ): \Illuminate\Pagination\LengthAwarePaginator
     {
-        $sort = $item->data->order ?? '-id';
+        // newest first by default, sorting by the creation date of the variants uses their index
+        $sort = $item->data->order ?? '-created_at';
         $order = $sort[0] === '-' ? substr( $sort, 1 ) : $sort;
         $dir = $sort[0] === '-' ? 'desc' : 'asc';
 
-        $editor = \Aimeos\Cms\Permission::can( 'page:view', $request->user() );
+        $editor = \Aimeos\Cms\Permission::previews( $request->user() );
 
-        $with = $editor ? ['latest' => fn( $q ) => $q->select( 'id', 'tenant_id', 'versionable_id', 'aux' )] : [];
+        $with = $editor ? ['latest' => fn( $q ) => $q->select( Version::AUX_COLUMNS )] : [];
 
-        $builder = Page::where( 'status', 1 )->with( $with )->orderBy( $order, $dir );
+        $attr = ['id', 'lang', 'path', 'name', 'title', 'to', 'domain', 'content', 'created_at', 'latest_id'];
+
+        // list the articles in the language of the current page, see "cms.translate.fallback"
+        $page->localize( $builder = PageView::query() );
+        $builder->active()->access( $request->user() );
 
         if( $pid = $item->data->{'parent-page'}->value ?? null ) {
             $builder->where( 'parent_id', $pid );
-        }
-
-        if( $editor ) {
-            $builder->whereLatest( ['type' => $this->type] );
         } else {
-            $builder->where( 'type', $this->type );
+            $builder->where( 'domain', (string) $page->domain );
         }
 
-        $attr = ['id', 'lang', 'path', 'name', 'title', 'to', 'domain', 'content', 'created_at', 'latest_id'];
+        $editor ? $builder->whereLatest( ['type' => $this->type] ) : $builder->where( 'type', $this->type );
+
+        $builder->with( $with )->orderBy( $order, $dir );
+
         $pages = $builder->paginate( $item->data->limit ?? 10, $attr, 'p' );
         $request->attributes->set( 'cms.pagination', $pages->currentPage() );
 

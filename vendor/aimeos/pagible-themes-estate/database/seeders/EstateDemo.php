@@ -6,8 +6,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Element;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
@@ -18,7 +17,7 @@ use Aimeos\Cms\Validation;
 class EstateDemo extends AbstractDemo
 {
     /** @var array<string, string> Meta descriptions keyed by page path */
-    private const DESCRIPTIONS = [
+    protected const DESCRIPTIONS = [
         'properties' => 'Current residential, rental, and commercial properties, presented together for direct comparison.',
         'exposes' => 'Detailed presentations for every current residential and commercial property.',
         'exposes/urban-penthouse-berlin' => 'Luxury penthouse with rooftop access and premium interior context in central Berlin.',
@@ -32,7 +31,7 @@ class EstateDemo extends AbstractDemo
     /**
      * @var array<string, array{0: string, 1: string, 2: string}>
      */
-    private const PHOTOS = [
+    protected const PHOTOS = [
         'advisory' => ['photo-1450101499163-c8848c66ca85', 'Property advisory documents', 'Advisor annotating documents during a property consultation'],
         'city' => ['photo-1449824913935-59a10b8d2000', 'International property market', 'Broad city avenue framed by dense commercial and residential towers'],
         'home' => ['photo-1600585154340-be6161a56a0c', 'Contemporary residence', 'Dark-clad contemporary residence with floor-to-ceiling glazing and a landscaped garden'],
@@ -53,7 +52,7 @@ class EstateDemo extends AbstractDemo
     private string $logoFile;
 
 
-    protected function addProperties( Page $home, string $exposesId, string $propertiesId ) : static
+    protected function addProperties( PageView $home, string $exposesId, string $propertiesId ) : static
     {
         $properties = $this->page( [
             'id' => $propertiesId,
@@ -98,8 +97,9 @@ class EstateDemo extends AbstractDemo
                 'text' => 'Open the full presentation for each current property, or return to the complete overview to compare location, price, availability, and fit.',
                 'background' => ['id' => $this->img( 'market' ), 'type' => 'file'],
                 'background-animation' => 'zoom',
-                'url' => '/properties',
-                'button' => 'View all properties',
+                'buttons' => [
+                    ['label' => 'View all properties', 'url' => '/properties'],
+                ],
             ]],
         ], $home );
 
@@ -272,7 +272,7 @@ class EstateDemo extends AbstractDemo
     }
 
 
-    protected function addNews( Page $home, string $newsId ) : static
+    protected function addNews( PageView $home, string $newsId ) : static
     {
         $news = $this->page( [
             'id' => $newsId,
@@ -356,10 +356,10 @@ class EstateDemo extends AbstractDemo
                 'title' => 'Review the portfolio before the next purchase',
                 'subtitle' => 'Estate advisory',
                 'text' => 'Map income, lease events, location exposure, and planned capital work before comparing the next opportunity.',
-                'url' => '/#home-contact',
-                'button' => 'Request a portfolio review',
-                'url-alternative' => '/properties',
-                'button-alternative' => 'Compare current properties',
+                'buttons' => [
+                    ['label' => 'Request a portfolio review', 'url' => '/#home-contact'],
+                    ['label' => 'Compare current properties', 'url' => '/properties'],
+                ],
             ]],
         ], $news );
 
@@ -433,10 +433,10 @@ class EstateDemo extends AbstractDemo
                 'title' => 'Turn the survey into a renovation brief',
                 'subtitle' => 'Estate advisory',
                 'text' => 'Set the market objective, essential work, budget range, and decision points before design and procurement begin.',
-                'url' => '/#home-contact',
-                'button' => 'Discuss a renovation strategy',
-                'url-alternative' => '/properties',
-                'button-alternative' => 'View current properties',
+                'buttons' => [
+                    ['label' => 'Discuss a renovation strategy', 'url' => '/#home-contact'],
+                    ['label' => 'View current properties', 'url' => '/properties'],
+                ],
             ]],
         ], $news );
 
@@ -483,55 +483,14 @@ class EstateDemo extends AbstractDemo
     }
 
 
-    /**
-     * @return array<string, mixed>
-     */
-    protected function article( string $title, string $text, string $fileId ) : array
-    {
-        return ['id' => Utils::uid(), 'type' => 'article', 'group' => 'main', 'files' => [$fileId], 'data' => [
-            'title' => $title,
-            'file' => ['id' => $fileId, 'type' => 'file'],
-            'text' => $text,
-        ]];
-    }
-
-
     protected function element() : string
     {
-        if( !isset( $this->element ) )
-        {
-            $cards = [
-                ['title' => 'Explore', 'text' => "- [Home](/)\n- [Current properties](/properties)\n- [Property news](/news)"],
-                ['title' => 'Property search', 'text' => "- [Properties for sale](/properties?offer=sale)\n- [Properties for rent](/properties?offer=rent)\n- [Commercial properties](/properties?type=office)"],
-                ['title' => 'Advisory services', 'text' => "- [Request a sales valuation](/#home-contact)\n- [Discuss a commercial property](/#home-contact)\n- [Plan a relocation](/#home-contact)"],
-                ['title' => 'Contact', 'text' => "- [hello@estate.example](mailto:hello@estate.example)\n- [Request a private consultation](/#home-contact)\n- Berlin · Hamburg"],
-            ];
-
-            $element = Element::forceCreate( [
-                'lang' => 'en',
-                'type' => 'cards',
-                'name' => 'Estate footer',
-                'data' => ['type' => 'cards', 'data' => ['cards' => $cards]],
-                'editor' => 'demo',
-            ] );
-
-            $version = $element->versions()->forceCreate( [
-                'lang' => 'en',
-                'data' => [
-                    'lang' => 'en',
-                    'type' => 'cards',
-                    'name' => 'Estate footer',
-                    'data' => ['cards' => $cards],
-                ],
-                'editor' => 'demo',
-            ] );
-
-            $element->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-            $element->publish( $version );
-            $this->element = (string) $element->refresh()->id;
-        }
-
-        return $this->element;
+        return $this->element ??= $this->saveElement( 'cards', 'Estate footer', ['cards' => [
+            ['title' => 'Explore', 'text' => "- [Home](/)\n- [Current properties](/properties)\n- [Property news](/news)"],
+            ['title' => 'Property search', 'text' => "- [Properties for sale](/properties?offer=sale)\n- [Properties for rent](/properties?offer=rent)\n- [Commercial properties](/properties?type=office)"],
+            ['title' => 'Advisory services', 'text' => "- [Request a sales valuation](/#home-contact)\n- [Discuss a commercial property](/#home-contact)\n- [Plan a relocation](/#home-contact)"],
+            ['title' => 'Contact', 'text' => "- [hello@estate.example](mailto:hello@estate.example)\n- [Request a private consultation](/#home-contact)\n- Berlin · Hamburg"],
+        ]] );
     }
 
 
@@ -541,7 +500,7 @@ class EstateDemo extends AbstractDemo
     }
 
 
-    protected function home( string $exposesId, string $newsId, string $propertiesId ) : Page
+    protected function home( string $exposesId, string $newsId, string $propertiesId ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -549,27 +508,17 @@ class EstateDemo extends AbstractDemo
 
         $config = [
             'website' => Validation::entry( 'website', ['title' => 'Estate'], 'config' ),
-            'logo' => [
-                'type' => 'logo',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-            'logo-alternative' => [
-                'type' => 'logo-alternative',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-        ];
+        ] + $this->logos( $logoId );
 
         $content = [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Find the property behind your next move',
                 'subtitle' => 'Estate',
                 'text' => 'Compare residential, rental, and commercial properties with clear pricing, availability, location details, and practical market context.',
-                'url' => '/properties',
-                'button' => 'View properties',
-                'url-alternative' => '/news',
-                'button-alternative' => 'Read property news',
+                'buttons' => [
+                    ['label' => 'View properties', 'url' => '/properties'],
+                    ['label' => 'Read property news', 'url' => '/news'],
+                ],
                 'background' => ['id' => $fileId, 'type' => 'file'],
                 'background-animation' => 'zoom',
             ]],
@@ -633,74 +582,7 @@ class EstateDemo extends AbstractDemo
             ], 'meta' ),
         ];
 
-        $page = Page::forceCreate( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'Estate | Properties and Real Estate News',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 5,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => 'en',
-            'data' => [
-                'name' => 'Home',
-                'title' => 'Estate | Properties and Real Estate News',
-                'path' => '',
-                'tag' => 'root',
-                'domain' => '',
-                'theme' => $this->theme,
-                'status' => 1,
-                'cache' => 5,
-            ],
-            'aux' => ['config' => $config, 'meta' => $meta, 'content' => $content],
-            'editor' => 'demo',
-        ] );
-
-        $version->files()->attach( array_unique( array_merge( [$fileId], $this->ids( $config ), $this->ids( $content ), $this->ids( $meta ) ) ) );
-        $version->elements()->attach( $elementId );
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
-    }
-
-
-    /**
-     * @return list<string>
-     */
-    protected function ids( mixed $value ) : array
-    {
-        $ids = [];
-
-        if( is_array( $value ) )
-        {
-            if( ( $value['type'] ?? null ) === 'file' && is_string( $value['id'] ?? null )
-                && !isset( $value['data'] ) && !isset( $value['group'] )
-            ) {
-                $ids[] = $value['id'];
-            }
-
-            foreach( $value as $item ) {
-                $ids = array_merge( $ids, $this->ids( $item ) );
-            }
-        }
-
-        return $ids;
-    }
-
-
-    protected function img( string $key ) : string
-    {
-        [$photo, $name, $desc] = self::PHOTOS[$key];
-        return $this->image( $photo, $name, $desc );
+        return $this->saveRoot( 'Estate | Properties and Real Estate News', $config, $meta, $content, $elementId, $fileId );
     }
 
 
@@ -749,59 +631,20 @@ SVG;
      * @param list<string> $fileIds
      * @param array<string, mixed> $meta
      */
-    protected function page( array $data, array $content, Page $parent, array $fileIds = [], array $meta = [] ) : Page
+    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
-        $description = self::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
 
-        $meta = $data['meta'] ?? $meta ?: [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => $description,
-                'keywords' => 'Estate Group, real estate, buy, rent, sell, commercial',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => $data['title'] ?? '',
-                'description' => $description,
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
-        ];
+        $footer = empty( $data['to'] ) ? [['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer']] : [];
 
-        if( empty( $data['to'] ) ) {
-            $content[] = ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'];
-        }
-
-        $page = Page::forceCreate( $data + [
-            'theme' => $this->theme,
-            'editor' => 'demo',
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-        $page->appendToNode( $parent )->save();
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => $data['lang'] ?? 'en',
-            'data' => array_diff_key( $data, ['content' => 1, 'meta' => 1, 'id' => 1] ) + [
-                'domain' => '',
-                'theme' => $this->theme,
-            ],
-            'aux' => ['meta' => $meta, 'content' => $content],
-            'editor' => 'demo',
-        ] );
-
-        $version->elements()->attach( $elementId );
-        $version->files()->attach( array_unique( array_merge( [$fileId], $fileIds, $this->ids( $content ), $this->ids( $meta ) ) ) );
-
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
+        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Estate Group, real estate, buy, rent, sell, commercial', $fileIds, $meta );
     }
 
 
     protected function pages() : void
     {
-        $page = new Page();
+        $page = new PageView();
         $exposesId = $page->newUniqueId();
         $newsId = $page->newUniqueId();
         $propertiesId = $page->newUniqueId();

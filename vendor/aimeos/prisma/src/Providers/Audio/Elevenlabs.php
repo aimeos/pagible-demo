@@ -10,7 +10,6 @@ use Aimeos\Prisma\Files\Audio;
 use Aimeos\Prisma\Providers\Base;
 use Aimeos\Prisma\Responses\FileResponse;
 use Aimeos\Prisma\Responses\TextResponse;
-use Psr\Http\Message\ResponseInterface;
 
 
 class Elevenlabs extends Base implements Revoice, Speak, Transcribe
@@ -28,7 +27,7 @@ class Elevenlabs extends Base implements Revoice, Speak, Transcribe
 
     public function revoice( Audio $audio, string $voice, array $options = [] ) : FileResponse
     {
-        $model = $this->modelName( 'eleven_english_sts_v2' );
+        $model = $this->modelName( 'eleven_multilingual_sts_v2' );
 
         $allowed = $this->allowed( $options, [
             'voice_settings', 'seed', 'remove_background_noise', 'file_format'
@@ -47,7 +46,7 @@ class Elevenlabs extends Base implements Revoice, Speak, Transcribe
     public function speak( string $text, ?string $voice = null, array $options = [] ) : FileResponse
     {
         $selected = $voice ?: 'JBFqnCBsd6RMkjVDRZzb';
-        $model = $this->modelName( 'eleven_v3' );
+        $model = $this->modelName( 'eleven_v4' );
 
         $allowed = $this->allowed( $options, [
             'language_code', 'voice_settings', 'pronunciation_dictionary_locators', 'seed',
@@ -107,16 +106,5 @@ class Elevenlabs extends Base implements Revoice, Speak, Transcribe
         return TextResponse::fromText( is_string( $text ) ? $text : '' )
             ->withUsage( is_numeric( $totalTokens ) ? (float) $totalTokens : 0, $usage )
             ->withStructured( $words );
-    }
-
-
-    protected function validate( ResponseInterface $response ) : void
-    {
-        if( $response->getStatusCode() !== 200 )
-        {
-            $detail = @$this->fromJson( $response )['detail'] ?? [];
-            $error = is_array( $detail ) ? ( $detail['message'] ?? $response->getReasonPhrase() ) : $response->getReasonPhrase();
-            $this->throw( $response->getStatusCode(), is_string( $error ) ? $error : '' );
-        }
     }
 }

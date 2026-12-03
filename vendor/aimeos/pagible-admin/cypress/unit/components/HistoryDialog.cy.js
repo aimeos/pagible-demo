@@ -1,4 +1,5 @@
 import HistoryDialog from '../../../js/components/HistoryDialog.vue'
+import { definition } from '../../../js/history'
 import HistoryField from '../../../js/components/HistoryField.vue'
 import { useSchemaStore } from '../../../js/stores'
 import '../../../js/assets/base.css'
@@ -46,11 +47,21 @@ describe('HistoryDialog', () => {
     })
   })
 
-  it('preserves unchanged nested fields and blocks when restoring without a current snapshot', () => {
+  it('uses the first preview image of files and the file itself without previews', () => {
+    mountMedia().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(HistoryField).vm
+
+      expect(vm.previewUrl({ path: 'https://cdn.test/file.svg' })).to.equal('https://cdn.test/file.svg')
+      expect(vm.previewUrl({ path: 'https://cdn.test/file.svg', previews: { 500: 'https://cdn.test/small.svg' } }))
+        .to.equal('https://cdn.test/small.svg')
+    })
+  })
+
+  it('preserves unchanged nested fields and blocks when restoring', () => {
     const content = [textBlock('keep', 'Keep this block')]
     const latest = { id: 'latest', data: { content, meta: { seo: { title: 'Latest title', description: 'Keep description' } } } }
     const older = { id: 'older', data: { content: [...content, { id: 'add', type: 'text', group: 'main', data: { text: 'Restore this block' } }], meta: { seo: { title: 'Older title', description: 'Keep description' } } } }
-    mountDialog({ current: null, versions: [latest, older], onApply: cy.spy().as('apply') })
+    mountDialog({ current: latest, versions: [latest, older], onApply: cy.spy().as('apply') })
     cy.contains('button', 'Revert selected changes').click()
     cy.get('@apply').should('have.been.calledOnce').then(spy => expect(spy.firstCall.args[0]).to.deep.equal(older.data))
   })
@@ -123,6 +134,12 @@ describe('HistoryDialog', () => {
     cy.get('.diff-group[aria-label="value"] .raw-value .change-new pre').should('have.text', '1')
     cy.get('.diff-group[aria-label="value"] .raw-value .change-old pre').should('have.text', '"1"')
   })
+  it('resolves no field schema for sections without schemas', () => {
+    const card = { after: { data: { meta: { seo: { type: 'seo', data: { title: 'A' } } } } }, before: { data: {} } }
+
+    expect(() => definition({ meta: undefined }, card, { path: ['meta', 'seo', 'data', 'title'] })).not.to.throw()
+  })
+
   it('shows only previews and filenames when file metadata changes', () => {
     const file = { id: 'photo', name: 'Team.jpg', path: 'team.jpg', mime: 'image/jpeg', previews: { 320: 'small.jpg', 640: 'medium.jpg' } }
     const saved = { ...file, name: 'Team portrait.png', mime: 'image/png', previews: { 320: 'small.jpg', 960: 'large.jpg' } }
@@ -162,7 +179,7 @@ describe('HistoryDialog', () => {
       })
     })
   })
-  it('loads and renders the history dialog and closes it through v-model', () => {
+  it('loads and renders the history dialog and reports the dismissal to the modal host', () => {
     const load = cy.stub().returns(Promise.resolve([])).as('load')
     const onUpdate = cy.spy().as('update')
     cy.mount(HistoryDialog, {
@@ -178,7 +195,7 @@ describe('HistoryDialog', () => {
     cy.get('.v-dialog').should('contain', 'History').find('.v-timeline').should('exist')
     cy.get('@load').should('have.been.calledOnce')
     cy.get('button[aria-label="Close"]').click()
-    cy.get('@update').should('have.been.calledWith', false)
+    cy.get('@update').should('have.been.calledOnceWith', false)
   })
 
   it('uses the shared rounded dialog surface', () => {
@@ -378,7 +395,7 @@ describe('HistoryDialog', () => {
     cy.get('.select-all input[aria-label="Select all"]').uncheck()
     cy.contains('.diff-block', 'New title').find('.diff-group[aria-label="title"] input').check()
     cy.contains('1 of 4 selected').should('exist')
-    cy.contains('.diff-block', 'New title').find('.block-check [aria-checked="mixed"]').should('exist')
+    cy.contains('.diff-block', 'New title').find('.block-check input').should('have.prop', 'indeterminate', true)
   })
 
   it('places media under the changed field without duplicate raw values', () => {

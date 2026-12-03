@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
+  <title id="title">Courseline logo</title>
+  <desc id="desc">Yellow square with a roof outline beside the Courseline wordmark</desc>
+  <rect x="4" y="8" width="64" height="64" fill="#F2B705"/>
+  <path d="M16 46 36 26l20 20" fill="none" stroke="#1F2328" stroke-width="7" stroke-linecap="square"/>
+  <path d="M24 52h24v10H24z" fill="#1F2328"/>
+  <text x="84" y="58" fill="#FFFFFF" font-family="Arial Narrow, Roboto Condensed, Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="2">COURSELINE</text>
+</svg>

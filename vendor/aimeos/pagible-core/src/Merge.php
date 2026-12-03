@@ -8,8 +8,7 @@
 namespace Aimeos\Cms;
 
 use Aimeos\Cms\Models\Base;
-use Aimeos\Cms\Models\File;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Illuminate\Contracts\Auth\Authenticatable;
 
@@ -30,10 +29,10 @@ class Merge
     {
         $baseMap = self::indexBlocks( $base );
         $currentMap = self::indexBlocks( $current );
-        $incomingMap = self::indexBlocks( $incoming );
 
         $result = [];
         $diff = [];
+        $seen = [];
 
         // Process incoming blocks in incoming order
         foreach( $incoming as $block )
@@ -46,6 +45,7 @@ class Merge
                 continue;
             }
 
+            $seen[$key] = true;
             $b = $baseMap[$key] ?? null;
             $c = $currentMap[$key] ?? null;
             $i = $block;
@@ -77,7 +77,7 @@ class Merge
         // Append blocks only in current (added by other editor)
         foreach( $currentMap as $key => $block )
         {
-            if( !isset( $incomingMap[$key] ) )
+            if( !isset( $seen[$key] ) )
             {
                 if( isset( $baseMap[$key] ) ) {
                     continue; // removed by incoming
@@ -93,11 +93,11 @@ class Merge
 
 
     /**
-     * Three-way merges File data and auxiliary text against the version edited by the caller.
+     * Three-way merges model data and auxiliary data against the version edited by the caller.
      *
-     * @param File $file File with its current latest version loaded
-     * @param array<string, mixed> $data Incoming file data
-     * @param array<string, mixed> $aux Incoming file auxiliary data
+     * @param Base $model Page, element or file with its current latest version loaded
+     * @param array<string, mixed> $data Incoming data
+     * @param array<string, mixed> $aux Incoming auxiliary data
      * @param string|null $latestId Version ID the caller originally edited
      * @return array{
      *     0: array<string, mixed>,
@@ -108,16 +108,12 @@ class Merge
      *     }
      * }
      */
-    public static function file( File $file, array $data, array $aux, ?string $latestId ) : array
+    public static function model( Base $model, array $data, array $aux, ?string $latestId ) : array
     {
-        $latestData = (array) $file->latest?->data;
-        $latestAux = (array) $file->latest?->aux;
-        $current = $file->getAttribute( 'latest_id' );
-        $base = $latestId && $current && $latestId !== $current
-            ? $file->versions()->find( $latestId )
-            : null;
+        $latestData = (array) $model->latest?->data;
+        $latestAux = (array) $model->latest?->aux;
 
-        if( !$base ) {
+        if( !$base = self::base( $model, $latestId ) ) {
             return [array_replace( $latestData, $data ), array_replace( $latestAux, $aux ), []];
         }
 
@@ -131,78 +127,36 @@ class Merge
 
 
     /**
-     * Three-way merges model data when the editor started from an older version.
-     *
-     * @param array<string, mixed> $input Incoming data
-     * @return array{0: array<string, mixed>, 1: array<string, array<string, mixed>>|null}
-     */
-    public static function model( Base $model, array $input, ?string $latestId ) : array
-    {
-        $latest = $model->latest;
-        $base = $latestId && $latestId !== $model->latest_id
-            ? $model->versions()->find( $latestId )
-            : null;
-
-        if( $base ) {
-            return self::structured( (array) $base->data, (array) $latest?->data, $input );
-        }
-
-        return [array_replace( (array) $latest?->data, $input ), null];
-    }
-
-
-    /**
      * Three-way merges page data and auxiliary content when the editor started from an older version.
      *
      * @param array<string, mixed> $data Incoming page data
      * @param array<string, mixed> $aux Incoming meta, config and content
-     * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>|null}
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>}
      */
-    public static function page( Page $page, array $data, array $aux, ?string $latestId, ?Authenticatable $user = null ) : array
+    public static function page( PageView $page, array $data, array $aux, ?string $latestId, ?Authenticatable $user = null ) : array
     {
-        $latest = $page->latest;
-        $latestData = (array) $latest?->data;
-        $latestAux = (array) $latest?->aux;
+        $latestData = (array) $page->latest?->data;
+        $latestAux = (array) $page->latest?->aux;
 
-        if( $latestId && $latestId !== $page->latest_id )
-        {
-            /** @var Version|null $base */
-            $base = $page->versions()->find( $latestId );
-
-            if( !$base ) {
-                return [
-                    array_replace( $latestData, $data ),
-                    array_replace( $latestAux, $aux ),
-                    null,
-                ];
-            }
-
-            $latestMeta = (array) ( $latest?->aux->meta ?? [] );
-            $latestContent = (array) ( $latest?->aux->content ?? [] );
-            $latestConfig = (array) ( $latest?->aux->config ?? [] );
-
-            [$data, $dd] = self::structured( (array) $base->data, $latestData, $data );
-
-            $merged = array_replace( $latestAux, $aux );
-            [$merged['meta'], $md] = self::structured( (array) ( $base->aux->meta ?? [] ), $latestMeta, (array) ( $merged['meta'] ?? [] ) );
-            [$merged['content'], $xd] = self::content( (array) ( $base->aux->content ?? [] ), $latestContent, (array) ( $merged['content'] ?? [] ) );
-
-            $cd = null;
-            if( Permission::can( 'page:config', $user ) ) {
-                [$merged['config'], $cd] = self::structured( (array) ( $base->aux->config ?? [] ), $latestConfig, (array) ( $merged['config'] ?? [] ) );
-            } else {
-                $merged['config'] = $latestConfig;
-            }
-
-            $diffs = array_filter( ['data' => $dd, 'meta' => $md, 'config' => $cd, 'content' => $xd] );
-            return [$data, $merged, $diffs ?: null];
+        if( !$base = self::base( $page, $latestId ) ) {
+            return [array_replace( $latestData, $data ), array_replace( $latestAux, $aux ), []];
         }
 
-        return [
-            array_replace( $latestData, $data ),
-            array_replace( $latestAux, $aux ),
-            null,
-        ];
+        $baseData = (array) $base->data;
+        [$data, $dd] = self::structured( $baseData, $latestData, array_replace( $baseData, $data ) );
+
+        $merged = array_replace( $latestAux, $aux );
+        [$merged['meta'], $md] = self::structured( (array) ( $base->aux->meta ?? [] ), (array) ( $latestAux['meta'] ?? [] ), (array) ( $merged['meta'] ?? [] ) );
+        [$merged['content'], $xd] = self::content( (array) ( $base->aux->content ?? [] ), (array) ( $latestAux['content'] ?? [] ), (array) ( $merged['content'] ?? [] ) );
+
+        $cd = null;
+        if( Permission::allowed( 'page:config', $user ) ) {
+            [$merged['config'], $cd] = self::structured( (array) ( $base->aux->config ?? [] ), (array) ( $latestAux['config'] ?? [] ), (array) ( $merged['config'] ?? [] ) );
+        } else {
+            $merged['config'] = (array) ( $latestAux['config'] ?? [] );
+        }
+
+        return [$data, $merged, array_filter( ['data' => $dd, 'meta' => $md, 'config' => $cd, 'content' => $xd] )];
     }
 
 
@@ -267,8 +221,7 @@ class Merge
             else
             {
                 // Both changed differently from base — last-write-wins (incoming)
-                $merged = self::isMap( $b ) && self::isMap( $c ) && self::isMap( $i ) ? self::try( (array) $b, (array) $c, (array) $i )
-                    : ( is_string( $b ) && is_string( $c ) && is_string( $i ) ? self::tryString( $b, $c, $i ) : null );
+                $merged = self::value( $b, $c, $i );
                 $diff[$k] = ['previous' => $b, 'current' => $i, 'overwritten' => $c, 'merged' => $merged];
                 $result[$k] = $merged ?? $i;
             }
@@ -299,40 +252,36 @@ class Merge
             $cv = $current[$k] ?? null;
             $iv = $incoming[$k] ?? null;
 
-            if( !self::eq( $cv, $bv ) && self::eq( $iv, $bv ) )
-            {
-                $result[$k] = $cv;
+            // keep incoming if current is unchanged or equal to incoming
+            if( self::eq( $cv, $bv ) || self::eq( $cv, $iv ) ) {
+                continue;
             }
-            elseif( !self::eq( $cv, $bv ) && !self::eq( $iv, $bv ) && !self::eq( $cv, $iv ) )
-            {
-                if( self::isMap( $bv ) && self::isMap( $cv ) && self::isMap( $iv ) )
-                {
-                    $sub = self::try( (array) $bv, (array) $cv, (array) $iv );
 
-                    if( $sub === null ) {
-                        return null;
-                    }
-
-                    $result[$k] = $sub;
-                }
-                elseif( is_string( $base[$k] ?? null ) && is_string( $current[$k] ?? null ) && is_string( $incoming[$k] ?? null ) )
-                {
-                    $sub = self::tryString( $base[$k], $current[$k], $incoming[$k] );
-
-                    if( $sub === null ) {
-                        return null;
-                    }
-
-                    $result[$k] = $sub;
-                }
-                else
-                {
-                    return null;
-                }
+            if( !self::eq( $iv, $bv ) && ( $cv = self::value( $bv, $cv, $iv ) ) === null ) {
+                return null;
             }
+
+            $result[$k] = $cv;
         }
 
         return $result;
+    }
+
+
+    /**
+     * Returns the version the editor started from if it isn't the latest version any more.
+     *
+     * @param Base $model Model with its versions
+     * @param string|null $latestId Version ID the caller originally edited
+     * @return Version|null Base version for a three-way merge or NULL if not available
+     */
+    protected static function base( Base $model, ?string $latestId ) : ?Version
+    {
+        if( !$latestId || !$model->latest_id || $latestId === $model->latest_id ) {
+            return null;
+        }
+
+        return $model->versions()->find( $latestId );
     }
 
 
@@ -488,7 +437,6 @@ class Merge
             }
         }
 
-        unset( $dir, $prev );
         return array_reverse( $result );
     }
 
@@ -496,12 +444,11 @@ class Merge
     /**
      * Returns the key for a content block (id or refid).
      *
-     * @param array<string, mixed>|object $block
+     * @param array<string, mixed> $block
      * @return string|null
      */
-    protected static function blockKey( array|object $block ) : ?string
+    protected static function blockKey( array $block ) : ?string
     {
-        $block = (array) $block;
         return $block['id'] ?? $block['refid'] ?? null;
     }
 
@@ -557,5 +504,27 @@ class Merge
         }
 
         return $map;
+    }
+
+
+    /**
+     * Merges three diverged values structurally or word-wise.
+     *
+     * @param mixed $base Value both sides started from
+     * @param mixed $current Value saved by the other editor
+     * @param mixed $incoming Value sent by this editor
+     * @return array<string, mixed>|string|null Merged value or NULL on conflict
+     */
+    private static function value( mixed $base, mixed $current, mixed $incoming ) : array|string|null
+    {
+        if( self::isMap( $base ) && self::isMap( $current ) && self::isMap( $incoming ) ) {
+            return self::try( (array) $base, (array) $current, (array) $incoming );
+        }
+
+        if( is_string( $base ) && is_string( $current ) && is_string( $incoming ) ) {
+            return self::tryString( $base, $current, $incoming );
+        }
+
+        return null;
     }
 }

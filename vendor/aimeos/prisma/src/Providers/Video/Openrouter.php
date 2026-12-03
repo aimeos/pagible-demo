@@ -3,8 +3,10 @@
 namespace Aimeos\Prisma\Providers\Video;
 
 use Aimeos\Prisma\Concerns\GeneratesVideo;
+use Aimeos\Prisma\Contracts\Resume;
 use Aimeos\Prisma\Contracts\Video\Describe;
 use Aimeos\Prisma\Contracts\Video\Imagine;
+use Aimeos\Prisma\Exceptions\PrismaException;
 use Aimeos\Prisma\Files\Audio;
 use Aimeos\Prisma\Files\Image;
 use Aimeos\Prisma\Files\Video;
@@ -13,38 +15,21 @@ use Aimeos\Prisma\Responses\FileResponse;
 use Aimeos\Prisma\Responses\TextResponse;
 
 
-class Openrouter extends Base implements Describe, Imagine
+class Openrouter extends Base implements Describe, Imagine, Resume
 {
     use GeneratesVideo;
-
-
-    protected int $pollTimeout = 900;
 
 
     public function __construct( array $config )
     {
         parent::__construct( $config );
-        $timeout = $config['poll_timeout'] ?? null;
-
-        if( is_int( $timeout ) && $timeout >= 0 ) {
-            $this->pollTimeout = $timeout;
-        } elseif( is_string( $timeout ) && preg_match( '/^\d+$/D', $timeout ) ) {
-            $this->pollTimeout = (int) $timeout;
-        }
+        $this->pollTimeout( $config );
     }
 
 
     public function describe( Video $video, ?string $lang = null, array $options = [] ) : TextResponse
     {
-        $prompt = 'Summarize the content of the file in a few words in plain text format in the language of ISO code "'
-            . ( $lang ?? 'en' ) . '".';
-        $options = $this->allowed( $options, ['temperature', 'top_p', 'reasoning', 'provider'] );
-
-        return $this->completions(
-            'api/v1/chat/completions', 'google/gemini-3.7-flash',
-            $this->messages( $this->content( $prompt, [$video] ) ),
-            $options
-        );
+        return $this->understand( $video, $this->summary( $lang ), $options );
     }
 
 
@@ -73,6 +58,14 @@ class Openrouter extends Base implements Describe, Imagine
     }
 
 
+    public function resume( string $jobId ) : FileResponse
+    {
+        $jobId = $this->jobId( $jobId );
+
+        return $this->asyncResponse( $this->poll( $jobId ), 5, $this->pollTimeout, $jobId );
+    }
+
+
     /**
      * Submits an OpenRouter video generation request.
      *
@@ -82,7 +75,7 @@ class Openrouter extends Base implements Describe, Imagine
     protected function submit( array $request ) : FileResponse
     {
         $response = $this->client()->post( 'api/v1/videos', ['json' => $request] );
-        $this->validateVideoResponse( $response );
+        $this->validate( $response );
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
@@ -92,7 +85,7 @@ class Openrouter extends Base implements Describe, Imagine
             $this->videoFailed( $this->errorMessage( $data ) );
         }
 
-        return FileResponse::fromAsync( $this->poll( $id ), 5, $this->pollTimeout );
+        return $this->resume( $id );
     }
 
 
@@ -106,14 +99,20 @@ class Openrouter extends Base implements Describe, Imagine
     {
         return function( FileResponse $result ) use ( $id ) : bool {
             $response = $this->client()->get( 'api/v1/videos/' . rawurlencode( $id ) );
-            $this->validateVideoResponse( $response );
+            $this->validate( $response );
 
             /** @var array<string, mixed> $data */
             $data = $this->fromJson( $response );
+            $result->withMeta( $data );
             $status = $data['status'] ?? null;
 
+            if( in_array( $status, ['failed', 'cancelled', 'expired'], true ) ) {
+                $this->videoFailed( $this->errorMessage( $data ) ?: $status );
+            }
+
+            // unknown states stop waiting for the job but aren't reported as failed jobs, so it can be polled again
             if( !in_array( $status, ['pending', 'in_progress', 'completed'], true ) ) {
-                $this->videoFailed( $this->errorMessage( $data ) ?: ( is_string( $status ) ? $status : null ) );
+                throw new PrismaException( $this->errorMessage( $data ) ?: 'Unknown OpenRouter video status' );
             }
 
             if( $status !== 'completed' ) {
@@ -125,7 +124,7 @@ class Openrouter extends Base implements Describe, Imagine
 
             foreach( $urls as $url ) {
                 if( is_string( $url ) && $url !== '' ) {
-                    $result->add( Video::fromUrl( $url, 'video/mp4' ) );
+                    $result->addUrl( $url, Video::class, 'video/mp4' );
                 }
             }
 
@@ -137,7 +136,7 @@ class Openrouter extends Base implements Describe, Imagine
             $usage = is_array( $data['usage'] ?? null ) ? $data['usage'] : [];
             $used = $usage['cost'] ?? null;
 
-            $result->withUsage( is_numeric( $used ) ? (float) $used : null, $usage )->withMeta( $data );
+            $result->withUsage( is_numeric( $used ) ? (float) $used : null, $usage );
             return true;
         };
     }
@@ -157,7 +156,7 @@ class Openrouter extends Base implements Describe, Imagine
             if( ( $image = $media[$key] ?? null ) instanceof Image ) {
                 $frames[] = [
                     'type' => 'image_url',
-                    'image_url' => ['url' => $this->mediaUrl( $image )],
+                    'image_url' => ['url' => $image->uri()],
                     'frame_type' => $type,
                 ];
             }
@@ -188,7 +187,7 @@ class Openrouter extends Base implements Describe, Imagine
             if( $type ) {
                 $result[] = [
                     'type' => $type,
-                    $type => ['url' => $this->mediaUrl( $reference )],
+                    $type => ['url' => $reference->uri()],
                 ];
             }
         }
@@ -196,20 +195,4 @@ class Openrouter extends Base implements Describe, Imagine
         return $result;
     }
 
-
-    /** @param array<string, mixed> $data */
-    protected function errorMessage( array $data ) : ?string
-    {
-        $error = $data['error'] ?? null;
-
-        if( is_string( $error ) ) {
-            return $error;
-        }
-
-        if( is_array( $error ) && is_string( $error['message'] ?? null ) ) {
-            return $error['message'];
-        }
-
-        return is_string( $data['message'] ?? null ) ? $data['message'] : null;
-    }
 }

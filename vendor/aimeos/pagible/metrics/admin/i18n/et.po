@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Vaatamised ja külastused"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Vaatamised"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Külastused"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konversioonid"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Külastuse kestus (minutit)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Kestus"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google’i otsing: näitmised ja klikid"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Näitmised"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klikid"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google’i otsing: klikkimise määr"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Protsentuaalne osakaal"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Lehekülje vaatamised"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Lehekülje külastused"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Külastuse kestus (minutit)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google’i näitmised"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google’i klikid"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google’i klikkimise määr"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Edasi-tagasi viivitus"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Aeg esimese baidini"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Esimene sisukas kuvamine"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Suurim sisukas kuvamine"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaktsioonist järgmise kuvamiseni"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulatiivne paigutuse muutus"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Viga mõõdikute laadimisel"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Lehekülje mõõdikud"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Päevad"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Nädalane ülevaade"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Viiteallikad"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Riigid"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Lehekülje kiirus"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google’i otsing: päringud"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Protsent"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Mõõdikud"

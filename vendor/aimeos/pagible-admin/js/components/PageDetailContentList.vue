@@ -1,24 +1,29 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import gql from 'graphql-tag'
 import Fields from './Fields.vue'
-import ActionMenu from './ActionMenu.vue'
+import AiPrompt from './AiPrompt.vue'
+import ListActions from './ListActions.vue'
 import { defineAsyncComponent, markRaw } from 'vue'
 import VirtualList from 'vue-virtual-sortable'
 import {
   useUserStore,
   useClipboardStore,
   useMessageStore,
-  useSchemaStore,
   useSideStore
 } from '../stores'
 import { changedState } from '../merge'
-import { FILE_FIELDS, normalizeFile } from '../files'
-import { invalidateList } from '../graphql'
+import { ask } from '../modal'
 import { editable } from '../shortcuts'
-import { clone, debounce, frozenParse, itemTitle, safeParse, uid } from '../utils'
-import { reveal, scrollParent } from '../virtual'
+import { contentRefine } from '../contentrefine'
+import { contentShare } from '../contentshare'
+import { contentClipboard } from '../contentclipboard'
+import { contentMarkdown } from '../contentmarkdown'
+import { contentSelection } from '../contentselection'
+import { debounce, moveStep, uid, INPUT_DELAY } from '../utils'
+import { panelList } from '../panellist'
+import { sideCount } from '../sidecount'
+import { typeLabelMixin } from '../i18n'
 import {
   mdiMenuDown,
   mdiContentCopy,
@@ -26,306 +31,188 @@ import {
   mdiContentPaste,
   mdiSetMerge,
   mdiDelete,
+  mdiDragVertical,
   mdiMagnify,
-  mdiDotsVertical,
-  mdiArrowUp,
-  mdiArrowDown,
   mdiLink,
   mdiLinkOff,
   mdiSwapHorizontal,
   mdiSetSplit,
-  mdiViewGridPlus,
-  mdiHelpCircleOutline,
-  mdiCheckBold,
-  mdiArrowRightCircle,
-  mdiMicrophone,
-  mdiMicrophoneOutline
+  mdiViewGridPlus
 } from '@mdi/js'
 
 const SchemaDialog = defineAsyncComponent(() => import('./SchemaDialog.vue'))
-
-const REFINE_CONTENT = gql`
-  mutation ($prompt: String!, $content: JSON!, $type: String, $context: String, $lang: String, $pagetype: String) {
-    refine(prompt: $prompt, content: $content, type: $type, context: $context, lang: $lang, pagetype: $pagetype)
-  }
-`
-
-const ADD_ELEMENT = gql`
-  ${FILE_FIELDS}
-  mutation ($input: ElementInput!) {
-    addElement(input: $input) {
-      id
-      type
-      lang
-      name
-      data
-      editor
-      updated_at
-      files {
-        ...CmsFileFields
-      }
-    }
-  }
-`
+const VIRTUAL_KEEPS = 30 // number of entries the virtual list renders
+const MAX_PANELS = 3 // number of element panels open at the same time
 
 export default {
   components: {
-    ActionMenu,
+    AiPrompt,
     Fields,
-    SchemaDialog,
+    ListActions,
     VirtualList
   },
 
+  mixins: [contentSelection, contentClipboard, contentMarkdown, contentRefine, contentShare, panelList, sideCount, typeLabelMixin],
+
+  clip: 'page-content',
+  countDelay: 200,
+
   props: {
     item: { type: Object, required: true },
-    assets: { type: Object, required: true },
     changed: { type: Object, default: null },
     content: { type: Array, required: true },
-    elements: { type: Object, required: true },
     section: { type: String, default: 'main' }
   },
 
-  emits: ['error', 'update:content'],
+  emits: ['update:content'],
+
+  // the page owns the entries and the maps of the used files and shared elements
+  inject: {
+    edit: { default: null }
+  },
 
   data: () => ({
-    chat: '',
-    response: '',
-    audio: null,
-    dictating: false,
-    help: false,
-    lastError: false,
-    refining: false,
-    panel: [],
-    index: null,
-    scroller: null,
-    checked: false,
-    vchange: false,
-    vschemas: false,
-    currentPage: 1,
-    lastPage: 1
+    hidden: new Set(),
+    term: ''
   }),
 
   setup() {
-    const clipboard = useClipboardStore()
-    const messages = useMessageStore()
-    const schemas = useSchemaStore()
-    const side = useSideStore()
-    const user = useUserStore()
-
     return {
-      user,
-      clipboard,
-      side,
-      messages,
-      schemas,
+      user: useUserStore(),
+      clipboard: useClipboardStore(),
+      side: useSideStore(),
+      messages: useMessageStore(),
       changedState,
       mdiMenuDown,
-      mdiContentCopy,
-      mdiContentCut,
-      mdiContentPaste,
-      mdiSetMerge,
-      mdiDelete,
+      mdiDragVertical,
       mdiMagnify,
-      mdiDotsVertical,
-      mdiArrowUp,
-      mdiArrowDown,
       mdiLink,
-      mdiLinkOff,
-      mdiSwapHorizontal,
-      mdiSetSplit,
       mdiViewGridPlus,
-      mdiHelpCircleOutline,
-      mdiCheckBold,
-      mdiArrowRightCircle,
-      mdiMicrophone,
-      mdiMicrophoneOutline
+      VIRTUAL_KEEPS
     }
   },
 
+  created() {
+    // filtering scans all entries, so it waits until typing pauses
+    this.debouncedSearch = debounce(this.search, INPUT_DELAY)
+    // first index rendered by the virtual list
+    this.start = 0
+  },
+
+  beforeUnmount() {
+    this.debouncedSearch.cancel()
+  },
+
   computed: {
-    checkedCount() {
-      return this.content.filter((el) => el._checked).length
+    // actions of the menu of each entry, run with the entry
+    actions() {
+      const at = (el) => this.content.indexOf(el)
+      const count = { applies: (el) => !el._error, badge: (el) => (this.selected.has(el) ? this.checkedCount : null) }
+
+      const list = [
+        ...this.actionsFor(at, { copy: count, cut: count, paste: { badge: () => this.clipCount } }),
+        { key: 'share', group: 'type', icon: mdiLink, label: this.$gettext('Make shared'), applies: (el) => !el._error && el.type !== 'reference' && this.user.can('element:add'), run: (el) => this.share(at(el)) },
+        { key: 'unshare', group: 'type', icon: mdiLinkOff, label: this.$gettext('Replace with local copy'), applies: (el) => el.type === 'reference', run: (el) => this.unshare(at(el)) },
+        { key: 'change', group: 'type', icon: mdiSwapHorizontal, label: this.$gettext('Change to'), applies: (el) => el.type !== 'reference', run: (el) => this.change(at(el)) },
+        { key: 'split', group: 'type', icon: mdiSetSplit, label: this.$pgettext('text element', 'Split'), applies: (el) => el.type === 'text', run: (el) => this.split(at(el)) },
+        { key: 'merge', group: 'type', icon: mdiSetMerge, label: this.$gettext('Merge'), applies: (el) => this.selected.has(el) && this.checkedCount > 1, run: () => this.merge() }
+      ]
+
+      // only copying leaves the content unchanged
+      return this.canSave ? list : list.filter((action) => action.key === 'copy')
     },
 
-    keeps() {
-      return this.content.some((el) => !this.shown(el))
-        ? Math.max(this.content.length, 30)
-        : 30
+    // actions of the bulk menu, run for the selected entries
+    bulkActions() {
+      return [
+        { key: 'copy', icon: mdiContentCopy, label: this.$pgettext('clipboard', 'Copy'), run: () => this.copy() },
+        { key: 'cut', icon: mdiContentCut, label: this.$pgettext('clipboard', 'Cut'), run: () => this.cut() },
+        { key: 'paste', icon: mdiContentPaste, label: this.$gettext('Paste'), always: true, badge: () => this.clipCount, hide: !this.clipboard.get(this.$options.clip), run: () => this.paste() },
+        { key: 'merge', icon: mdiSetMerge, label: this.$gettext('Merge'), counted: false, hide: this.checkedCount < 2, run: () => this.merge() },
+        { key: 'purge', icon: mdiDelete, label: this.$gettext('Remove'), counted: false, run: () => this.purge() }
+      ]
+    },
+
+    canSave() {
+      return this.user.canLang('page:save', this.item.lang)
+    },
+
+    elements() {
+      return this.edit?.elements || {}
+    },
+
+    // entries counted in the side panel
+    counted() {
+      return this.content
+    },
+
+    // shown entries for the virtual list, which watches its value deeply; the raw copy changes only
+    // if entries are added, removed, moved or filtered and not on every change of their data or state
+    rows(vm, prev) {
+      const rows = this.content.filter((el) => this.shown(el))
+      return prev?.length === rows.length && rows.every((el, idx) => el === prev[idx]) ? prev : markRaw(rows)
     }
   },
 
   methods: {
-    add(item, idx) {
-      const entry = item.id
-        ? { id: uid(), group: this.section, type: 'reference', refid: item.id }
-        : { id: uid(), group: this.section, type: item.type, data: {} }
+    // adds the element at the index of the section or at its end
+    add(item, idx = null) {
+      const at = idx ?? this.content.length
+      const near = this.content[at] || this.content[at - 1] || null
+      const entry = this.edit?.insert(item, near, this.content[at] ? 0 : 1, this.section)
 
-      if (item.id) {
-        for (const file of item.files || []) {
-          this.assets[file.id] = file
-        }
-
-        this.elements[item.id] = item
+      if (entry) {
+        this.expand(entry.id, idx === null ? 'bottom' : 'auto')
       }
-
-      if (idx !== null) {
-        this.content.splice(idx, 0, entry)
-      } else {
-        this.content.push(entry)
-      }
-
-      this.panel.push(entry.id)
-      this.vschemas = false
-      this.$emit('update:content', this.content)
-      reveal(this.$refs.list, entry.id, idx === null ? 'bottom' : 'auto')
     },
 
-    change(idx) {
-      if (!this.content[idx]) {
+    // asks for the new type, the element may have moved while the dialog was open
+    async change(idx) {
+      if (!this.canSave) return this.messages.denied()
+
+      const id = this.content[idx]?.id
+      const item = id && (await ask(SchemaDialog, { elements: false, lang: this.item.lang }))
+      if (this.$.isUnmounted || !this.canSave) return
+
+      const el = this.content.find((entry) => entry.id === id)
+
+      if (item && el) {
+        this.edit?.retype(el, item.type)
+      } else if (!id || item) {
         this.messages.add(this.$gettext('Content element not found'), 'error')
-        return
       }
-
-      this.index = idx
-      this.vchange = true
     },
 
-    changeTo(item, idx) {
-      if (!this.content[idx]) {
-        this.messages.add(this.$gettext('Content element not found'), 'error')
-        return
+    // moves the dropped entry next to its new neighbours in the shown entries, so entries hidden by
+    // the search or the side panel filters keep their positions; dragged from or to another section
+    // if the old or new index is -1
+    drop({ changed, item, list, newIndex }) {
+      if (!changed) return
+
+      const content = this.content.filter((el) => el !== item)
+
+      if (newIndex !== -1) {
+        const next = content.indexOf(list[newIndex + 1])
+        content.splice(next !== -1 ? next : content.indexOf(list[newIndex - 1]) + 1 || content.length, 0, item)
       }
 
-      this.vchange = false
-      this.content[idx].type = item.type
-      this.$emit('update:content', this.content)
+      this.$emit('update:content', content)
     },
 
-    copy(idx) {
-      const list = []
+    // asks for the new or shared element added at the index or at the end
+    async insert(idx = null) {
+      if (!this.canSave) return this.messages.denied()
 
-      if (idx === undefined) {
-        for (let i = this.content.length - 1; i >= 0; i--) {
-          if (this.content[i]._checked) {
-            const entry = clone(this.content[i])
-            entry._checked = false
-            entry['id'] = null
-            list.push(entry)
-          }
-        }
-      } else {
-        const entry = clone(this.content[idx])
-        entry._checked = false
-        entry['id'] = null
-        list.push(entry)
-      }
+      const item = await ask(SchemaDialog, { lang: this.item.lang })
+      if (this.$.isUnmounted || !this.canSave) return
 
-      this.clipboard.set('page-content', list.reverse())
-    },
-
-    createMarkdown(el) {
-      if (el.type === 'text') {
-        return el.data.text || ''
-      } else if (el.type === 'code') {
-        return `\`\`\`${el.data.lang || ''}\n${el.data.text || ''}\n\`\`\``
-      } else if (el.type === 'heading') {
-        return `${'#'.repeat(Number(el.data.level) || 1)} ${el.data.title || ''}`
-      }
-      return ''
-    },
-
-    cut(idx) {
-      const list = []
-
-      if (idx === undefined) {
-        for (let i = this.content.length - 1; i >= 0; i--) {
-          if (this.content[i]._checked) {
-            const entry = this.take(i)
-            entry._checked = false
-            entry.id = null
-            list.push(entry)
-          }
-        }
-      } else {
-        const entry = this.take(idx)
-        entry._checked = false
-        entry.id = null
-        list.push(entry)
-      }
-
-      this.clipboard.set('page-content', list.reverse())
-      this.$emit('update:content', this.content)
-    },
-
-    error(el, value) {
-      if (el) {
-        el._error = value
-      }
-
-      const has = this.content.some((el) => el._error)
-      if (has !== this.lastError) {
-        this.lastError = has
-        this.$emit('error', has)
-      }
-      this.stored()
-    },
-
-    fields(type) {
-      if (!this.schemas.content[type]?.fields) {
-        console.warn(`No definition of fields for "${type}" schemas`)
-        return []
-      }
-
-      return this.schemas.content[type]?.fields
-    },
-
-    insert(idx) {
-      this.index = idx
-      this.vschemas = true
-    },
-
-    merge() {
-      let idx = 0
-      const entries = []
-
-      for (let i = this.content.length - 1; i >= 0; i--) {
-        if (
-          this.content[i]._checked &&
-          ['text', 'code', 'heading'].includes(this.content[i].type)
-        ) {
-          entries.push(this.take(i))
-          idx = i
-        }
-      }
-
-      if (entries.length === 0) {
-        return
-      }
-
-      const entry = entries.reverse().reduce(
-        (acc, el) => {
-          acc.data.text += this.createMarkdown(el) + '\n\n'
-          return acc
-        },
-        { id: uid(), group: this.section, type: 'text', data: { text: '' }, _changed: true }
-      )
-
-      this.content.splice(idx, 0, entry)
-      this.$emit('update:content', this.content)
+      if (item) this.add(item, idx)
     },
 
     move(ev, el) {
-      const dir = { ArrowUp: -1, ArrowDown: 1 }[ev.key]
+      const dir = moveStep(ev)
 
-      if (
-        !dir ||
-        !ev.altKey ||
-        ev.ctrlKey ||
-        ev.metaKey ||
-        ev.shiftKey ||
-        !this.user.can('page:save') ||
-        editable(ev.target)
-      ) {
+      if (!dir || !this.canSave || editable(ev.target)) {
         return
       }
 
@@ -344,8 +231,9 @@ export default {
         return
       }
 
-      this.content.splice(pos, 0, this.content.splice(idx, 1)[0])
-      this.$emit('update:content', this.content)
+      const list = [...this.content]
+      list.splice(pos, 0, list.splice(idx, 1)[0])
+      this.$emit('update:content', list)
 
       this.$nextTick(() => {
         const key = CSS.escape(String(el.id))
@@ -356,426 +244,67 @@ export default {
       })
     },
 
-    openSchemas() {
-      this.index = null
-      this.vschemas = true
-    },
-
-    paste(idx = null) {
-      if (idx === null) {
-        idx = this.content.length
-      }
-
-      const entries = (this.clipboard.get('page-content') || []).map((el) => {
-        return { ...el, group: this.section, id: uid(), _changed: true }
-      })
-
-      this.content.splice(idx, 0, ...entries)
-      this.$emit('update:content', this.content)
-    },
-
-    purge() {
-      for (let i = this.content.length - 1; i >= 0; i--) {
-        if (this.content[i]._checked) {
-          this.take(i)
-        }
-      }
-
-      this.error()
-      this.$emit('update:content', this.content)
-    },
-
-    record() {
-      if (!this.audio) {
-        return (this.audio = markRaw(import('../audio').then((mod) => mod.recording().start())))
-      }
-
-      this.audio.then((rec) => {
-        this.dictating = true
-        this.audio = null
-
-        rec.stop()?.then((buffer) => {
-          import('../ai')
-            .then((mod) => mod.transcribe(buffer))
-            .then((transcription) => {
-              this.chat = transcription.asText()
-            })
-            .finally(() => {
-              this.dictating = false
-            })
-        })
-      })
-    },
-
-    refine() {
-      if (!this.user.can('page:refine')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      const prompt = this.chat.trim()
-
-      if (!this.chat) {
-        return
-      }
-
-      this.refining = true
-
-      this.$apollo
-        .mutate({
-          mutation: REFINE_CONTENT,
-          variables: {
-            prompt: prompt,
-            content: JSON.stringify(this.content),
-            type: 'content',
-            context: null,
-            lang: this.item.lang,
-            pagetype: this.item.type
-          }
-        })
-        .then((result) => {
-          if (result.errors) {
-            throw result
-          }
-
-          const content = safeParse(result.data?.refine || '[]', [])
-
-          if (content.length) {
-            const map = {}
-            for (const item of this.content) map[item.id] = item
-
-            content.forEach((item) => {
-              item.group = this.section
-
-              if (JSON.stringify(item) !== JSON.stringify(map[item.id] || {})) {
-                item._changed = true
-              }
-            })
-
-            this.$emit('update:content', content)
-          }
-
-          this.refining = null
-          this.response = ''
-          this.chat = ''
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error refining content') + ':\n' + error, 'error')
-          this.$log(`PageDetailContentList::refine(): Error refining content`, error)
-        })
-        .finally(() => {
-          setTimeout(() => {
-            this.refining = false
-          }, 3000)
-        })
-    },
-
     remove(idx) {
-      this.take(idx)
-      this.error()
-      this.$emit('update:content', this.content)
-    },
+      if (!this.canSave) return this.messages.denied()
 
-    reset() {
-      this.content.forEach((el) => {
-        delete el._changed
-        delete el._error
-      })
+      const el = this.content[idx]
 
-      this.store()
+      // the panel stays open if the entry couldn't be removed
+      if (this.edit?.remove(el)) {
+        this.without([el])
+      }
     },
 
     search(term) {
-      term = term?.toLocaleLowerCase().trim()
+      this.term = term?.toLocaleLowerCase().trim() || ''
 
-      this.content.forEach((el) => {
-        const data = (el.type === 'reference' ? this.elements[el.refid] : el)?.data || {}
-        const found = Object.values(data).some((value) =>
-          value &&
-          typeof value !== 'object' &&
-          typeof value !== 'boolean' &&
-          String(value).toLocaleLowerCase().includes(term)
-        )
+      const found = (el) => Object.values((el.type === 'reference' ? this.elements[el.refid] : el)?.data || {}).some((value) =>
+        value &&
+        typeof value !== 'object' &&
+        typeof value !== 'boolean' &&
+        String(value).toLocaleLowerCase().includes(this.term)
+      )
 
-        el._hide = Boolean(term) && !found
-      })
-    },
-
-    share(idx) {
-      if (!this.user.can('element:add')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      const entry = this.content[idx]
-
-      if (!entry) {
-        this.messages.add(this.$gettext('Element not found'), 'error')
-        return
-      }
-
-      if (entry.type === 'reference') {
-        this.messages.add(this.$gettext('Element is already shared'), 'error')
-        return
-      }
-
-      this.$apollo
-        .mutate({
-          mutation: ADD_ELEMENT,
-          variables: {
-            input: {
-              type: entry.type,
-              lang: this.item.lang,
-              name: this.title(entry),
-              data: JSON.stringify(entry.data || {})
-            }
-          }
-        })
-        .then((result) => {
-          if (result.errors) {
-            throw result.errors
-          }
-
-          const element = result.data.addElement
-
-          const files = (element.files || []).map(normalizeFile)
-
-          for (const file of files) {
-            this.assets[file.id] = file
-          }
-
-          element.data = frozenParse(element.data)
-          element.files = Object.freeze(files)
-
-          this.elements[element.id] = element
-          this.content[idx] = {
-            id: uid(),
-            group: this.section,
-            type: 'reference',
-            refid: element.id
-          }
-          invalidateList(this.$apollo.provider.defaultClient.cache, 'elements')
-          this.$emit('update:content', this.content)
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Unable to make element shared') + ':\n' + error, 'error')
-          this.$log(`PageDetailContentList::share(): Error making element shared`, idx, error)
-        })
+      this.hidden = new Set(this.term ? this.content.filter((el) => !found(el)) : [])
     },
 
     async showError() {
       const el = this.content.find((el) => el._error && this.shown(el))
-
-      if (!el) {
-        return
-      }
-
-      if (!this.panel.includes(el.id)) {
-        this.panel.push(el.id)
-      }
-
-      reveal(this.$refs.list, el.id, 'auto')
-      await this.$nextTick()
+      if (el) await this.expand(el.id)
     },
 
     shown(el) {
-      const valid = this.side.shown('state', 'valid')
-      const error = this.side.shown('state', 'error')
-      const changed = this.side.shown('state', 'changed')
-
-      return (
-        !el._hide &&
-        this.side.shown('type', el.type) &&
-        ((error && el._error) || (changed && el._changed) || (valid && !el._error && !el._changed))
-      )
+      return !this.hidden.has(el) && this.side.matches(el)
     },
 
-    async split(idx) {
-      if (!this.content[idx]) {
-        this.messages.add(this.$gettext('Not available for this content element'), 'error')
-        return
-      }
+    update(el, values) {
+      if (!this.canSave) return
 
-      const [{ fromMarkdown }, { toString }, { toMarkdown }] = await Promise.all([
-        import('mdast-util-from-markdown'),
-        import('mdast-util-to-string'),
-        import('mdast-util-to-markdown')
-      ])
-
-      const list = []
-      const ast = fromMarkdown(this.content[idx].data?.text || '')
-
-      for (const node of ast.children) {
-        switch (node.type) {
-          case 'code': {
-            list.push({
-              id: uid(),
-              type: 'code',
-              group: this.section,
-              data: { lang: node.lang || null, text: node.value.trim() }
-            })
-            break
-          }
-          case 'heading': {
-            list.push({
-              id: uid(),
-              type: 'heading',
-              group: this.section,
-              data: { title: toString(node).trim(), level: String(node.depth) }
-            })
-            break
-          }
-          case 'table': {
-            const rows = node.children
-              .map((row) =>
-                row.children
-                  .map((cell) => cell.children.map((c) => c.value || '').join(''))
-                  .join(';')
-              )
-              .join('\n')
-            list.push({
-              id: uid(),
-              type: 'table',
-              group: this.section,
-              data: { text: rows.trim() }
-            })
-            break
-          }
-          default: {
-            list.push({
-              id: uid(),
-              type: 'text',
-              group: this.section,
-              data: { text: toMarkdown(node).trim() }
-            })
-          }
-        }
-      }
-
-      this.content.splice(idx, 1, ...list)
-      this.$emit('update:content', this.content)
-    },
-
-    store(isVisible = true) {
-      if (!isVisible) {
-        return
-      }
-
-      const types = {}
-      const state = {}
-
-      this.content.forEach((el) => {
-        if (el.type) {
-          types[el.type] = (types[el.type] || 0) + 1
-        }
-        if (!el._changed && !el._error) {
-          state['valid'] = (state['valid'] || 0) + 1
-        }
-        if (el._changed) {
-          state['changed'] = (state['changed'] || 0) + 1
-        }
-        if (el._error) {
-          state['error'] = (state['error'] || 0) + 1
-        }
-      })
-
-      return (this.side.store = Object.freeze({ type: Object.freeze(types), state: Object.freeze(state) }))
-    },
-
-    take(idx) {
-      const [entry] = this.content.splice(idx, 1)
-      this.panel = this.panel.filter((value) => value !== entry.id)
-      return entry
-    },
-
-    title(el) {
-      return itemTitle(el.data) || this.$pgettext('st', el.type).replace('::', ' ') || ''
-    },
-
-    toggle() {
-      this.content.forEach((el) => {
-        if (this.shown(el)) {
-          el._checked = !el._checked
-        }
-      })
-    },
-
-    unshare(idx) {
-      if (!this.content[idx]) {
-        this.messages.add(this.$gettext('Content element not found'), 'error')
-        return
-      }
-
-      const entry = this.content[idx]
-
-      if (entry.type !== 'reference' || !this.elements[entry.refid]) {
-        this.messages.add(this.$gettext('Element is not shared'), 'error')
-        return
-      }
-
-      for (const file of this.elements[entry.refid].files || []) {
-        this.assets[file.id] = file
-      }
-
-      this.content[idx] = {
-        ...this.content[idx],
-        type: this.elements[entry.refid].type || null,
-        data: { ...(this.elements[entry.refid].data || {}) },
-        refid: undefined
-      }
-
-      this.$emit('update:content', this.content)
-    },
-
-    update(el) {
-      el._changed = true
-      el.group = this.section
-
-      if (!el.id) {
-        el.id = uid()
-      }
-
-      this.emitContent()
-    },
-
-    flush() {
-      this.$emit('update:content', this.content)
+      this.edit?.update(el, { ...values, group: this.section, ...(el.id ? {} : { id: uid() }) })
     }
-  },
-
-  created() {
-    this.stored = debounce(() => this.store(), 200)
-    this.emitContent = debounce(() => this.$emit('update:content', this.content), 150)
-  },
-
-  mounted() {
-    this.scroller = scrollParent(this.$refs.root)
-  },
-
-  beforeUnmount() {
-    if (this.audio) {
-      this.audio.then((rec) => rec?.stop?.()).catch(() => {})
-      this.audio = null
-    }
-
-    this.panel = null
-    this.scroller = null
-    this.response = ''
-    this.chat = ''
   },
 
   watch: {
     content: {
       immediate: true,
       handler() {
-        this.checked = false
-        this.stored?.()
+        if (this.term) {
+          this.search(this.term)
+        }
+      }
+    },
+
+    // the virtual list keeps its range if the shown entries shrink and would render nothing if it
+    // starts behind the last one, scrolling to the top makes it calculate the range again
+    rows(list) {
+      if (this.start > 0 && this.start >= list.length) {
+        this.$nextTick(() => this.$refs.list?.scrollToTop())
       }
     },
 
     panel(val) {
-      if (Array.isArray(val) && val.length > 3) {
-        this.panel = val.slice(-3)
+      if (Array.isArray(val) && val.length > MAX_PANELS) {
+        this.panel = val.slice(-MAX_PANELS)
       }
     }
   }
@@ -783,106 +312,46 @@ export default {
 </script>
 
 <template>
-  <div ref="root" v-visible="store">
-    <v-textarea
-      v-if="user.can('page:refine')"
+  <div v-visible="store">
+    <AiPrompt
+      v-if="canSave && user.can('page:refine')"
       v-model="chat"
-      :loading="refining"
+      :busy="refining"
+      :done="refined"
       :placeholder="$gettext('Describe the task you want to perform')"
-      variant="outlined"
-      class="prompt"
-      rounded="lg"
-      hide-details
-      auto-grow
-      clearable
-      outlined
-      rows="1"
+      :send-title="refining ? $gettext('Refining ...') : $gettext('Refine content based on prompt')"
+      type="content"
+      @submit="refine()"
     >
-      <template #prepend>
-        <v-btn
-          @click="help = !help"
-          :icon="mdiHelpCircleOutline"
-          class="no-rtl"
-          :title="help ? $gettext('Hide help') : $gettext('Show help')"
-          :aria-expanded="help"
-          aria-controls="content-help"
-          variant="text"
-        />
-      </template>
-      <template #append>
-        <v-btn
-          v-if="chat"
-          @click="refining || refine()"
-          @keydown.enter="refining || refine()"
-          :icon="refining === false ? mdiArrowRightCircle : refining === null ? mdiCheckBold : null"
-          :title="refining ? $gettext('Refining ...') : $gettext('Refine content based on prompt')"
-          :loading="refining"
-          variant="text"
-        />
-
-        <v-btn
-          v-else-if="user.can('audio:transcribe')"
-          @click="record()"
-          :icon="audio ? mdiMicrophoneOutline : mdiMicrophone"
-          :title="$gettext('Dictate')"
-          :class="{ dictating: audio }"
-          :loading="dictating"
-          variant="text"
-        />
-      </template>
-    </v-textarea>
-    <div v-if="help" id="content-help" class="help">
-      <ul :aria-label="$gettext('Help')">
-        <li>{{ $gettext('AI can add or improve content based on your input') }}</li>
-        <li>{{ $gettext('It can take a long time depending on the task and content size') }}</li>
-      </ul>
-    </div>
+      <li>{{ $gettext('AI can add or improve content based on your input') }}</li>
+      <li>{{ $gettext('It can take a long time depending on the task and content size') }}</li>
+    </AiPrompt>
 
     <div class="header">
-      <div v-if="user.can('page:save')" class="bulk">
-        <v-checkbox-btn v-model="checked" @click.stop="toggle()" :aria-label="$gettext('Toggle selection')" />
-        <ActionMenu>
+      <div v-if="canSave" class="bulk">
+        <v-checkbox-btn
+          :model-value="allSelected"
+          :indeterminate="checkedCount > 0 && !allSelected"
+          @click.stop="toggle()"
+          :aria-label="$gettext('Toggle selection')"
+        />
+        <ListActions :actions="bulkActions" :items="selection">
           <template #activator="{ props, label }">
             <v-btn
               v-bind="props"
-              :disabled="!checkedCount && !clipboard.get('page-content')"
+              :disabled="!checkedCount && !clipboard.get($options.clip)"
               :title="label"
               :append-icon="mdiMenuDown"
               variant="text"
               >{{ label }}</v-btn
             >
           </template>
-          <v-list-item v-if="checkedCount">
-            <v-btn :prepend-icon="mdiContentCopy" variant="text" @click="copy()">{{
-              $pgettext('clipboard', 'Copy')
-            }}</v-btn>
-          </v-list-item>
-          <v-list-item v-if="checkedCount">
-            <v-btn :prepend-icon="mdiContentCut" variant="text" @click="cut()">{{
-              $pgettext('clipboard', 'Cut')
-            }}</v-btn>
-          </v-list-item>
-          <v-list-item v-if="clipboard.get('page-content')">
-            <v-btn :prepend-icon="mdiContentPaste" variant="text" @click="paste()">{{
-              $gettext('Paste')
-            }}</v-btn>
-          </v-list-item>
-          <v-list-item v-if="checkedCount > 1">
-            <v-btn :prepend-icon="mdiSetMerge" variant="text" @click="merge()">{{
-              $gettext('Merge')
-            }}</v-btn>
-          </v-list-item>
-          <v-list-item v-if="checkedCount">
-            <v-btn :prepend-icon="mdiDelete" variant="text" @click="purge()">{{
-              $gettext('Remove')
-            }}</v-btn>
-          </v-list-item>
-        </ActionMenu>
+        </ListActions>
       </div>
 
       <v-text-field
-        @click:clear="search('')"
-        @input="search($event.target.value)"
+        @click:clear="debouncedSearch.cancel(); search('')"
+        @input="debouncedSearch($event.target.value)"
         :label="$gettext('Search for')"
         :prepend-inner-icon="mdiMagnify"
         variant="underlined"
@@ -892,29 +361,28 @@ export default {
       />
     </div>
 
-    <v-expansion-panels class="list" v-model="panel" elevation="0" multiple>
+    <v-expansion-panels ref="panels" class="list" v-model="panel" elevation="0" multiple>
       <VirtualList
         v-if="scroller"
-        :key="keeps"
         ref="list"
-        :modelValue="content"
-        @update:modelValue="$emit('update:content', $event)"
+        :modelValue="rows"
+        @drop="drop"
+        @rangeChange="start = $event.start"
         dataKey="id"
         :scroller="scroller"
-        :disabled="$vuetify.display.smAndDown || !user.can('page:save')"
+        :disabled="$vuetify.display.smAndDown || !canSave"
         handle=".item-handle"
         group="content"
         :animation="0"
-        :keeps="keeps"
-        :size="80"
+        :keeps="VIRTUAL_KEEPS"
+        :size="48"
         lockAxis="x"
       >
-        <template #item="{ item: el, index: idx, key }">
+        <template #item="{ item: el, key }">
           <v-expansion-panel
             :key="key"
             :value="key"
             :data-key="key"
-            v-show="shown(el)"
             @keydown="move($event, el)"
             class="content"
             :class="{
@@ -931,97 +399,28 @@ export default {
               aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
               icon
             >
-              <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M9,3H11V5H9V3M13,3H15V5H13V3M9,7H11V9H9V7M13,7H15V9H13V7M9,11H11V13H9V11M13,11H15V13H13V11M9,15H11V17H9V15M13,15H15V17H13V15M9,19H11V21H9V19M13,19H15V21H13V19Z" />
+              <svg height="24" width="24" viewBox="0 0 24 24" fill="currentColor">
+                <path :d="mdiDragVertical" />
               </svg>
             </v-btn>
 
             <v-checkbox-btn
-              v-if="user.can('page:save')"
-              :model-value="el._checked"
-              @click.stop="el._checked = !el._checked"
+              v-if="canSave"
+              :model-value="selected.has(el)"
+              @click.stop="select(el)"
+              :aria-label="$gettext('Select %{name}', { name: (el.type === 'reference' ? elements[el.refid]?.name : title(el)) || $gettext('New') })"
             />
 
             <span class="btn-actions">
-              <ActionMenu>
-                <template #activator="{ props, label }">
-                  <v-btn v-bind="props" :title="label" :icon="mdiDotsVertical" variant="text" />
-                </template>
-
-                <v-list-item v-if="!el._error">
-                  <v-btn :prepend-icon="mdiContentCopy" variant="text" @click="copy(idx)">{{
-                    $pgettext('clipboard', 'Copy')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item v-if="!el._error">
-                  <v-btn :prepend-icon="mdiContentCut" variant="text" @click="cut(idx)">{{
-                    $pgettext('clipboard', 'Cut')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item>
-                  <v-btn :prepend-icon="mdiDelete" variant="text" @click="remove(idx)">{{
-                    $gettext('Remove')
-                  }}</v-btn>
-                </v-list-item>
-
-                <v-divider></v-divider>
-
-                <v-list-item v-if="clipboard.get('page-content')">
-                  <v-btn :prepend-icon="mdiArrowUp" variant="text" @click="paste(idx)">{{
-                    $gettext('Paste before')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item v-if="clipboard.get('page-content')">
-                  <v-btn :prepend-icon="mdiArrowDown" variant="text" @click="paste(idx + 1)">{{
-                    $gettext('Paste after')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item>
-                  <v-btn :prepend-icon="mdiArrowUp" variant="text" @click="insert(idx)">{{
-                    $gettext('Insert before')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item>
-                  <v-btn :prepend-icon="mdiArrowDown" variant="text" @click="insert(idx + 1)">{{
-                    $gettext('Insert after')
-                  }}</v-btn>
-                </v-list-item>
-
-                <v-divider></v-divider>
-
-                <v-list-item
-                  v-if="!el._error && el.type !== 'reference' && user.can('element:add')"
-                >
-                  <v-btn :prepend-icon="mdiLink" variant="text" @click="share(idx)">{{
-                    $gettext('Make shared')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item v-if="el.type === 'reference'">
-                  <v-btn :prepend-icon="mdiLinkOff" variant="text" @click="unshare(idx)">{{
-                    $gettext('Merge copy')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item v-if="el.type !== 'reference'">
-                  <v-btn :prepend-icon="mdiSwapHorizontal" variant="text" @click="change(idx)">{{
-                    $gettext('Change to')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item v-if="el.type === 'text'">
-                  <v-btn :prepend-icon="mdiSetSplit" variant="text" @click="split(idx)">{{
-                    $pgettext('text element', 'Split')
-                  }}</v-btn>
-                </v-list-item>
-                <v-list-item v-if="el._checked && checkedCount > 1">
-                  <v-btn :prepend-icon="mdiSetMerge" variant="text" @click="merge()">{{
-                    $gettext('Merge')
-                  }}</v-btn>
-                </v-list-item>
-              </ActionMenu>
+              <ListActions :actions="actions" :item="el" />
             </span>
 
             <v-icon
               v-if="el.type === 'reference'"
               :title="$gettext('Shared element')"
+              :aria-label="$gettext('Shared element')"
+              role="img"
+              aria-hidden="false"
               class="icon-shared"
               :icon="mdiLink"
             />
@@ -1029,27 +428,22 @@ export default {
             <div class="element-title">
               {{ el.type === 'reference' ? elements[el.refid]?.name : title(el) }}
             </div>
-            <div class="element-type">{{ $pgettext('st', el.type).replace('::', ' ') }}</div>
+            <div class="element-type">{{ typeLabel(el.type) }}</div>
           </v-expansion-panel-title>
           <v-expansion-panel-text>
             <Fields
               v-if="el.type === 'reference'"
               :data="elements[el.refid]?.data || {}"
-              :fields="fields(elements[el.refid]?.type)"
-              :assets="assets"
               :readonly="true"
-              :type="el.type"
+              :type="elements[el.refid]?.type"
             />
             <Fields
               v-else
-              v-model:data="el.data"
-              v-model:files="el.files"
-              :readonly="!user.can('page:save')"
-              :fields="fields(el.type)"
-              :assets="assets"
+              :data="el.data"
+              :readonly="!canSave"
               :type="el.type"
-              @error="error(el, $event)"
-              @change="update(el)"
+              @update:data="update(el, { data: $event })"
+              @error="edit?.patch(el, { _error: $event })"
             />
           </v-expansion-panel-text>
           </v-expansion-panel>
@@ -1057,9 +451,9 @@ export default {
       </VirtualList>
     </v-expansion-panels>
 
-    <div v-if="user.can('page:save')" class="btn-group">
+    <div v-if="canSave" class="btn-group">
       <v-btn
-        @click="openSchemas"
+        @click="insert()"
         :title="$gettext('Add element')"
         :icon="mdiViewGridPlus"
         class="btn-add"
@@ -1069,25 +463,9 @@ export default {
     </div>
   </div>
 
-  <Teleport to="body">
-    <SchemaDialog v-model="vschemas" @add="add($event, index)" />
-  </Teleport>
-
-  <Teleport to="body">
-    <SchemaDialog v-model="vchange" :elements="false" @add="changeTo($event, index)" />
-  </Teleport>
 </template>
 
 <style scoped>
-.prompt {
-  margin-bottom: 16px;
-}
-
-.v-input--horizontal :deep(.v-input__prepend),
-.v-input--horizontal :deep(.v-input__append) {
-  margin: 0;
-}
-
 .v-input.search {
   max-width: 30rem;
   flex-grow: 1;
@@ -1095,16 +473,15 @@ export default {
   margin: auto;
 }
 
-.v-input.search > * {
+.v-input.search > :deep(*) {
   width: 100%;
 }
 
+/* the virtual list measures the offset height without margins, Vuetify's animated gaps
+   around open panels would change the scroll height while scrolling */
 .v-expansion-panel {
   border-inline-start: 3px solid transparent;
-}
-
-.v-expansion-panel-title .v-selection-control {
-  flex: none;
+  margin-top: 0;
 }
 
 .item-handle {

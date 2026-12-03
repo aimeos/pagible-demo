@@ -20,11 +20,10 @@ import {
 } from 'ckeditor5'
 import { markRaw } from 'vue'
 import { Ckeditor } from '@ckeditor/ckeditor5-vue'
-import { translationCache, TRANSLATION_CACHE_MAX } from '../ckcache'
-import { minChars, maxChars, required } from '../rules'
 import 'ckeditor5/ckeditor5.css'
+import { fieldBase } from '../field'
 
-const ckPlugins = [
+const plugins = [
   Markdown,
   Essentials,
   PasteFromOffice,
@@ -41,7 +40,7 @@ const ckPlugins = [
   Link
 ]
 
-const ckToolbar = [
+const toolbar = [
   'undo',
   'redo',
   'removeFormat',
@@ -63,51 +62,55 @@ const ckToolbar = [
  * - `required`: boolean, if true, the field must not be empty
  */
 export default {
+  extends: fieldBase,
+
+  // the aria-label is passed to the CKEditor editable instead of the wrapper
+  inheritAttrs: false,
+
+  limits: 'chars',
+
   components: {
     Ckeditor
   },
 
-  props: {
-    modelValue: { type: String },
-    config: { type: Object, default: () => {} },
-    assets: { type: Object, default: () => {} },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
+  setup() {
+    return { plugins, toolbar }
   },
-
-  emits: ['update:modelValue', 'error'],
 
   data() {
     return {
       destroyed: false,
       editor: markRaw(ClassicEditor),
-      lastError: null,
+      // CKEditor reads the translations only on creation, so it's rendered after loading them
+      ready: false,
       visible: false,
       translations: undefined
     }
   },
 
   async created() {
+    // editor instance, not reactive, and whether it has changes the component hasn't emitted yet
+    this.instance = null
+    this.changed = false
+
     const locale = this.$vuetify.locale.current
+    let translations
 
-    if (!translationCache[locale]) {
-      const keys = Object.keys(translationCache)
-
-      if (keys.length >= TRANSLATION_CACHE_MAX) {
-        delete translationCache[keys[0]]
-      }
-
-      const mod = await import(`ckeditor5/translations/${locale}.js`)
-
-      translationCache[locale] = [mod.default]
+    // the module is cached by import(), the editor falls back to English if loading fails
+    try {
+      translations = [(await import(`ckeditor5/translations/${locale}.js`)).default]
+    } catch (error) {
+      this.$log(`Text::created(): Failed to load editor translations for "${locale}"`, error)
     }
 
     if (this.destroyed) return
 
-    this.translations = translationCache[locale]
+    this.translations = translations
+    this.ready = true
   },
 
   beforeUnmount() {
+    this.flush()
     this.destroyed = true
     this.visible = false // avoid CKEditor DOM issues
   },
@@ -116,47 +119,53 @@ export default {
     ckconfig() {
       return markRaw({
         licenseKey: 'GPL',
-        plugins: ckPlugins,
-        toolbar: ckToolbar,
+        plugins: this.plugins,
+        toolbar: this.toolbar,
         translations: this.translations,
         language: {
           ui: this.$vuetify.locale.current
+        },
+        root: {
+          label: this.$attrs['aria-label']
         }
       })
-    },
-
-    rules() {
-      return [
-        required(this.$gettext, this.config.required),
-        minChars(this.$ngettext, this.config.min),
-        maxChars(this.$ngettext, this.config.max)
-      ]
     }
   },
 
   methods: {
+    // the CKEditor component emits changes debounced and drops them when the editor is removed
+    flush() {
+      if (this.instance && this.changed) {
+        this.changed = false
+        this.update(this.instance.getData())
+      }
+    },
+
+    init(editor) {
+      this.instance = editor
+      this.changed = false
+
+      editor.model.document.on('change:data', () => {
+        this.changed = true
+      })
+    },
+
     show(isVisible) {
+      if (!isVisible) {
+        this.flush()
+        this.instance = null
+      }
+
       if (!this.destroyed) {
         this.visible = isVisible
       }
     },
 
     update(value) {
+      if (this.readonly) return
+
       if (this.modelValue != value) {
         this.$emit('update:modelValue', value)
-      }
-    }
-  },
-
-  watch: {
-    modelValue: {
-      immediate: true,
-      handler(val) {
-        const hasError = !this.rules.every((rule) => rule(val ?? this.config.default ?? '') === true)
-        if (hasError !== this.lastError) {
-          this.lastError = hasError
-          this.$emit('error', hasError)
-        }
       }
     }
   }
@@ -164,17 +173,16 @@ export default {
 </script>
 
 <template>
-  <div v-visible="show">
-    <div v-if="visible">
+  <div v-visible="show" v-bind="{ ...$attrs, 'aria-label': undefined }">
+    <div v-if="visible && ready">
       <ckeditor
         :config="ckconfig"
         :editor="editor"
         :disabled="readonly"
-        :modelValue="modelValue ?? config.default ?? ''"
+        :modelValue="value"
         @update:modelValue="update($event)"
+        @ready="init"
       ></ckeditor>
     </div>
   </div>
 </template>
-
-<style></style>

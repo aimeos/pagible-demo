@@ -21,13 +21,25 @@ class MurfTest extends TestCase
                 "remaining_character_count": 992150
             }' )
             ->ensure( 'revoice' )
-            ->revoice( Audio::fromBinary( 'MP3', 'audio/mpeg' ), 'en-US-terrell' );
+            ->revoice( Audio::fromBinary( 'MP3', 'audio/mpeg' ), 'en-US-terrell', ['format' => 'WAV'] );
 
         $this->assertPrismaRequest( function( $request, $options ) {
             $this->assertEquals( 'https://api.murf.ai/v1/voice-changer/convert', (string) $request->getUri() );
         } );
 
         $this->assertEquals( 'https://murf.ai/link/to/audio/file', $response->url() );
+        $this->assertEquals( 'audio/wav', $response->mimeType() );
+    }
+
+
+    public function testRevoiceNoUrl() : void
+    {
+        $this->expectException( \Aimeos\Prisma\Exceptions\FailedException::class );
+
+        $this->prisma( 'audio', 'murf', ['api_key' => 'test'] )
+            ->response( '{"audio_length_in_seconds": 8.75}' )
+            ->ensure( 'revoice' )
+            ->revoice( Audio::fromBinary( 'MP3', 'audio/mpeg' ), 'en-US-terrell' );
     }
 
 
@@ -42,7 +54,7 @@ class MurfTest extends TestCase
             $this->assertEquals( 'https://global.api.murf.ai/v1/speech/stream', (string) $request->getUri() );
 
             $body = json_decode( $request->getBody()->getContents(), true );
-            $this->assertEquals( 'falcon-2', $body['model'] );
+            $this->assertEquals( 'FALCON', $body['model'] );
             $this->assertEquals( 'en-US', $body['locale'] );
             $this->assertArrayNotHasKey( 'multiNativeLocale', $body );
             $this->assertArrayNotHasKey( 'modelVersion', $body );

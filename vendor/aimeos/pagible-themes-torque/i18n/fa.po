@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fa\n"
+
+#. config.garage
+#: schema.json
+msgctxt "st"
+msgid "torque::garage"
+msgstr "تعمیرگاه"
+
+#. config.garage.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the garage, workshop or dealership"
+msgstr "نام گاراژ، کارگاه یا نمایندگی"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Car repair shop"
+msgstr "تعمیرگاه خودرو"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Car dealer"
+msgstr "فروشندهٔ خودرو"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Body shop"
+msgstr "صافکاری و نقاشی خودرو"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Tyre shop"
+msgstr "لاستیک‌فروشی"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Motorcycle repair"
+msgstr "تعمیر موتورسیکلت"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Other automotive business"
+msgstr "سایر کسب‌وکارهای خودرویی"
+
+#. config.garage.breakdown
+#: schema.json
+msgctxt "fn"
+msgid "Breakdown service"
+msgstr "امداد خودرو"
+
+#. config.garage.breakdown
+#: schema.json
+msgctxt "fh"
+msgid "Phone number of the breakdown and towing service, shown in the top bar"
+msgstr "شماره تلفن خدمات امداد و یدک‌کشی، نمایش داده شده در نوار بالا"
+
+#. config.garage.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, quotes and vehicle enquiries"
+msgstr "آدرس ایمیل برای تعیین وقت ملاقات، دریافت قیمت و استعلام خودرو"
+
+#. config.garage.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Winter tyre season: book your tyre change now"
+msgstr "یادداشت کوتاهی که در بالای هر صفحه نمایش داده می‌شود، برای مثال: فصل لاستیک‌های زمستانی: هم‌اکنون برای تعویض لاستیک خود وقت رزرو کنید."
+
+#. config.garage.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the service booking page, shown as a button in the header"
+msgstr "لینک به صفحه رزرو خدمات که به صورت یک دکمه در هدر نمایش داده می‌شود"
+
+#. config.garage.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. All repairs come with a 24 month warranty on parts and labour."
+msgstr "یادداشت کوتاهی که در پاورقی نمایش داده می‌شود، برای مثال: تمام تعمیرات دارای ۲۴ ماه ضمانت بر روی قطعات و دستمزد هستند."
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "torque::theme"
+msgstr "پوسته"

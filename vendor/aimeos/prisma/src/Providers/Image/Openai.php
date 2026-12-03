@@ -2,6 +2,7 @@
 
 namespace Aimeos\Prisma\Providers\Image;
 
+use Aimeos\Prisma\Concerns\HasImageResponse;
 use Aimeos\Prisma\Contracts\Image\Describe;
 use Aimeos\Prisma\Contracts\Image\Imagine;
 use Aimeos\Prisma\Contracts\Image\Inpaint;
@@ -10,68 +11,18 @@ use Aimeos\Prisma\Files\Image;
 use Aimeos\Prisma\Providers\Openai as Base;
 use Aimeos\Prisma\Responses\FileResponse;
 use Aimeos\Prisma\Responses\TextResponse;
-use Psr\Http\Message\ResponseInterface;
 
 
 class Openai extends Base implements Describe, Imagine, Inpaint
 {
+    use HasImageResponse;
+
+
     public function describe( Image $image, ?string $lang = null, array $options = [] ) : TextResponse
     {
-        $response = $this->client()->post( 'v1/responses', ['json' => [
-            'model' => $this->modelName( 'gpt-5.6' ),
-            'input' => [[
-                'role' => 'user',
-                'content' => [[
-                    'type' => 'input_text',
-                    'text' => 'Summarize the content of the file in a few words in plain text format in the language of ISO code "' . ($lang ?? 'en') . '".'
-                ], [
-                    'type' => 'input_image',
-                    'image_url' => $image->url() ?? sprintf( 'data:%s;base64,%s', $image->mimeType(), $image->base64() )
-                ]]
-            ]]
-        ]] );
+        $input = $this->responsesInput( $this->summary( $lang ), [$image] );
 
-        $this->validate( $response );
-
-        /** @var array<string, mixed> $result */
-        $result = $this->fromJson( $response );
-        /** @var array<string|null> $texts */
-        $texts = [];
-
-        /** @var array<int, array<string, mixed>> $output */
-        $output = $result['output'] ?? [];
-
-        foreach( $output as $data )
-        {
-            /** @var array<int, array<string, mixed>> $contentItems */
-            $contentItems = $data['content'] ?? [];
-
-            foreach( $contentItems as $content )
-            {
-                if( $text = $content['text'] ?? null ) {
-                    /** @var string $text */
-                    $texts[] = $text;
-                }
-            }
-        }
-
-        if( empty( $texts ) ) {
-            throw new \Aimeos\Prisma\Exceptions\PrismaException( 'No text found in response' );
-        }
-
-        $meta = $result;
-        unset( $meta['output'], $meta['usage'] );
-
-        /** @var array<string, mixed> $usage */
-        $usage = $result['usage'] ?? [];
-        $used = $usage['total_tokens'] ?? null;
-
-        return TextResponse::fromTexts( $texts )
-            ->withUsage(
-                is_numeric( $used ) ? (float) $used : null,
-                $usage,
-            )
-            ->withMeta( $meta );
+        return $this->responses( 'v1/responses', 'gpt-6.1-sol', $input, $this->allowed( $options, ['temperature', 'top_p', 'reasoning'] ) );
     }
 
 
@@ -188,55 +139,5 @@ class Openai extends Base implements Describe, Imagine, Inpaint
         ] );
 
         return $data + $allowed;
-    }
-
-
-    /**
-     * Converts the Guzzle response into a file response.
-     *
-     * @param ResponseInterface $response Guzzle HTTP response
-     * @return FileResponse File based response
-     */
-    protected function toFileResponse( ResponseInterface $response ) : FileResponse
-    {
-        $this->validate( $response );
-
-        /** @var array<string, mixed> $result */
-        $result = $this->fromJson( $response );
-        $files = [];
-
-        /** @var array<int, array<string, mixed>> $dataItems */
-        $dataItems = $result['data'] ?? [];
-
-        foreach( $dataItems as $item )
-        {
-            if( !empty( $item['b64_json'] ) ) {
-                /** @var string $b64 */
-                $b64 = $item['b64_json'];
-                $files[] = Image::fromBase64( $b64 );
-            } elseif( !empty( $item['url'] ) ) {
-                /** @var string $url */
-                $url = $item['url'];
-                $files[] = Image::fromUrl( $url );
-            }
-        }
-
-        if( empty( $files ) ) {
-            throw new \Aimeos\Prisma\Exceptions\PrismaException( 'No image data found in response' );
-        }
-
-        $meta = $result;
-        unset( $meta['data'], $meta['usage'] );
-
-        /** @var array<string, mixed> $usage */
-        $usage = $result['usage'] ?? [];
-        $used = $usage['total_tokens'] ?? null;
-
-        return FileResponse::fromFiles( $files )
-            ->withUsage(
-                is_numeric( $used ) ? (float) $used : null,
-                $usage,
-            )
-            ->withMeta( $meta );
     }
 }

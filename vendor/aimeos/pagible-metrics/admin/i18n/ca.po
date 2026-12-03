@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Visualitzacions i visites"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Visualitzacions"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Visites"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Conversions"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Durades de les visites (minuts)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Durada"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Cerca de Google: impressions i clics"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Impressions"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Clics"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Cerca de Google: Percentatge de clics"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Percentatge"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Visualitzacions de pàgina"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Visites de pàgina"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Durada de la visita (minuts)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Impressions de Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Clics de Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Percentatge de clics a Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Temps d'anada i tornada"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Temps fins al primer byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Primera pintura amb contingut"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Pintura amb contingut més gran"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interacció fins a la pintura següent"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Desplaçament de disseny acumulat"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Error en obtenir les mètriques"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Mètriques de la pàgina"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dies"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Resum setmanal"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Referents"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Països"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Velocitat de la pàgina"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Cerca de Google: consultes"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Percentatge"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Mètriques"

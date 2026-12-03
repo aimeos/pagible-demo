@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "閲覧数と訪問数"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "閲覧数"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "訪問数"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "コンバージョン"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "訪問時間（分）"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "滞在時間"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google 検索: インプレッションとクリック数"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "インプレッション"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "クリック"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google 検索: クリック率"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "パーセント"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "ページビュー"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "ページ訪問数"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "訪問時間（分）"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google インプレッション"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google クリック数"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google クリック率"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "往復所要時間"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "最初のバイトまでの時間"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "First Contentful Paint"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Largest Contentful Paint"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaction to Next Paint"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "累積レイアウトシフト"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "統計情報の取得中にエラーが発生しました"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "ページ指標"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "日数"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "週間インサイト"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "参照元"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "国"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "ページ速度"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google 検索: クエリ"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "パーセント"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "指標"

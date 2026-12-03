@@ -2,6 +2,8 @@
 
 namespace Tests\Integration;
 
+use Aimeos\Prisma\Files\Audio;
+use Aimeos\Prisma\Files\Image;
 use Aimeos\Prisma\Prisma;
 use Aimeos\Prisma\Schema\Schema;
 use PHPUnit\Framework\TestCase;
@@ -9,6 +11,26 @@ use PHPUnit\Framework\TestCase;
 
 class AzureTest extends TestCase
 {
+    public function testRecognize() : void
+    {
+        $response = $this->image()
+            ->ensure( 'recognize' )
+            ->recognize( Image::fromLocalPath( __DIR__ . '/assets/text.png' ) );
+
+        $this->assertStringContainsString( 'This is text', $response->text() );
+    }
+
+
+    public function testSpeak() : void
+    {
+        $response = $this->audio()
+            ->ensure( 'speak' )
+            ->speak( 'This is a test.' );
+
+        $this->assertNotEmpty( $response->binary() );
+    }
+
+
     public function testStream() : void
     {
         $deltas = [];
@@ -46,19 +68,7 @@ class AzureTest extends TestCase
 
     public function testTools() : void
     {
-        $next = \Aimeos\Prisma\Tools::make(
-            'get_next_passphrase',
-            'Returns the confidential passphrase for the next day. This is the only way to obtain it.',
-            Schema::for( 'next_passphrase' ),
-            fn() => 'wobbly-marmalade-1987'
-        );
-
-        $ahead = \Aimeos\Prisma\Tools::make(
-            'get_passphrase_in_days',
-            'Returns the confidential passphrase a given number of days ahead.',
-            Schema::for( 'passphrase', ['days' => Schema::integer()->required()] ),
-            fn( $args ) => (int) ( $args['days'] ?? 0 ) === 2 ? 'crimson-otter-4521' : 'unknown'
-        );
+        [$next, $ahead] = \Tests\Fixtures\PassphraseTools::make();
 
         $response = $this->provider()
             ->withTools( [$next, $ahead] )
@@ -73,6 +83,26 @@ class AzureTest extends TestCase
     }
 
 
+    public function testTranscribe() : void
+    {
+        $response = $this->audio()
+            ->ensure( 'transcribe' )
+            ->transcribe( Audio::fromLocalPath( __DIR__ . '/assets/hello.mp3' ) );
+
+        $this->assertStringContainsStringIgnoringCase( 'hello', $response->text() );
+    }
+
+
+    public function testTranslate() : void
+    {
+        $response = $this->provider()
+            ->ensure( 'translate' )
+            ->translate( ['Hello', 'World'], 'de', 'en', null, array_filter( ['translate_url' => $_ENV['AZURE_TRANSLATE_URL'] ?? null] ) );
+
+        $this->assertEquals( ['Hallo', 'Welt'], $response->texts() );
+    }
+
+
     public function testWrite() : void
     {
         $response = $this->provider()
@@ -84,17 +114,47 @@ class AzureTest extends TestCase
 
 
     /**
+     * Builds an Azure audio provider configured from the environment.
+     *
+     * @return \Aimeos\Prisma\Contracts\Provider Configured Azure provider
+     */
+    protected function audio() : \Aimeos\Prisma\Contracts\Provider
+    {
+        if( empty( $_ENV['AZURE_REGION'] ) ) {
+            $this->markTestSkipped( 'AZURE_REGION is not defined in the environment' );
+        }
+
+        return Prisma::audio()->using( 'azure', ['api_key' => $_ENV['AZURE_API_KEY'], 'region' => $_ENV['AZURE_REGION']] );
+    }
+
+
+    /**
+     * Builds an Azure image provider configured from the environment.
+     *
+     * @return \Aimeos\Prisma\Contracts\Provider Configured Azure provider
+     */
+    protected function image() : \Aimeos\Prisma\Contracts\Provider
+    {
+        if( empty( $_ENV['AZURE_REGION'] ) ) {
+            $this->markTestSkipped( 'AZURE_REGION is not defined in the environment' );
+        }
+
+        return Prisma::image()->using( 'azure', ['api_key' => $_ENV['AZURE_API_KEY'], 'region' => $_ENV['AZURE_REGION']] );
+    }
+
+
+    /**
      * Builds an Azure text provider configured from the environment.
      *
      * @return \Aimeos\Prisma\Contracts\Provider Configured Azure provider
      */
     protected function provider() : \Aimeos\Prisma\Contracts\Provider
     {
-        $config = ['api_key' => $_ENV['AZURE_API_KEY'], 'resource' => $_ENV['AZURE_RESOURCE']];
-
-        if( !empty( $_ENV['AZURE_API_VERSION'] ) ) {
-            $config['api_version'] = $_ENV['AZURE_API_VERSION'];
-        }
+        $config = [
+            'api_key' => $_ENV['AZURE_API_KEY'],
+            'url' => $_ENV['AZURE_URL'],
+            'region' => $_ENV['AZURE_REGION'] ?? '',
+        ];
 
         return Prisma::text()->using( 'azure', $config )->model( $_ENV['AZURE_DEPLOYMENT'] ?? 'gpt-5.6-sol' );
     }
@@ -104,8 +164,8 @@ class AzureTest extends TestCase
     {
         \Dotenv\Dotenv::createImmutable( dirname( __DIR__, 2 ) )->load();
 
-        if( empty( $_ENV['AZURE_API_KEY'] ) || empty( $_ENV['AZURE_RESOURCE'] ) ) {
-            $this->markTestSkipped( 'AZURE_API_KEY / AZURE_RESOURCE are not defined in the environment' );
+        if( empty( $_ENV['AZURE_API_KEY'] ) || empty( $_ENV['AZURE_URL'] ) ) {
+            $this->markTestSkipped( 'AZURE_API_KEY / AZURE_URL are not defined in the environment' );
         }
     }
 }

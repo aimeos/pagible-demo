@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\Version;
-use Aimeos\Cms\Tenancy as CmsTenancy;
+use Aimeos\Cms\Scout;
 use App\Models\Tenant;
 use Aimeos\Cms\Commands\Demo;
 use Illuminate\Console\Command;
@@ -64,8 +64,10 @@ class InstallDemoTenants extends Command
                 $tenantConfig['theme'],
             ));
 
-            $this->seedTenant($tenantConfig);
-            $this->updatePageDomains($tenantConfig);
+            $tenant->run(function () use ($tenantConfig): void {
+                $this->seedTenant($tenantConfig);
+                $this->updatePageDomains($tenantConfig);
+            });
         }
 
         $this->newLine();
@@ -202,7 +204,6 @@ class InstallDemoTenants extends Command
     {
         $this->setEnv('CMS_TENANT', $tenant['id']);
         $this->setEnv('CMS_THEME', $tenant['theme']);
-        $this->refreshCmsTenant($tenant['id']);
 
         Demo::make($tenant['theme'], $tenant['id'])->seed();
     }
@@ -212,21 +213,15 @@ class InstallDemoTenants extends Command
      */
     private function updatePageDomains(array $tenant): void
     {
-        $this->refreshCmsTenant($tenant['id']);
+        PageVariant::query()
+            ->where('editor', 'demo')
+            ->update([
+                'domain' => $tenant['domain'],
+                'theme' => $tenant['theme'],
+            ]);
 
-        Page::withoutSyncingToSearch(function () use ($tenant): void {
-            Page::withoutTenancy()
-                ->where('tenant_id', $tenant['id'])
-                ->where('editor', 'demo')
-                ->update([
-                    'domain' => $tenant['domain'],
-                    'theme' => $tenant['theme'],
-                ]);
-        });
-
-        Version::withoutTenancy()
-            ->where('tenant_id', $tenant['id'])
-            ->where('versionable_type', Page::class)
+        Version::query()
+            ->where('versionable_type', PageVariant::class)
             ->each(function (Version $version) use ($tenant): void {
                 $data = $version->data ?? new \stdClass();
                 $data->domain = $tenant['domain'];
@@ -235,13 +230,7 @@ class InstallDemoTenants extends Command
                 $version->forceFill(['data' => $data])->saveQuietly();
             });
 
-        Page::query()->searchable();
-    }
-
-    private function refreshCmsTenant(string $tenantId): void
-    {
-        CmsTenancy::$callback = static fn (): string => $tenantId;
-        $this->laravel->forgetInstance(CmsTenancy::class);
+        Scout::rebuild();
     }
 
     private function setEnv(string $key, string $value): void

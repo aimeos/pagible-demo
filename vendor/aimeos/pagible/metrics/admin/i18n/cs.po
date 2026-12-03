@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Zobrazení a návštěvy"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Zobrazení stránky"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Návštěvy"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konverze"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Délka návštěvy (v minutách)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Doba trvání"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Vyhledávání na Googlu: Zobrazení a kliknutí"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Vyhledávání na Googlu: Míra prokliku"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Procento"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Zobrazení stránek"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Návštěvy stránek"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Délka návštěvy (v minutách)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Zobrazení v Googlu"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Kliknutí v Googlu"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Míra prokliku na Googlu"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Doba odezvy (RTT)"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Čas do prvního bajtu"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "První vykreslení obsahu"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Vykreslení největšího obsahu"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interakce s dalším vykreslením"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulativní posun rozložení"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Chyba při načítání metrik"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Metriky stránky"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dny"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Týdenní postřehy"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Odkazující zdroje"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Země"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Rychlost stránky"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Vyhledávání na Googlu: Dotazy"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Procenta"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metriky"

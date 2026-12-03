@@ -3,14 +3,16 @@
 namespace Aimeos\Prisma\Providers\Video;
 
 use Aimeos\Prisma\Concerns\GeneratesVideo;
+use Aimeos\Prisma\Contracts\Resume;
 use Aimeos\Prisma\Contracts\Video\Imagine;
+use Aimeos\Prisma\Exceptions\BadRequestException;
 use Aimeos\Prisma\Files\Image;
 use Aimeos\Prisma\Files\Video;
 use Aimeos\Prisma\Providers\Gemini as Base;
 use Aimeos\Prisma\Responses\FileResponse;
 
 
-class Veo extends Base implements Imagine
+class Veo extends Base implements Imagine, Resume
 {
     use GeneratesVideo;
 
@@ -21,17 +23,23 @@ class Veo extends Base implements Imagine
         $response = $this->client()->post( 'v1beta/models/' . $model . ':predictLongRunning', [
             'json' => $this->request( $prompt, $media, $options ),
         ] );
-        $this->validateVideoResponse( $response );
+        $this->validate( $response );
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
         $name = $data['name'] ?? null;
 
         if( !is_string( $name ) || $name === '' ) {
-            $this->videoFailed( is_array( $data['error'] ?? null ) ? ( $data['error']['message'] ?? null ) : null );
+            $this->videoFailed( $data['error']['message'] ?? null );
         }
 
-        return FileResponse::fromAsync( $this->poll( $name ), 10 );
+        return $this->resume( $name );
+    }
+
+
+    public function resume( string $jobId ) : FileResponse
+    {
+        return $this->asyncResponse( $this->poll( $jobId ), 10, jobId: $jobId );
     }
 
 
@@ -120,18 +128,25 @@ class Veo extends Base implements Imagine
      *
      * @param string $name Operation name
      * @return \Closure Polling closure that populates the file response
+     * @throws BadRequestException If the name isn't an operation name
      */
     protected function poll( string $name ) : \Closure
     {
+        // Operation names only, they can't be dot segments or add queries to reach other endpoints
+        if( !preg_match( '#^(models/\w[\w.-]*/)?operations/\w[\w.-]*$#D', $name ) ) {
+            throw new BadRequestException( 'Invalid Veo operation name' );
+        }
+
         return function( FileResponse $result ) use ( $name ) : bool {
-            $response = $this->client()->get( 'v1beta/' . ltrim( $name, '/' ) );
-            $this->validateVideoResponse( $response );
+            $response = $this->client()->get( 'v1beta/' . $name );
+            $this->validate( $response );
 
             /** @var array<string, mixed> $data */
             $data = $this->fromJson( $response );
+            $result->withMeta( ['operation' => $name] + $data );
 
             if( isset( $data['error'] ) ) {
-                $this->videoFailed( is_array( $data['error'] ) ? ( $data['error']['message'] ?? null ) : null );
+                $this->videoFailed( $data['error']['message'] ?? null );
             }
 
             if( ( $data['done'] ?? false ) !== true ) {
@@ -147,7 +162,7 @@ class Veo extends Base implements Imagine
                 $url = is_array( $sample ) && is_array( $sample['video'] ?? null ) ? ( $sample['video']['uri'] ?? null ) : null;
 
                 if( is_string( $url ) && $url !== '' ) {
-                    $result->add( Video::fromUrl( $url, 'video/mp4' ) );
+                    $result->addUrl( $url, Video::class, 'video/mp4' );
                 }
             }
 
@@ -155,7 +170,6 @@ class Veo extends Base implements Imagine
                 $this->videoFailed();
             }
 
-            $result->withMeta( ['operation' => $name] );
             return true;
         };
     }

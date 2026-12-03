@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: az\n"
+
+#. config.salon
+#: schema.json
+msgctxt "st"
+msgid "glow::salon"
+msgstr "Salon"
+
+#. config.salon.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the salon, studio or spa"
+msgstr "Salon, studiya və ya spa adını yazın"
+
+#. config.salon.business-type
+#: schema.json
+msgctxt "op"
+msgid "Beauty salon"
+msgstr "Gözəllik salonu"
+
+#. config.salon.business-type
+#: schema.json
+msgctxt "op"
+msgid "Day spa"
+msgstr "Gündüz spa"
+
+#. config.salon.business-type
+#: schema.json
+msgctxt "op"
+msgid "Nail salon"
+msgstr "Dırnaq salonu"
+
+#. config.salon.business-type
+#: schema.json
+msgctxt "op"
+msgid "Hair salon"
+msgstr "Saç salonu"
+
+#. config.salon.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, gift cards and press"
+msgstr "Görüşlər, hədiyyə kartları və mətbuat üçün e-poçt ünvanı"
+
+#. config.salon.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. New clients get a free consultation"
+msgstr "Hər səhifənin yuxarısında göstərilən qısa qeyd, məsələn: Yeni müştərilər pulsuz məsləhət alırlar"
+
+#. config.salon.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment booking page, shown as a button in the header"
+msgstr "Başlıqda düymə şəklində göstərilən görüş rezervasiyası səhifəsinə keçid"
+
+#. config.salon.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. Please cancel at least 24 hours before your appointment."
+msgstr "Ayaqnotda göstərilən qısa qeyd, məsələn: Zəhmət olmasa görüşünüzdən ən azı 24 saat əvvəl ləğv edin."
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "glow::theme"
+msgstr "Mövzu"

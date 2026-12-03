@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sl\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "flow::business"
+msgstr "Podjetje"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Plumber"
+msgstr "Vodoinštalater"
+
+#. config.business.emergency
+#: schema.json
+msgctxt "fn"
+msgid "24/7 service"
+msgstr "Storitev 24/7"
+
+#. config.business.emergency
+#: schema.json
+msgctxt "fh"
+msgid "Emergency service is available around the clock"
+msgstr "Dežurna služba je na voljo 24 ur na dan"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "flow::theme"
+msgstr "Tema"

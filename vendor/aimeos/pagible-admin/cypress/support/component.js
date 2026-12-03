@@ -34,6 +34,9 @@ import DOMPurify from 'dompurify'
 
 import 'vuetify/styles'
 
+// shared layout variable from js/assets/base.css, the whole stylesheet would change the component layouts
+document.documentElement.style.setProperty('--cms-detail-height', 'calc(100vh - 96px)')
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -105,6 +108,16 @@ function graphqlResult() {
 let _restorePrevious = null
 
 beforeEach(() => {
+  // plain-JS specs use the stores without mounting, cy.mount() installs its own pinia
+  setActivePinia(createPinia())
+
+  // translation batches tracked by the previous test mustn't show up in the next one
+  try {
+    sessionStorage.removeItem('cms-translations')
+  } catch {
+    // storage isn't available
+  }
+
   cy.intercept({ method: 'POST', url: '**/graphql' }, (req) => {
     req.reply({
       statusCode: 200,
@@ -232,14 +245,8 @@ Cypress.Commands.add('mount', (Component, options = {}) => {
         ...restOptions.global?.mocks,
       },
       provide: {
-        debounce: (fn) => fn,
         write: () => Promise.resolve(''),
         translate: () => Promise.resolve(''),
-        transcribe: () => Promise.resolve(''),
-        txlocales: [],
-        url: (path) => path,
-        srcset: () => '',
-        openView: () => {},
         ...restOptions.global?.provide,
       },
       stubs: {

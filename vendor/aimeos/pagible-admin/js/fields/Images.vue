@@ -1,26 +1,10 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import {
-  mdiButtonCursor,
-  mdiLinkVariantPlus,
-  mdiCreation,
-  mdiTrayArrowDown,
-  mdiUpload
-} from '@mdi/js'
 import { VueDraggable } from 'vue-draggable-plus'
-import { createFile, FETCH_FILE_DISKS, RELOCATE_FILE } from '../files'
-import { required, minEntries, maxEntries } from '../rules'
-import { invalidateList } from '../graphql'
-import { useUserStore, useMessageStore, useViewStack } from '../stores'
-import { fileurl, filesrcset, IMAGE_MIME_FILTER } from '../utils'
-import { defineAsyncComponent } from 'vue'
-import FileActionMenu from '../components/FileActionMenu.vue'
-import FileProtect from '../components/FileProtect.vue'
-
-const FileAiDialog = defineAsyncComponent(() => import('../components/FileAiDialog.vue'))
-const FileUrlDialog = defineAsyncComponent(() => import('../components/FileUrlDialog.vue'))
-const FileDialog = defineAsyncComponent(() => import('../components/FileDialog.vue'))
+import { revokeBlob } from '../files'
+import { moveStep, DRAG_ANIMATION } from '../utils'
+import FileField, { components, profiles, useFileField } from '../filefield'
 
 /**
  * Configuration:
@@ -31,318 +15,301 @@ const FileDialog = defineAsyncComponent(() => import('../components/FileDialog.v
  * - `required`: boolean, if true, at least one image is required
  */
 export default {
-  inheritAttrs: false,
+  extends: FileField,
+
+  limits: 'entries',
 
   components: {
-    FileActionMenu,
-    FileProtect,
-    FileDialog,
-    FileAiDialog,
-    FileUrlDialog,
+    ...components,
     VueDraggable
   },
 
   props: {
-    modelValue: { type: Array, default: () => [] },
-    config: { type: Object, default: () => {} },
-    assets: { type: Object, default: () => {} },
-    label: { type: String, default: '' },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
-  },
-
-  emits: ['update:modelValue', 'error', 'addFile', 'removeFile'],
-
-  inject: {
-    update: { default: null }
+    modelValue: { type: Array, default: () => [] }
   },
 
   setup() {
-    const viewStack = useViewStack()
-    const messages = useMessageStore()
-    const user = useUserStore()
-
-    return {
-      messages,
-      user,
-      viewStack,
-      fileurl,
-      filesrcset,
-      IMAGE_MIME_FILTER,
-      mdiButtonCursor,
-      mdiLinkVariantPlus,
-      mdiCreation,
-      mdiTrayArrowDown,
-      mdiUpload
-    }
+    return { ...useFileField(), DRAG_ANIMATION, profiles }
   },
 
   data() {
     return {
-      dragging: false,
       images: [],
-      protect: false,
-      protecting: false,
-      vcreate: false,
-      vfiles: false,
-      vurls: false
+      // IDs of the value whose files aren't loaded yet, kept in the value until they are known
+      missing: [],
+      // IDs of the last loaded value, keeps the position of the missing files
+      order: []
     }
   },
 
   computed: {
-    isPrivate() {
-      return this.images.some((item) => item.disk === 'private')
+    allPrivate() {
+      return this.images.length > 0 && this.images.every((item) => item.disk === 'private')
     },
 
-    rules() {
-      return [
-        required(this.$gettext, this.config.required),
-        minEntries(this.$ngettext, this.config.min),
-        maxEntries(this.$ngettext, this.config.max)
-      ]
+    // shown, pending and not yet loaded images count towards the maximum
+    full() {
+      return !!this.config.max && this.images.length + this.missing.length >= this.config.max
+    },
+
+    // images from other fields can't be dropped if the maximum is reached or the image is already shown
+    group() {
+      return { name: 'images', put: (to, from, el) => !this.full && !this.ids().includes(el.dataset.id) }
+    },
+
+    isPrivate() {
+      return this.images.some((item) => item.disk === 'private')
     }
   },
 
+  created() {
+    // set if the protection changed while files were moved, they are moved again afterwards
+    this.protectPending = false
+  },
+
   beforeUnmount() {
-    this.images.forEach((item) => {
-      if (item.path?.startsWith('blob:')) {
-        URL.revokeObjectURL(item.path)
-      }
-    })
+    this.images.forEach(revokeBlob)
     this.images = []
   },
 
   methods: {
     add(files) {
-      if (!this.user.can('file:add')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      const promises = []
+      if (this.readonly || this.full) return
+      if (!this.user.canAdd('file:add')) return this.messages.denied()
 
       if (!files?.length) {
         return
       }
 
-      for (const file of files) {
-        const path = URL.createObjectURL(file)
-        const disk = this.protect ? 'private' : 'public'
-        const pending = { disk, path, uploading: true }
-        this.images.push(pending)
+      const added = []
+      const free = this.config.max ? this.config.max - this.images.length - this.missing.length : files.length
 
-        const promise = createFile(this.$apollo, { disk, file })
-          .then((item) => {
-            const idx = this.images.indexOf(pending)
-
-            if (idx !== -1) {
-              this.images[idx] = item
-              this.$emit('addFile', item)
-            }
-          })
-          .catch((error) => {
-            const idx = this.images.indexOf(pending)
-
-            if (idx !== -1) {
-              this.images.splice(idx, 1)
-            }
-            this.messages.add(
-              this.$gettext(`Error adding file %{path}`, { path: file.name }) + ':\n' + error,
-              'error'
-            )
-            this.$log(`Images::addFile(): Error adding file`, file, error)
-          })
-          .finally(() => {
-            URL.revokeObjectURL(path)
-          })
-
-        promises.push(promise)
+      if (files.length > free) {
+        this.messages.add(this.$gettext('Maximum number of images reached'), 'error')
       }
 
-      return Promise.all(promises).then(() => {
-        invalidateList(this.$apollo.provider.defaultClient.cache, 'files')
-        this.$emit(
-          'update:modelValue',
-          this.images.map((item) => ({ id: item.id, type: 'file' }))
-        )
-      })
-    },
+      const promises = Array.from(files).slice(0, free).map((file) => {
+        const { pending, promise } = this.upload(file)
+        this.images.push(pending)
 
-    addFromAi(event) {
-      this.select(event)
-      this.vcreate = false
+        return promise.then((item) => {
+          const idx = this.images.indexOf(pending)
+
+          if (idx === -1) {
+            return
+          }
+
+          if (item) {
+            this.images[idx] = item
+            added.push(item)
+          } else {
+            this.images.splice(idx, 1)
+          }
+        })
+      })
+
+      // the assets are added at once and also if an upload failed
+      return Promise.allSettled(promises).then(() => {
+        // the images are cleared when unmounting, the value would only contain the missing files then
+        if (this.$.isUnmounted) return
+
+        this.addAssets(added)
+        this.change()
+      })
     },
 
     change() {
-      this.$emit(
-        'update:modelValue',
-        this.images.map((item) => ({ id: item.id, type: 'file' }))
-      )
+      this.$emit('update:modelValue', this.ids().map((id) => ({ id, type: 'file' })))
     },
 
-    description(file) {
-      return Object.values(file.description || {}).shift()
-    },
+    // IDs of the shown images and the missing files, each missing one stays after the image which
+    // preceded it in the loaded value; pending uploads have no ID yet and are added after they are finished
+    ids() {
+      const list = this.images.filter((item) => item.id).map((item) => item.id)
 
-    drop(event) {
-      this.dragging = false
-
-      const files = event.dataTransfer?.files
-
-      if (files?.length) {
-        this.add(files)
+      for (const id of this.missing) {
+        const before = this.order.slice(0, this.order.indexOf(id))
+        const prev = before.findLast((other) => list.includes(other))
+        list.splice(prev ? list.indexOf(prev) + 1 : 0, 0, id)
       }
+
+      return list
     },
 
-    async open(item) {
-      // Editing an image in the stacked FileDetail only updates the file's own
-      // (already persisted) draft, not the page content, so just refresh the
-      // preview when FileDetail saves.
-      const { default: FileDetail } = await import('../views/FileDetail.vue')
+    // moves the image by keyboard, the image keeps the focus
+    move(ev, idx) {
+      const step = moveStep(ev, true, this.$vuetify.locale.isRtl) || moveStep(ev) * this.perRow(ev.currentTarget)
 
-      this.viewStack.openView(FileDetail, {
-        item: item,
-        stacked: true,
-        onSaved: () => this.update?.()
-      })
+      if (!step) return
+
+      // Alt+ArrowLeft would navigate back in the browser history and the content list would move the whole element otherwise
+      ev.preventDefault()
+      ev.stopPropagation()
+
+      if (this.readonly) return
+
+      const pos = idx + step
+      const target = ev.currentTarget
+
+      if (pos < 0 || pos >= this.images.length) return
+
+      this.images.splice(pos, 0, this.images.splice(idx, 1)[0])
+
+      this.change()
+      this.$nextTick(() => target.focus())
+    },
+
+    // number of images in the first row of the wrapping grid
+    perRow(el) {
+      const images = [...(el.closest('.images')?.querySelectorAll('.image') || [])]
+      return Math.max(images.filter((image) => image.offsetTop === images[0].offsetTop).length, 1)
+    },
+
+    // moved here from another images field, the file may not be known by this element yet
+    dropped(event) {
+      if (this.readonly) return
+
+      const item = this.images[event.newDraggableIndex ?? event.newIndex]
+
+      this.addAssets(item)
+
+      this.change()
+    },
+
+    // shows the images of the value if it was replaced from outside, e.g. by reverting or restoring a version,
+    // and ignores the values emitted by this field which list the same images; files that aren't loaded
+    // yet stay in the value and are shown when they are added to the assets
+    load(list, force = false) {
+      const ids = (list || []).map((entry) => entry?.id).filter(Boolean)
+      const current = this.images.filter((item) => item.id)
+      const shown = this.ids()
+
+      if (!force && ids.length === shown.length && ids.every((id, idx) => id === shown[idx])) {
+        return
+      }
+
+      const known = new Map(current.map((item) => [item.id, item]))
+      const images = []
+      const missing = []
+
+      for (const id of ids) {
+        const item = known.get(id) || this.assets[id]
+        item ? images.push(item) : missing.push(id)
+      }
+
+      current.filter((item) => !images.includes(item)).forEach(revokeBlob)
+      // pending uploads are kept and added to the value when they are finished
+      this.images = [...images, ...this.images.filter((item) => !item.id)]
+      this.missing = missing
+      this.order = ids
+      this.protect = this.allPrivate
     },
 
     remove(idx) {
-      const item = this.images[idx]
+      if (this.readonly) return
 
-      if (item?.path?.startsWith('blob:')) {
-        URL.revokeObjectURL(item.path)
-      }
-
-      if (item?.id) {
-        this.$emit('removeFile', item.id)
-      }
+      revokeBlob(this.images[idx])
 
       this.images.splice(idx, 1)
-      this.$emit(
-        'update:modelValue',
-        this.images.map((item) => ({ id: item.id, type: 'file' }))
-      )
+      this.change()
     },
 
     select(items) {
-      if (!Array.isArray(items)) {
-        items = [items]
+      if (this.readonly) return
+
+      // already shown images would be listed twice
+      const ids = new Set(this.images.map((item) => item.id))
+      items = [].concat(items).filter((item) => !ids.has(item.id))
+
+      // shown, pending and not yet loaded images count towards the maximum like in add()
+      const free = this.config.max ? Math.max(this.config.max - this.images.length - this.missing.length, 0) : items.length
+
+      if (items.length > free) {
+        items = items.slice(0, free)
+        this.messages.add(this.$gettext('Maximum number of images reached'), 'error')
       }
 
-      items.forEach((item) => {
-        this.images.push(item)
-        this.$emit('addFile', item)
-      })
+      if (!items.length) return
 
-      this.$emit(
-        'update:modelValue',
-        this.images.map((item) => ({ id: item.id, type: 'file' }))
-      )
-      this.vfiles = false
-      this.vurls = false
+      this.images.push(...items)
+      this.addAssets(items)
 
-      if (this.protect) {
+      this.change()
+
+      if (this.protect && this.user.can('file:relocate')) {
         this.setProtect(true)
-      } else {
-        this.protect = this.images.length > 0 && this.images.every((item) => item.disk === 'private')
+      } else if (!this.protecting) {
+        // a running move to public keeps its target state, the moved files aren't private anymore
+        this.protect = this.allPrivate
       }
     },
 
     async setProtect(value) {
+      if (this.readonly) return
+      if (!this.user.can('file:relocate')) return this.messages.denied()
+
       const protect = Boolean(value)
+
+      this.protect = protect
+
+      // overlapping moves could finish in any order, files added meanwhile are moved afterwards
+      if (this.protecting) {
+        this.protectPending = true
+        return
+      }
+
       const files = this.images.filter(
         (item) => item.id && (item.disk === 'private') !== protect
       )
-
-      this.protect = protect
 
       if (!files.length) {
         return
       }
 
-      this.protecting = true
+      const { items, failed } = await this.relocate(files, protect)
 
-      try {
-        const response = await this.$apollo.mutate({
-          mutation: RELOCATE_FILE,
-          variables: {
-            id: files.map((item) => item.id),
-            disk: protect ? 'private' : 'public'
-          }
-        })
-        if (response.errors) {
-          throw response.errors
-        }
+      this.sync(files, items)
 
-        this.sync(files, response.data?.relocateFile)
-        invalidateList(this.$apollo.provider.defaultClient.cache, 'files')
-      } catch (error) {
-        try {
-          const response = await this.$apollo.query({
-            query: FETCH_FILE_DISKS,
-            variables: { id: files.map((item) => item.id) },
-            fetchPolicy: 'no-cache'
-          })
-
-          if (response.errors) {
-            throw response.errors
-          }
-
-          this.sync(files, response.data?.files?.data)
-        } catch (reloadError) {
-          this.$log(`Images::setProtect(): Error reloading files`, reloadError)
-        }
-
-        this.protect =
-          this.images.length > 0 &&
-          this.images.every((item) => item.disk === 'private')
-        this.messages.add(this.$gettext(`Error saving file`) + ':\n' + error, 'error')
-        this.$log(`Images::setProtect(): Error relocating files`, error)
-      } finally {
-        this.protecting = false
+      if (failed) {
+        this.protectPending = false
+        this.protect = this.allPrivate
+      } else if (this.protectPending) {
+        this.protectPending = false
+        return this.setProtect(this.protect)
       }
     },
 
+    // replaces the changed files by updated copies, the file objects are shared with the assets
     sync(files, entries) {
-      const map = new Map(files.map((item) => [item.id, item]))
+      const ids = new Set(files.map((item) => item.id))
+      const map = new Map((entries || []).filter((data) => ids.has(data.id)).map((data) => [data.id, data]))
       const updated = []
 
-      for (const data of entries || []) {
-        const item = map.get(data.id)
-
-        if (item) {
-          Object.assign(item, data)
-          updated.push(item)
+      this.images = this.images.map((item) => {
+        if (!map.has(item.id)) {
+          return item
         }
-      }
 
-      if (updated.length) {
-        this.$emit('addFile', updated)
-      }
+        const copy = { ...item, ...map.get(item.id) }
+        updated.push(copy)
+        return copy
+      })
+
+      this.addAssets(updated)
     }
   },
 
   watch: {
+    assets() {
+      if (this.missing.length) {
+        this.load(this.modelValue, true)
+      }
+    },
+
     modelValue: {
       immediate: true,
       handler(list) {
-        if (!this.images.length) {
-          for (const entry of list || []) {
-            if (this.assets[entry.id]) {
-              this.images.push(this.assets[entry.id])
-            }
-          }
-
-          this.protect = this.images.length > 0 && this.images.every((item) => item.disk === 'private')
-        }
-
-        this.$emit(
-          'error',
-          !this.rules.every((rule) => {
-            return rule(this.modelValue) === true
-          })
-        )
+        this.load(list)
       }
     }
   }
@@ -351,7 +318,6 @@ export default {
 
 <template>
   <FileProtect
-    :disabled="protecting"
     :labelled="!!label || !!$slots.label"
     :loading="protecting"
     :model-value="protect"
@@ -367,16 +333,19 @@ export default {
     v-model="images"
     :disabled="readonly"
     @update="change()"
+    @add="dropped($event)"
+    @remove="change()"
     draggable=".image"
-    group="images"
+    :group="group"
     class="images"
-    animation="500"
+    :animation="DRAG_ANIMATION"
   >
     <div
       v-for="(item, idx) in images"
-      :key="idx"
+      :key="item.id || item.path"
+      :data-id="item.id"
       :class="{ readonly: readonly }"
-      class="image"
+      class="image checkered"
       :title="description(item)"
     >
       <v-progress-linear v-if="item.uploading" color="primary" height="5" indeterminate rounded />
@@ -384,13 +353,16 @@ export default {
         v-if="item.path"
         type="button"
         class="image-preview"
-        :aria-label="$gettext('Edit')"
+        :class="{ static: !user.can('file:view') }"
+        :aria-label="$gettext('Edit %{name}', { name: item.name || $gettext('New') })"
+        :aria-keyshortcuts="readonly ? undefined : 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown'"
         :disabled="!item.id"
-        @click="open(item)"
+        @click="user.can('file:view') && open(item)"
+        @keydown="move($event, idx)"
       >
         <v-img
           :srcset="filesrcset(item)"
-          :src="fileurl(item, Object.values(item.previews || {})[0] ?? item.path)"
+          :src="previewUrl(item)"
           :alt="description(item)"
           draggable="false"
         />
@@ -404,92 +376,18 @@ export default {
       />
     </div>
 
-    <div v-if="!readonly" class="add">
-      <div class="actions">
-        <div class="icon-group">
-          <v-btn
-            v-if="user.can('file:view')"
-            @click="vfiles = true"
-            :title="$gettext('Add files')"
-            :icon="mdiButtonCursor"
-            class="btn-add"
-            variant="text"
-          />
-          <v-btn
-            @click="vurls = true"
-            :title="$gettext('Add files from URLs')"
-            :icon="mdiLinkVariantPlus"
-            class="btn-add-urls"
-            variant="text"
-          />
-        </div>
-        <div class="icon-group">
-          <v-btn
-            v-if="user.can('image:imagine')"
-            @click="vcreate = true"
-            :title="$gettext('Create file')"
-            :icon="mdiCreation"
-            class="btn-create"
-            variant="text"
-          />
-          <v-btn
-            @click="$refs.upload.click()"
-            :title="$gettext('Add files')"
-            :icon="mdiUpload"
-            class="btn-upload"
-            variant="text"
-          />
-        </div>
-      </div>
-
-      <div
-        class="dropzone"
-        :class="{ dragover: dragging }"
-        @dragenter.prevent="dragging = true"
-        @dragover.prevent="dragging = true"
-        @dragleave.prevent="dragging = false"
-        @drop.prevent="drop($event)"
-      >
-        <v-icon :icon="mdiTrayArrowDown" />
-        <span>{{ $gettext('Drop files here') }}</span>
-      </div>
-    </div>
-  </VueDraggable>
-
-  <!-- Kept outside <VueDraggable> on purpose: a Vuetify input nested in the
-       draggable's persistent "add" tile loses its ref owner context when
-       vue-draggable-plus re-patches the tile on model changes. -->
-  <input
-    ref="upload"
-    type="file"
-    :accept="config.accept || 'image/*'"
-    multiple
-    hidden
-    @change="add($event.target.files); $event.target.value = null"
-  />
-
-  <Teleport to="body">
-    <FileDialog v-model="vfiles" @add="select($event)" :filter="IMAGE_MIME_FILTER" grid />
-  </Teleport>
-
-  <Teleport to="body">
-    <FileAiDialog
-      v-model="vcreate"
+    <FileAdd
+      v-if="!readonly && !full"
+      v-bind="profiles.image"
+      :accept="config.accept || profiles.image.accept"
       :context="context"
       :disk="protect ? 'private' : 'public'"
-      @add="addFromAi"
-    />
-  </Teleport>
-
-  <Teleport to="body">
-    <FileUrlDialog
-      v-model="vurls"
-      :disk="protect ? 'private' : 'public'"
-      @add="select($event)"
-      mime="image/"
+      @select="select($event)"
+      @upload="add($event)"
+      class="add"
       multiple
     />
-  </Teleport>
+  </VueDraggable>
 </template>
 
 <style scoped>
@@ -512,11 +410,6 @@ export default {
   margin: 1px;
 }
 
-.images .image {
-  background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAQMAAAAlPW0iAAAAA3NCSVQICAjb4U/gAAAABlBMVEXMzMz////TjRV2AAAACXBIWXMAAArrAAAK6wGCiw1aAAAAHHRFWHRTb2Z0d2FyZQBBZG9iZSBGaXJld29ya3MgQ1M26LyyjAAAABFJREFUCJlj+M/AgBVhF/0PAH6/D/HkDxOGAAAAAElFTkSuQmCC);
-  background-repeat: repeat;
-}
-
 .images .image-preview {
   background: transparent;
   border: 0;
@@ -526,7 +419,8 @@ export default {
   width: 100%;
 }
 
-.images .image-preview:disabled {
+.images .image-preview:disabled,
+.images .image-preview.static {
   cursor: default;
 }
 
@@ -536,51 +430,7 @@ export default {
 }
 
 .images .add {
-  border: 1px dashed rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
-  flex-flow: column;
-  padding: 0;
-  overflow: hidden;
-}
-
-/* Upper half: the add/url/create/upload buttons. */
-.images .add .actions {
-  flex: 1 1 50%;
-  display: flex;
-  flex-flow: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-/* Lower half: the drop target, filling the remaining 50% of the tile. */
-.images .add .dropzone {
-  flex: 1 1 50%;
-  display: flex;
-  flex-flow: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 4px;
-  width: 100%;
-  font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  border-top: 1px dashed rgba(var(--v-border-color), var(--v-medium-emphasis-opacity));
-  cursor: copy;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-}
-
-.images .add .dropzone.dragover {
-  border-color: rgb(var(--v-theme-primary));
-  background-color: rgba(var(--v-theme-primary), 0.06);
-  color: rgb(var(--v-theme-primary));
-}
-
-.images .add .dropzone * {
-  pointer-events: none;
-}
-
-.images .add :deep(.v-icon) {
-  --v-medium-emphasis-opacity: 1;
+  border-style: dashed;
 }
 
 .v-progress-linear {

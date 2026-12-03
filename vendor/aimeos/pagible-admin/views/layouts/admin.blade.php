@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'az', 'dv', 'fa', 'he', 'ku', 'ur']) ? 'rtl' : 'ltr' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \Aimeos\Cms\Utils::textDir(app()->getLocale()) }}">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +16,7 @@
 
     @if($index = cmsadmin('vendor/cms/admin/.vite/manifest.json')['index.html'] ?? null)
       <script type="module" crossorigin src="{{ asset('vendor/cms/admin/' . ($index['file'] ?? '')) }}"></script>
-      @foreach($index['css'] ?? [] as $file)
+      @foreach(cmsstyles('vendor/cms/admin/.vite/manifest.json') as $file)
         <link rel="stylesheet" crossorigin href="{{ asset('vendor/cms/admin/' . $file) }}">
       @endforeach
     @endif
@@ -37,12 +37,13 @@
       data-urladmin="{{ route('cms.admin', [], false) }}"
       data-urlasset="{{ route('cms.admin.asset', ['file' => '_file_', 'variant' => '_variant_'], false) }}"
       data-urlproxy="{{ route('cms.proxy', ['url' => '_url_']) }}"
-      data-urlcsrf="{{ Route::has('cms.api.csrf') ? route('cms.api.csrf', config('cms.multidomain') ? ['domain' => request()->getHost()] : []) : '/cmsapi/csrf' }}"
-      data-urlpage="{{ Route::has('cms.page') ? route('cms.page', ['path' => '_path_'] + (config('cms.multidomain') ? ['domain' => '_domain_'] : [])) : '' }}"
-      data-urlfile="{{ \Illuminate\Support\Facades\Storage::disk( config( 'cms.disks.public.name', 'public' ) )->url( '' ) }}"
+      data-urlcsrf="{{ Route::has('cms.api.csrf') ? route('cms.api.csrf', array_filter(['domain' => \Aimeos\Cms\Utils::domain()])) : '/cmsapi/csrf' }}"
+      data-urlpage="{{ Route::has('cms.page') ? route('cms.page', ['path' => '_path_'] + (\Aimeos\Cms\Utils::multidomain() ? ['domain' => '_domain_'] : [])) : '' }}"
+      data-urlfile="{{ \Aimeos\Cms\FileStorage::disk( 'public' )->url( '' ) }}"
       data-theme="{{ json_encode( config( 'cms.admin.colors', [] ) ) }}"
       data-locales="{{ json_encode( config( 'cms.locales', ['en'] ) ) }}"
-      data-multidomain="{{ (int) config('cms.multidomain', false) }}"
+      data-locale="{{ config( 'app.locale', 'en' ) }}"
+      data-multidomain="{{ (int) \Aimeos\Cms\Utils::multidomain() }}"
       data-urllogin="{{ config('cms.admin.login', '') }}"
       data-sessionlifetime="{{ config('session.expire_on_close') ? 0 : (int) config('session.lifetime', 120) }}"
       data-plugins="{{ json_encode(\Aimeos\Cms\Plugin::all()) }}"

@@ -4,6 +4,7 @@ namespace Aimeos\Prisma\Providers\Text;
 
 use Aimeos\Prisma\Contracts\Text\Stream;
 use Aimeos\Prisma\Contracts\Text\Structure;
+use Aimeos\Prisma\Contracts\Text\Translate;
 use Aimeos\Prisma\Contracts\Text\Vectorize;
 use Aimeos\Prisma\Contracts\Text\Write;
 use Aimeos\Prisma\Providers\Azure as Base;
@@ -12,16 +13,30 @@ use Aimeos\Prisma\Responses\VectorResponse;
 use Aimeos\Prisma\Schema\Schema;
 
 
-class Azure extends Base implements Stream, Structure, Vectorize, Write
+class Azure extends Base implements Stream, Structure, Translate, Vectorize, Write
 {
+    /** @var array<string, string> */
+    private array $translatorHeaders;
+
+
+    public function __construct( array $config )
+    {
+        parent::__construct( $config );
+
+        $this->translatorHeaders = array_filter( [
+            'Ocp-Apim-Subscription-Key' => $this->config( $config, 'api_key' ),
+            'Ocp-Apim-Subscription-Region' => $this->config( $config, 'region' ),
+        ] );
+    }
+
+
     public function stream( string $prompt, array $files = [], array $options = [] ) : TextResponse
     {
         $options = $this->allowed( $options, ['temperature', 'top_p', 'frequency_penalty', 'presence_penalty'] );
-        $model = (string) $this->modelName( 'gpt-5.6-sol' );
-        $endpoint = $this->endpoint( $model, 'chat/completions' );
+        $model = (string) $this->modelName( 'gpt-6.1-sol' );
         $messages = $this->messages( $this->content( $prompt, $files ) );
 
-        return $this->streamCompletions( $endpoint, $model, $messages, $options );
+        return $this->streamCompletions( 'openai/v1/chat/completions', $model, $messages, $options );
     }
 
 
@@ -30,12 +45,38 @@ class Azure extends Base implements Stream, Structure, Vectorize, Write
     {
         $mode = $options['mode'] ?? null;
         $options = $this->allowed( $options, ['temperature', 'top_p', 'frequency_penalty', 'presence_penalty'] );
-        $model = (string) $this->modelName( 'gpt-5.6-sol' );
+        $model = (string) $this->modelName( 'gpt-6.1-sol' );
 
         return $this->structuredCompletions(
-            $this->endpoint( $model, 'chat/completions' ), $model,
+            'openai/v1/chat/completions', $model,
             $prompt, $files, $schema, $options, $mode
         );
+    }
+
+
+    public function translate( array $texts, string $to, ?string $from = null, ?string $context = null, array $options = [] ) : TextResponse
+    {
+        $query = ['api-version' => '3.0', 'to' => $to, 'from' => $from] + $this->allowed( $options, [
+            'allowFallback', 'category', 'fromScript', 'profanityAction',
+            'profanityMarker', 'suggestedFrom', 'textType', 'toScript',
+        ] );
+
+        $url = $this->config( $options, 'translate_url', 'https://api.cognitive.microsofttranslator.com' );
+
+        $response = $this->client()->post( rtrim( $url, '/' ) . '/translate', [
+            'json' => array_map( fn( $text ) => ['Text' => $text], array_values( $texts ) ),
+            'query' => array_map( fn( $value ) => is_bool( $value ) ? var_export( $value, true ) : $value, $query ),
+            'headers' => $this->translatorHeaders,
+        ] );
+
+        $this->validate( $response );
+
+        /** @var array<int, array<string, mixed>> $data */
+        $data = $this->fromJson( $response );
+        /** @var array<int, string|null> $translated */
+        $translated = array_map( fn( $item ) => $item['translations'][0]['text'] ?? '', $data );
+
+        return TextResponse::fromTexts( $translated );
     }
 
 
@@ -44,17 +85,17 @@ class Azure extends Base implements Stream, Structure, Vectorize, Write
         $options = $this->allowed( $options, ['encoding_format', 'user'] );
         $model = (string) $this->modelName( 'text-embedding-3-small' );
 
-        return $this->embeddings( $this->endpoint( $model, 'embeddings' ), $model, $texts, $size, $options );
+        return $this->embeddings( 'openai/v1/embeddings', $model, $texts, $size, $options );
     }
 
 
     public function write( string $prompt, array $files = [], array $options = [] ) : TextResponse
     {
         $options = $this->allowed( $options, ['temperature', 'top_p', 'frequency_penalty', 'presence_penalty'] );
-        $model = (string) $this->modelName( 'gpt-5.6-sol' );
+        $model = (string) $this->modelName( 'gpt-6.1-sol' );
 
         return $this->completions(
-            $this->endpoint( $model, 'chat/completions' ), $model,
+            'openai/v1/chat/completions', $model,
             $this->messages( $this->content( $prompt, $files ) ),
             $options
         );

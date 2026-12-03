@@ -10,19 +10,17 @@ namespace Aimeos\Cms\Jobs;
 use Aimeos\Cms\Events\FilesRemoved;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\Version;
-use Aimeos\Cms\Utils;
+use Aimeos\Cms\FileStorage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Storage;
 
 
 class DeleteFilePaths implements ShouldQueue
 {
     use Dispatchable;
     use Queueable;
-    use SerializesModels;
+    use RoutesQueue;
 
 
     /**
@@ -31,77 +29,61 @@ class DeleteFilePaths implements ShouldQueue
      */
     public function __construct( public string $tenant, public array $paths )
     {
-        $this->onConnection( config( 'cms.queue.connection' ) ?: null )->onQueue( config( 'cms.queue.name' ) ?: null );
+        $this->routeQueue();
     }
 
 
     public function handle(): void
     {
-        Utils::storageLock( $this->tenant, function() {
+        FileStorage::storageLock( $this->tenant, function() {
             $owners = [];
 
             foreach( $this->paths as $path )
             {
-                if( ( $path = Utils::normalizePath( $path, $this->tenant ) ) !== null
-                    && ( $owner = File::owner( $this->tenant, $path ) ) !== null ) {
+                if( ( $path = FileStorage::normalizePath( $path, $this->tenant ) ) !== null
+                    && ( $owner = FileStorage::owner( $this->tenant, $path ) ) !== null ) {
                     $owners[$owner][$path] = true;
                 }
             }
 
             foreach( $owners as $owner => $paths ) {
-                Utils::fileLock(
-                    $this->tenant,
-                    (string) $owner,
-                    fn() => $this->delete( (string) $owner, $paths ),
-                );
+                $this->delete( (string) $owner, $paths );
             }
         } );
     }
 
 
     /**
-     * Deletes valid paths that are still unreferenced while holding their owner lock.
+     * Deletes valid paths that are still unreferenced while holding the storage lock.
      *
      * @param array<string, bool> $paths Candidate deletion paths
      */
     private function delete( string $owner, array $paths ): void
     {
-        $files = File::withoutTenancy()->withTrashed()->select( 'id', 'path', 'previews' )
+        $file = File::withoutTenancy()->withTrashed()->select( 'id', 'path', 'previews' )
             ->where( 'tenant_id', $this->tenant )
-            ->where( 'id', $owner )->get();
+            ->where( 'id', $owner )->first();
 
-        foreach( $files as $file )
-        {
-            $this->forget( $paths, $file->path );
+        // versions are purged before their file, so a missing file has no versions
+        $versions = $file ? Version::withoutTenancy()->select( 'id', 'data' )
+            ->where( 'tenant_id', $this->tenant )
+            ->where( 'versionable_type', File::class )
+            ->where( 'versionable_id', $file->id )
+            ->lazyById() : [];
 
-            foreach( (array) $file->previews as $path ) {
-                $this->forget( $paths, $path );
-            }
-        }
-
-        if( !$paths ) {
+        if( $this->forget( $paths, $file ) ) {
             return;
         }
 
-        foreach( Version::withoutTenancy()->select( 'id', 'data' )
-            ->where( 'tenant_id', $this->tenant )
-            ->where( 'versionable_type', File::class )
-            ->whereIn( 'versionable_id', $files->modelKeys() )
-            ->lazyById() as $version )
+        foreach( $versions as $version )
         {
-            $this->forget( $paths, $version->data->path ?? null );
-
-            foreach( (array) ( $version->data->previews ?? [] ) as $path ) {
-                $this->forget( $paths, $path );
-            }
-
-            if( !$paths ) {
+            if( $this->forget( $paths, $version->data ?? null ) ) {
                 return;
             }
         }
 
         foreach( ['public', 'private'] as $disk ) {
-            Storage::disk( File::diskName( $disk ) )->delete( array_keys( $paths ) );
+            FileStorage::disk( $disk )->delete( array_keys( $paths ) );
         }
 
         FilesRemoved::dispatch( $this->tenant, array_keys( $paths ) );
@@ -109,15 +91,21 @@ class DeleteFilePaths implements ShouldQueue
 
 
     /**
-     * Keeps referenced paths out of the deletion set.
+     * Keeps the referenced file and preview paths out of the deletion set.
      *
      * @param array<string, bool> $paths Candidate deletion paths
-     * @param mixed $path Referenced storage path
+     * @param object|null $item File or version data referencing the paths
+     * @return bool TRUE if no candidate paths are left
      */
-    private function forget( array &$paths, mixed $path ): void
+    private function forget( array &$paths, ?object $item ): bool
     {
-        if( ( $path = Utils::normalizePath( $path, $this->tenant ) ) !== null ) {
-            unset( $paths[$path] );
+        foreach( [$item->path ?? null, ...array_values( (array) ( $item->previews ?? [] ) )] as $path )
+        {
+            if( ( $path = FileStorage::normalizePath( $path, $this->tenant ) ) !== null ) {
+                unset( $paths[$path] );
+            }
         }
+
+        return !$paths;
     }
 }

@@ -1,8 +1,9 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
+import { previewUrl } from '../files'
 import { filepairs, lineRows, tableRows, words } from '../history'
-import { fileurl, filesrcset } from '../utils'
+import { fileurl, filesrcset } from '../urls'
 import CmsDialog from './Dialog.vue'
 import LoadingSpinner from './LoadingSpinner.vue'
 
@@ -11,10 +12,11 @@ export default {
 
   props: {
     field: { type: Object, required: true },
-    type: { type: String, default: '' }
+    type: { type: String, default: '' },
+    unselected: { type: Boolean, default: false }
   },
 
-  setup() { return { fileurl, filesrcset } },
+  setup() { return { fileurl, filesrcset, previewUrl } },
   data: () => ({ preview: null, activator: null, failed: {} }),
 
   computed: {
@@ -76,9 +78,9 @@ export default {
 </script>
 
 <template>
-  <div class="field-comparison">
+  <div class="field-comparison" :class="{ 'is-unselected': unselected }">
     <div v-if="rows.length" class="media-list">
-      <div v-for="row in rows" :key="row.key" class="media-row" :aria-label="name(row.after || row.before)">
+      <div v-for="row in rows" :key="row.key" class="media-row" role="group" :aria-label="name(row.after || row.before)">
         <div class="media-pair" :class="{ 'single-media': positions(row).length === 1 }">
           <div v-for="position in positions(row)" :key="position" class="media-side">
             <div v-if="row.kind !== 'unchanged' || row.moved" class="media-label">
@@ -90,8 +92,8 @@ export default {
               <button v-if="row[position].mime?.startsWith('image/')" class="media-zoom"
                 :aria-label="$gettext('Enlarge %{name}', { name: name(row[position]) })" @click="activator = $event.currentTarget; preview = { file: row[position], position }"
               >
-                <v-img v-if="fileurl(row[position], Object.values(row[position].previews || {})[0] ?? row[position].path)"
-                  :srcset="filesrcset(row[position])" :src="fileurl(row[position], Object.values(row[position].previews || {})[0] ?? row[position].path)"
+                <v-img v-if="previewUrl(row[position])"
+                  :srcset="filesrcset(row[position])" :src="previewUrl(row[position])"
                   :alt="name(row[position])" height="150" class="checkered" draggable="false" loading="lazy"
                 >
                   <template #placeholder><div class="media-loading" role="status"><LoadingSpinner width="24" height="24" />{{ $gettext('Loading preview') }}</div></template>
@@ -118,7 +120,12 @@ export default {
       >
         <template v-if="preview">
           <p class="media-label">
-            {{ preview.position === 'before' ? $gettext('Previous value') : $gettext('New value') }} · {{ name(preview.file) }}
+            {{
+              $gettext('%{label} · %{name}', {
+                label: preview.position === 'before' ? $gettext('Previous value') : $gettext('New value'),
+                name: name(preview.file)
+              })
+            }}
           </p>
           <v-img v-if="fileurl(preview.file)" :src="fileurl(preview.file)" :alt="name(preview.file)" height="60vh" class="checkered">
             <template #placeholder><div class="media-loading" role="status"><LoadingSpinner width="24" height="24" />{{ $gettext('Loading preview') }}</div></template>
@@ -138,7 +145,7 @@ export default {
                 <td v-if="row.skip" :colspan="table.cols" class="table-gap">
                   … {{ $ngettext('%{num} row omitted', '%{num} rows omitted', row.skip, { num: row.skip }) }} …
                 </td>
-                <td v-for="column in row.skip ? 0 : table.cols" v-else :key="column" class="table-cell"
+                <td v-for="column in table.cols" v-else :key="column" class="table-cell"
                   :class="{ highlight: changed(row, column - 1) }" :title="cell(row, position, column - 1)"
                 >{{ cell(row, position, column - 1) }}</td>
               </tr>
@@ -286,11 +293,6 @@ export default {
   color: inherit;
 }
 
-.checkered {
-  background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX////Ly8vsgL9iAAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=);
-  background-repeat: repeat;
-}
-
 .media-zoom:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
 }
@@ -321,6 +323,14 @@ export default {
 .change-new .highlight {
   background: rgba(var(--v-theme-success), 0.2);
   text-decoration: underline;
+}
+
+.field-comparison.is-unselected {
+  filter: grayscale(1);
+}
+
+.is-unselected .highlight {
+  text-decoration: none;
 }
 
 pre {

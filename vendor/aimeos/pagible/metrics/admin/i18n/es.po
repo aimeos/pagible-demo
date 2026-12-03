@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Visualizaciones y visitas"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Visualizaciones"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Visitas"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Conversiones"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Duración de las visitas (minutos)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Duración"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Búsqueda en Google: Impresiones y clics"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Impresiones"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Clics"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Búsqueda en Google: Porcentaje de clics"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Porcentaje"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Páginas vistas"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Visitas a la página"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Duración de la visita (minutos)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Impresiones de Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Clics de Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Porcentaje de clics de Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Tiempo de ida y vuelta"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Tiempo hasta el primer byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "First Contentful Paint"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Largest Contentful Paint"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaction to Next Paint"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Desplazamiento acumulado del diseño"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Error al obtener las métricas"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Métricas de página"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Días"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Perspectivas semanales"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Fuentes de referencia"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Países"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Velocidad de la página"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Búsqueda en Google: Consultas"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Porcentaje"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Métricas"

@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Weergaven en bezoeken"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Weergaven"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Bezoeken"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Conversies"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Bezoekduur (minuten)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Duur"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google Zoeken: vertoningen en klikken"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Vertoningen"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klikken"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google Zoeken: doorklikratio"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Percentage"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Paginaweergaven"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Paginabezoeken"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Duur bezoek (minuten)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google-vertoningen"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google-klikken"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google-doorklikratio"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Round-trip-tijd"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Tijd tot eerste byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Eerste inhoudsweergave"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Grootste inhoudsweergave"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interactie tot volgende weergave"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Cumulatieve verschuiving in lay-out"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Fout bij het ophalen van de statistieken"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Paginastatistieken"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dagen"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Wekelijkse inzichten"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Verwijzende bronnen"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Landen"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Paginasnelheid"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google Zoeken: zoekopdrachten"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Percentage"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Statistieken"

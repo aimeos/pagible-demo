@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Event;
 use Aimeos\Cms\Events\Observed;
 use Aimeos\Cms\Models\Nav;
 use Aimeos\Cms\PageCache;
+use Aimeos\Cms\Utils;
 use Aimeos\Cms\Watch;
 
 
@@ -55,7 +56,7 @@ class ServeCachedPage
         $start = Event::hasListeners( Observed::class )
             ? hrtime( true ) : null;
 
-        $domain = config( 'cms.multidomain' ) ? $request->getHost() : '';
+        $domain = Utils::multidomain() ? $request->getHost() : '';
         $canonical = Origin::matches( $request );
         $path = null;
 
@@ -65,14 +66,14 @@ class ServeCachedPage
 
             if( $response = PageCache::response( $path, $domain, fresh: true ) ) {
                 if( $start !== null ) {
-                    $this->observe( $path, $domain, 200, $start );
+                    $this->observe( $path, $domain, 200, $start, (string) $response->headers->get( 'Content-Language' ) );
                 }
                 return $response;
             }
 
             // Resolve the lightweight route only on cache misses, before the "web"
             // middleware starts the session.
-            $page = Nav::page( $path, $domain );
+            $page = Nav::lookup( $path, $domain );
             $request->attributes->set( 'cms.page', $page );
 
             $response = match( true ) {
@@ -90,11 +91,7 @@ class ServeCachedPage
         // rendered cache-miss response must not carry per-visitor cookies (session,
         // XSRF). Stripping them keeps the response and the stored HTML cacheable by a
         // CDN. Uncached pages (private response) and editor previews keep their cookies.
-        if( $response instanceof Response
-            && $response->headers->hasCacheControlDirective( 'public' )
-            && !$response->headers->hasCacheControlDirective( 'private' )
-            && !$response->headers->hasCacheControlDirective( 'no-store' )
-        ) {
+        if( $response instanceof Response && PageCache::cacheable( $response ) ) {
             foreach( $response->headers->getCookies() as $cookie ) {
                 $response->headers->removeCookie( $cookie->getName(), $cookie->getPath(), $cookie->getDomain() );
             }
@@ -110,7 +107,9 @@ class ServeCachedPage
                 $path ?? trim( $request->getPathInfo(), '/' ),
                 $domain,
                 $status,
-                $start
+                $start,
+                $response instanceof \Symfony\Component\HttpFoundation\Response
+                    ? (string) $response->headers->get( 'Content-Language' ) : '',
             );
         }
 
@@ -125,8 +124,9 @@ class ServeCachedPage
      * @param string $domain Requested domain, empty unless multi-domain routing is on
      * @param int $status HTTP status code of the response
      * @param int|float $start High-resolution start time from hrtime()
+     * @param string $lang Language of the page variant, empty if unknown
      */
-    protected function observe( string $path, string $domain, int $status, int|float $start ) : void
+    protected function observe( string $path, string $domain, int $status, int|float $start, string $lang = '' ) : void
     {
         Watch::observe(
             source: 'request',
@@ -135,6 +135,7 @@ class ServeCachedPage
             dimensions: [
                 'path' => $status === 200 ? '/' . $path : '*',
                 'domain' => $status === 200 ? $domain : '',
+                'lang' => $status === 200 ? $lang : '',
                 'status' => $status,
             ],
             sample: true,

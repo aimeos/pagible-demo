@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Görüntülemeler ve ziyaretler"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Görüntülemeler"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Ziyaretler"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Dönüşümler"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Ziyaret Süreleri (dakika)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Süre"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google Arama: Gösterimler ve Tıklamalar"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Gösterimler"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Tıklamalar"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google Arama: Tıklama oranı"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Yüzde"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Sayfa Görüntülemeleri"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Sayfa Ziyaretleri"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Ziyaret Süresi (dakika)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google Gösterimleri"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google Tıklamaları"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google tıklama oranı"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Gidiş dönüş süresi"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "İlk bayta kadar geçen süre"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "İlk zengin içerikli boyama"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "En büyük zengin içerikli boyama"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Sonraki boyamayla etkileşim"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kümülatif yerleşim kayması"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "İstatistikler alınırken hata oluştu"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Sayfa ölçümleri"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Günler"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Haftalık İçgörüler"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Yönlendiren kaynaklar"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Ülkeler"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Sayfa Hızı"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google Arama: Sorgular"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Yüzde"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Ölçümler"

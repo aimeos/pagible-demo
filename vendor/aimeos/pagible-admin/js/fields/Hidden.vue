@@ -1,18 +1,27 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
+import { fieldBase } from '../field'
+
 export default {
+  extends: fieldBase,
+
+  limits: false,
+
   props: {
-    modelValue: { type: String, default: '' },
-    config: { type: Object, default: () => {} },
-    assets: { type: Object, default: () => {} },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
+    modelValue: null
   },
 
-  created() {
-    if (this.modelValue !== this.config?.value) {
-      this.$emit('update:modelValue', this.config?.value)
+  watch: {
+    // also sets the value again if it's replaced afterwards, e.g. by reverting to an older snapshot.
+    // The value emitted comes back unchanged, so the watcher stops there
+    modelValue: {
+      immediate: true,
+      handler(value) {
+        if (this.config.value !== undefined && value !== this.config.value) {
+          this.$emit('update:modelValue', this.config.value)
+        }
+      }
     }
   }
 }

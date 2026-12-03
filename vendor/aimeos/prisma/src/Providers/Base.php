@@ -44,6 +44,15 @@ abstract class Base implements Provider
     /** @var array<string, array<string, mixed>> */
     protected const PROVIDER_TOOL_MAP = [];
 
+    /** Mime types of the output formats requested from providers */
+    private const FORMATS = [
+        'flac' => 'audio/flac', 'jpeg' => 'image/jpeg', 'jpg' => 'image/jpeg', 'mp3' => 'audio/mpeg',
+        'ogg' => 'audio/ogg', 'png' => 'image/png', 'wav' => 'audio/wav', 'webp' => 'image/webp',
+    ];
+
+    /** Maximum polling time of asynchronous jobs in seconds, 0 for no limit */
+    protected int $pollTimeout = 900;
+
 
     /**
      * Create a new provider instance with the given configuration.
@@ -89,18 +98,21 @@ abstract class Base implements Provider
      */
     public function has( string $method ) : bool
     {
+        // method names only, namespaced names would resolve to contracts of other types
+        if( !ctype_alpha( $method ) ) {
+            return false;
+        }
+
         $type = current( array_slice( explode( '\\', get_class( $this ) ), -2, 1 ) );
         $name = '\\Aimeos\\Prisma\\Contracts\\' . $type . '\\' . ucfirst( $method );
+        $shared = 'Aimeos\\Prisma\\Contracts\\' . ucfirst( $method );
 
-        if( !interface_exists( $name ) ) {
-            return false;
+        // Contracts\Provider is implemented by all providers and isn't a capability
+        if( !interface_exists( $name ) && strcasecmp( $shared, Provider::class ) !== 0 ) {
+            $name = $shared;
         }
 
-        if( !( $this instanceof $name ) ) {
-            return false;
-        }
-
-        return true;
+        return interface_exists( $name ) && $this instanceof $name;
     }
 
 
@@ -128,6 +140,43 @@ abstract class Base implements Provider
     protected function config( array $config, string $key, string $default = '' ) : string
     {
         return isset( $config[$key] ) && is_string( $config[$key] ) ? $config[$key] : $default;
+    }
+
+
+    /**
+     * Returns the mime type of an output format requested from the provider.
+     *
+     * Passed to addUrl() for result files, so their mime type doesn't need an extra request.
+     *
+     * @param mixed $format Output format from the request, e.g. "png" or "MP3"
+     * @return string|null Mime type or NULL if the format is unknown
+     */
+    protected function formatMime( mixed $format ) : ?string
+    {
+        return is_string( $format ) ? self::FORMATS[strtolower( $format )] ?? null : null;
+    }
+
+
+    /**
+     * Validates an opaque job ID passed to resume() or cancel() by the application.
+     *
+     * Job IDs are sent as a single path segment of the status URL and must be URL encoded by the
+     * caller, which is what keeps them inside that segment. Encoding leaves dots untouched though,
+     * so an ID of "." or ".." would still escape the endpoint when the URL is resolved and is
+     * rejected here along with an empty one. Providers whose job ID is a whole path or URL
+     * validate it against their allowed endpoints instead, see jobUrl().
+     *
+     * @param string $jobId Job ID returned by jobId() of a previous response
+     * @return string Validated job ID to be URL encoded by the caller
+     * @throws BadRequestException If the job ID is empty or consists of dots only
+     */
+    protected function jobId( string $jobId ) : string
+    {
+        if( $jobId === '' || trim( $jobId, '.' ) === '' ) {
+            throw new BadRequestException( 'Invalid job ID' );
+        }
+
+        return $jobId;
     }
 
 
@@ -272,6 +321,23 @@ abstract class Base implements Provider
 
 
     /**
+     * Sets the polling timeout from the "poll_timeout" configuration in seconds.
+     *
+     * @param array<string, mixed> $config Provider configuration
+     */
+    protected function pollTimeout( array $config ) : void
+    {
+        $value = $config['poll_timeout'] ?? null;
+
+        if( is_int( $value ) && $value >= 0 ) {
+            $this->pollTimeout = $value;
+        } elseif( is_string( $value ) && preg_match( '/^\d+$/D', $value ) ) {
+            $this->pollTimeout = (int) $value;
+        }
+    }
+
+
+    /**
      * Removes options with invalid values.
      *
      * @param array<string, mixed> $options Options to sanitize
@@ -288,5 +354,29 @@ abstract class Base implements Provider
         }
 
         return $options;
+    }
+
+
+    /**
+     * Returns the prompt for extracting the text of an image.
+     *
+     * @return string Prompt for the LLM
+     */
+    protected function extraction() : string
+    {
+        return 'Extract all visible text from the image. Return only the text in reading order.';
+    }
+
+
+    /**
+     * Returns the prompt for summarizing the content of a file.
+     *
+     * @param string|null $lang ISO language code the summary should be generated in
+     * @return string Prompt for the LLM
+     */
+    protected function summary( ?string $lang ) : string
+    {
+        return 'Summarize the content of the file in a few words in plain text format in the language of ISO code "'
+            . ( $lang ?? 'en' ) . '".';
     }
 }

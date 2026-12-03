@@ -1,0 +1,138 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Views"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr ""
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Days"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr ""
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr ""

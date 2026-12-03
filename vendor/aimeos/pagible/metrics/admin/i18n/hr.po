@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: hr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Pregledi i posjeti"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Pregledi"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Posjeti"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konverzije"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Trajanja posjeta (minute)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Trajanje"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google pretraživanje: prikazi i klikovi"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Prikazi"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klikovi"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google pretraživanje: Stopa klikova"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Postotak"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Pregledi stranice"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Posjeti stranici"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Trajanje posjeta (minute)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google prikazi"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google klikovi"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Stopa klikova na Googleu"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Vrijeme povratnog puta"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Vrijeme do prvog bajta"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Prvo iscrtavanje sadržaja"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Najveće iscrtavanje sadržaja"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interakcija do sljedećeg iscrtavanja"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulativni pomak rasporeda"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Pogreška pri dohvaćanju statistike"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Metrike stranice"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dani"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Tjedni pregled"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Izvori posjeta"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Zemlje"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Brzina stranice"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google pretraživanje: upiti"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Postotak"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metrike"

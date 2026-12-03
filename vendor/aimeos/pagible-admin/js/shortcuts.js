@@ -3,10 +3,9 @@
  */
 
 import { getCurrentInstance, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, shallowReactive } from 'vue'
-import { commands, isMac, routes } from './commands'
+import { commands, isMac } from './commands'
 import { useUserStore } from './stores'
-
-export { commands, hint, routes } from './commands'
+import { composing } from './utils'
 
 export const shortcuts = reactive({ palette: false, sheet: false })
 
@@ -24,11 +23,6 @@ const modKeys = Object.fromEntries(
     .flatMap(([name, cmd]) => cmd.key.map((key) => [(cmd.shift ? 'Shift+' : '') + key, name]))
 )
 
-// second key after "g" and the route it navigates to
-const routeKeys = Object.fromEntries(
-  Object.entries(routes).flatMap(([name, route]) => route.key.map((key) => [key, name]))
-)
-
 // action maps of the mounted views, the last one is the topmost view
 const views = shallowReactive([])
 
@@ -37,12 +31,15 @@ let leader = 0
 const LEADER_TIMEOUT = 1500
 
 let navigate = null
+let panels = () => []
 
 /**
- * Sets the function which navigates to a named route, e.g. (name) => router.push({ name })
+ * Sets the function which navigates to a named route, e.g. (name) => router.push({ name }), and
+ * the one returning the permitted panels with the "key" pressed after "g", e.g. panels() of routes.js
  */
-export function setNavigate(fn) {
+export function setNavigate(fn, list = () => []) {
   navigate = fn
+  panels = list
 }
 
 /**
@@ -109,6 +106,11 @@ export function has(name) {
   return !!views[views.length - 1]?.[name]
 }
 
+// Key of the event, lower case for printable characters so Shift doesn't change it
+function normKey(ev) {
+  return ev.key?.length === 1 ? ev.key.toLowerCase() : ev.key
+}
+
 /**
  * Returns the name of the command of the given scopes matching the key event
  * Auto-repeated keys and keys typed in input fields are ignored,
@@ -117,11 +119,11 @@ export function has(name) {
 export function command(ev, ...scopes) {
   const mod = ev.ctrlKey || ev.metaKey
 
-  if (ev.isComposing || ev.repeat || ev.altKey || editable(ev.target) || (!mod && ev.target?.tagName === 'BUTTON')) {
+  if (composing(ev) || ev.repeat || ev.altKey || editable(ev.target) || (!mod && ev.target?.tagName === 'BUTTON')) {
     return undefined
   }
 
-  const key = ev.key?.length === 1 ? ev.key.toLowerCase() : ev.key
+  const key = normKey(ev)
 
   return Object.keys(commands).find((name) => {
     const cmd = commands[name]
@@ -216,12 +218,12 @@ function confirm() {
 }
 
 export function keydown(e) {
-  if (e.isComposing) {
+  if (composing(e)) {
     return
   }
 
   if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-    const key = e.key?.length === 1 ? e.key.toLowerCase() : e.key
+    const key = normKey(e)
     const name = modKeys[(e.shiftKey ? 'Shift+' : '') + key]
 
     switch (name) {
@@ -247,28 +249,41 @@ export function keydown(e) {
     return
   }
 
-  if (Date.now() - leader < LEADER_TIMEOUT) {
-    leader = 0
+  // same keys if Caps Lock is on but Shift+letter isn't a single key shortcut
+  const key = normKey(e)
 
-    if (routeKeys[e.key] && useUserStore().can(routeKeys[e.key]) && !overlay() && navigate) {
-      e.preventDefault()
-      navigate(routeKeys[e.key])
-    }
+  if (e.shiftKey && key !== e.key) {
+    leader = 0
     return
   }
 
-  if (e.key === 'g' && !e.repeat && !overlay()) {
+  if (Date.now() - leader < LEADER_TIMEOUT) {
+    leader = 0
+
+    // second key after "g" navigates to the permitted panel
+    const panel = panels().find((item) => item.key === key)
+
+    if (panel && !overlay() && navigate) {
+      e.preventDefault()
+      navigate(panel.name)
+      return
+    }
+    // other keys are handled as single key shortcuts
+  }
+
+  if (key === 'g' && !e.repeat && !overlay()) {
     leader = Date.now()
     return
   }
 
-  if (commands.sheet.key.includes(e.key)) {
+  // closes the open sheet but doesn't open it on top of a menu or dialog
+  if (commands.sheet.key.includes(key) && (shortcuts.sheet || !overlay())) {
     e.preventDefault()
     globals.sheet()
     return
   }
 
-  if (actionKeys[e.key] && !e.repeat && !overlay() && trigger(actionKeys[e.key])) {
+  if (actionKeys[key] && !e.repeat && !overlay() && trigger(actionKeys[key])) {
     e.preventDefault()
   }
 }

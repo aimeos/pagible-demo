@@ -3,7 +3,8 @@
 <script>
 import gql from 'graphql-tag'
 import { mdiAccountPlus, mdiDatabaseArrowDown, mdiMagnify } from '@mdi/js'
-import { apolloClient } from '../graphql'
+import { CUSTOM_ROLE, roleDrafts } from '../roledrafts'
+import { MAX_FIELD_LENGTH } from '../rules'
 import { useMessageStore, useUserStore } from '../stores'
 
 const USER_DATA = gql`
@@ -12,6 +13,7 @@ const USER_DATA = gql`
     email
     access @include(if: $withAccess)
     permissions @include(if: $withPermissions)
+    langs @include(if: $withPermissions)
   }
 `
 
@@ -21,27 +23,6 @@ const FETCH_USER = gql`
     cmsUser(email: $email) {
       ...CmsUserDataFields
     }
-  }
-`
-
-const FETCH_PERMISSIONS = gql`
-  query {
-    permissions {
-      roles
-      permissions
-    }
-  }
-`
-
-const SET_USER_ACCESS = gql`
-  mutation ($id: ID!, $access: [String!]!) {
-    assignments: setUserAccess(id: $id, access: $access)
-  }
-`
-
-const SET_USER_PERMISSIONS = gql`
-  mutation ($id: ID!, $permissions: [String!]!) {
-    assignments: setUserPermissions(id: $id, permissions: $permissions)
   }
 `
 
@@ -55,7 +36,7 @@ const CREATE_USER = gql`
 `
 
 export default {
-  name: 'AccessUsers',
+  mixins: [roleDrafts],
 
   props: {
     roles: { type: Array, default: () => [] },
@@ -63,12 +44,11 @@ export default {
   },
 
   setup() {
-    const messages = useMessageStore()
-    const user = useUserStore()
-
     return {
-      messages,
-      user,
+      messages: useMessageStore(),
+      user: useUserStore(),
+      CUSTOM_ROLE,
+      MAX_FIELD_LENGTH,
       mdiAccountPlus,
       mdiDatabaseArrowDown,
       mdiMagnify
@@ -79,27 +59,12 @@ export default {
     return {
       creating: false,
       email: '',
-      loadingPermissions: false,
       loadingUser: false,
-      customRoleValue: '__cms_role_custom__',
-      backendRoleDraft: [],
-      frontendRoleDraft: [],
-      permissionOptions: { roles: [], permissions: [] },
-      result: undefined,
-      savingAccess: false,
-      savingPermissions: false
+      result: undefined
     }
   },
 
   computed: {
-    accessItems() {
-      return [...new Set([...(this.result?.access || []), ...this.roles])].sort()
-    },
-
-    canAccess() {
-      return this.user.can('user:access')
-    },
-
     canCreate() {
       return this.user.can('user:create')
     },
@@ -108,294 +73,61 @@ export default {
       return this.canAccess || this.canPermission
     },
 
-    canPermission() {
-      return this.user.can('user:permission')
-    },
-
     emailValid() {
       return (
-        this.searchEmail.length <= 255 && /^[^\s@]+@[^\s@]+$/.test(this.searchEmail)
+        this.searchEmail.length <= MAX_FIELD_LENGTH && /^[^\s@]+@[^\s@]+$/.test(this.searchEmail)
       )
-    },
-
-    assignedPermissionRoles() {
-      return [...new Set((this.result?.permissions || []).filter((entry) => this.isRole(entry)))]
-    },
-
-    isBackendPermissionCustom() {
-      if (!this.result?.permissions?.length) return false
-
-      const known = new Set(this.permissionOptions.roles || [])
-
-      return (this.result.permissions || []).some((entry) => {
-        if (!this.isRole(entry)) {
-          return true
-        }
-
-        return !known.has(entry)
-      })
-    },
-
-    permissionRoleItems() {
-      const options = [...this.permissionOptions.roles].sort()
-      const items = [...new Set([...options, ...this.assignedPermissionRoles])]
-
-      if (this.isBackendPermissionCustom) {
-        items.push(this.customRoleValue)
-      }
-
-      return items
-    },
-
-    permissionRole() {
-      if (this.isBackendPermissionCustom) {
-        return [this.customRoleValue]
-      }
-
-      return this.assignedPermissionRoles
     },
 
     searchEmail() {
       return this.email?.trim().toLocaleLowerCase() || ''
-    },
-
-    hasFrontendRoleChanges() {
-      return !this.selectionEqual(this.frontendRoleDraft, this.result?.access || [])
-    },
-
-    hasBackendRoleChanges() {
-      return !this.selectionEqual(this.backendRoleDraft, this.permissionRole)
-    },
-
-    isCurrentUser() {
-      const userEmail = (this.user.me?.email || '').trim().toLocaleLowerCase()
-      const resultEmail = (this.result?.email || '').trim().toLocaleLowerCase()
-
-      return !!userEmail && !!resultEmail && userEmail === resultEmail
-    },
-
-    canSaveRoleChanges() {
-      return (this.canAccess && this.hasFrontendRoleChanges) || (this.canPermission && this.hasBackendRoleChanges)
-    },
-
-    savingRoleChanges() {
-      return this.savingAccess || this.savingPermissions
     }
   },
 
-  mounted() {
-    if (this.canPermission) this.loadPermissions()
-  },
-
   methods: {
-    async change(field, values, mutation) {
-      const saving = field === 'access' ? 'savingAccess' : 'savingPermissions'
-      if (!this.result || this[saving]) return
-
-      const email = this.result.email
-      const id = this.result.id
-      const current = new Set(this.result[field] || [])
-      const assignments = [...new Set(Array.isArray(values) ? values : [])]
-
-      if (
-        assignments.length === current.size &&
-        assignments.every((value) => current.has(value))
-      ) {
-        return
-      }
-
-      this[saving] = true
-
-      try {
-        const response = await apolloClient.mutate({
-          mutation,
-          variables: { id, [field]: assignments }
-        })
-
-        if (email === this.searchEmail) {
-          this.result = { ...this.result, [field]: response.data.assignments }
-
-          if (field === 'access') {
-            this.messages.add(this.$gettext('Access roles updated'), 'success')
-            this.syncFrontendRoleDraft()
-          } else {
-            this.syncBackendRoleDraft()
-          }
-        }
-      } catch (error) {
-        if (email === this.searchEmail) {
-          const message =
-            field === 'access'
-              ? this.$gettext('Error updating access roles')
-              : this.$gettext('Error updating CMS permissions')
-
-          this.messages.add(message + ':\n' + error, 'error')
-        }
-      } finally {
-        this[saving] = false
-      }
-    },
-
-    syncBackendRoleDraft() {
-      this.backendRoleDraft = this.permissionRole
-    },
-
-    syncFrontendRoleDraft() {
-      this.frontendRoleDraft = [...new Set(this.result?.access || [])]
-    },
-
-    syncRoleDrafts() {
-      this.syncFrontendRoleDraft()
-      this.syncBackendRoleDraft()
-    },
-
-    selectionEqual(a, b) {
-      const left = [...new Set((a || []).filter((v) => v !== undefined))].sort()
-      const right = [...new Set((b || []).filter((v) => v !== undefined))].sort()
-
-      return left.length === right.length && left.every((value, index) => value === right[index])
-    },
-
-    changeAccess(values) {
-      return this.change('access', values, SET_USER_ACCESS)
-    },
-
-    changePermissions(values) {
-      return this.change('permissions', values, SET_USER_PERMISSIONS)
-    },
-
-    async applyRoleChanges() {
-      const promises = []
-
-      if (this.canAccess && this.hasFrontendRoleChanges) {
-        promises.push(this.changeAccess(this.frontendRoleDraft))
-      }
-
-      if (this.canPermission && this.hasBackendRoleChanges) {
-        promises.push(this.changePermissionRole(this.backendRoleDraft))
-      }
-
-      if (!promises.length) {
-        return
-      }
-
-      await Promise.all(promises)
-    },
-
-    changePermissionRole(roles) {
-      if (!this.result || this.savingPermissions) return
-
-      const remaining = (this.result.permissions || []).filter((entry) =>
-        !this.isRole(entry) || !this.permissionOptions.roles.includes(entry)
-      )
-      const selected = (roles || []).filter((value) => value !== this.customRoleValue)
-      const assignments = new Set([...remaining, ...selected])
-
-      this.changePermissions([...assignments])
-    },
-
-    changePermissionRoleDraft(roles) {
-      this.backendRoleDraft = [...new Set(Array.isArray(roles) ? roles : [])]
-    },
-
-    changeAccessDraft(values) {
-      this.frontendRoleDraft = [...new Set(Array.isArray(values) ? values : [])]
-    },
-
-    isRole(entry) {
-      return typeof entry === 'string' && !entry.startsWith('!') && !entry.includes(':')
-    },
-
     async createUser() {
+      if (!this.canCreate) return this.messages.denied()
+
+      if (await this.request('creating', CREATE_USER, 'createUser', this.$gettext('Error creating user'))) {
+        this.messages.add(this.$gettext('User created'), 'success')
+      }
+    },
+
+    async request(flag, doc, key, msg, query = false) {
       const email = this.searchEmail
-      if (!this.canCreate || !this.emailValid || this.creating || this.loadingUser) return
+      if (!this.emailValid || this.creating || this.loadingUser) return false
 
-      this.creating = true
+      this[flag] = true
+
+      if (query) {
+        this.result = undefined
+      }
 
       try {
-        const response = await apolloClient.mutate({
-          mutation: CREATE_USER,
-          variables: {
-            email,
-            withAccess: this.canAccess,
-            withPermissions: this.canPermission
-          }
-        })
+        const variables = { email, withAccess: this.canAccess, withPermissions: this.canPermission }
+        const response = query
+          ? await this.$apollo.query({ query: doc, variables, fetchPolicy: 'no-cache' })
+          : await this.$apollo.mutate({ mutation: doc, variables })
 
         if (email === this.searchEmail) {
-          this.messages.add(this.$gettext('User created'), 'success')
-          this.result = response.data.createUser
-          this.syncRoleDrafts()
+          this.result = response.data[key]
+          this.sync()
+          return true
         }
       } catch (error) {
         if (email === this.searchEmail) {
-          this.messages.add(this.$gettext('Error creating user') + ':\n' + error, 'error')
+          this.messages.error(msg, error)
         }
       } finally {
-        this.creating = false
+        this[flag] = false
       }
+
+      return false
     },
 
-    emailChanged() {
-      this.result = undefined
-    },
-
-    async loadPermissions() {
-      if (this.loadingPermissions) return
-
-      this.loadingPermissions = true
-
-      try {
-        const response = await apolloClient.query({
-          query: FETCH_PERMISSIONS,
-          fetchPolicy: 'network-only'
-        })
-
-        this.permissionOptions = response.data.permissions
-        this.syncBackendRoleDraft()
-      } catch (error) {
-        this.messages.add(this.$gettext('Error fetching access roles') + ':\n' + error, 'error')
-      } finally {
-        this.loadingPermissions = false
-      }
-    },
-
-    async search() {
-      const email = this.searchEmail
-      if (!this.canManage || !this.emailValid || this.loadingUser || this.creating) return
-
-      this.loadingUser = true
-      this.result = undefined
-
-      try {
-        const response = await apolloClient.query({
-          query: FETCH_USER,
-          variables: {
-            email,
-            withAccess: this.canAccess,
-            withPermissions: this.canPermission
-          },
-          fetchPolicy: 'no-cache'
-        })
-
-        if (email === this.searchEmail) {
-          this.result = response.data.cmsUser
-          this.syncRoleDrafts()
-        }
-      } catch (error) {
-        if (email === this.searchEmail) {
-          this.messages.add(this.$gettext('Error fetching user access roles') + ':\n' + error, 'error')
-        }
-      } finally {
-        this.loadingUser = false
-      }
-    },
-
-    clearEmail() {
-      this.email = ''
-      this.emailChanged()
-    },
-
+    search() {
+      return this.canManage && this.request('loadingUser', FETCH_USER, 'cmsUser', this.$gettext('Error fetching user access roles'), true)
+    }
   }
 }
 </script>
@@ -423,11 +155,11 @@ export default {
           v-model="email"
           :label="$gettext('Email address')"
           variant="underlined"
-          :maxlength="255"
+          :maxlength="MAX_FIELD_LENGTH"
           hide-details
-          :disabled="loadingUser || creating"
+          :readonly="loadingUser || creating"
           clearable
-          @update:model-value="emailChanged"
+          @update:model-value="result = undefined"
           @keydown.enter.prevent="search()"
           type="email"
           :aria-label="$gettext('Search user by email')"
@@ -450,7 +182,7 @@ export default {
 
       <div class="layout">
         <v-btn
-          v-if="canAccess || canPermission"
+          v-if="canManage"
           class="btn-save"
           color="primary"
           variant="tonal"
@@ -480,7 +212,7 @@ export default {
           :items="accessItems"
           :loading="rolesLoading || savingAccess"
           :disabled="savingAccess"
-          :label="$gettext('Assigned frontend roles') + ' ‒ ' + $gettext('Roles granting access to restricted pages')"
+          :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Assigned frontend roles'), hint: $gettext('Roles granting access to restricted pages') })"
           variant="underlined"
           multiple
           chips
@@ -488,7 +220,7 @@ export default {
           clearable
           hide-selected
           hide-details="auto"
-          @update:model-value="changeAccessDraft"
+          @update:model-value="draft('frontendRoleDraft', $event)"
         />
       </section>
 
@@ -497,20 +229,49 @@ export default {
 
         <v-autocomplete
           class="assigned"
-          :item-title="value => value === customRoleValue ? $gettext('Custom') : value"
+          :item-title="value => value === CUSTOM_ROLE ? $gettext('Custom') : value"
           :item-value="(value) => value"
           :model-value="backendRoleDraft"
           :items="permissionRoleItems"
           :loading="savingPermissions"
-          :disabled="savingPermissions || isCurrentUser"
-          :label="$gettext('Available roles') + ' ‒ ' + $gettext('Roles defining what the user can do in the admin panel')"
+          :disabled="savingPermissions || isCurrentUser || !canRoles"
+          :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Available roles'), hint: $gettext('Roles defining what the user can do in the admin panel') })"
           variant="underlined"
           multiple
           chips
           closable-chips
           clearable
           hide-details="auto"
-          @update:model-value="changePermissionRoleDraft"
+          @update:model-value="draft('backendRoleDraft', $event)"
+        />
+      </section>
+
+      <section v-if="canPermission" class="assignment assigned-langs">
+        <h3 class="assignment-title">{{ $gettext('Writable languages') }}</h3>
+
+        <v-select
+          class="langs-mode"
+          v-model="langsMode"
+          :items="langsModes"
+          :disabled="savingPermissions || isCurrentUser || !canLangs"
+          :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Writable languages'), hint: $gettext('Languages of the pages, elements and files the user can change') })"
+          variant="underlined"
+          hide-details="auto"
+        />
+
+        <v-autocomplete
+          v-if="langsMode === 'some'"
+          class="assigned langs-selected"
+          v-model="langsDraft"
+          :items="langsItems"
+          :disabled="savingPermissions || isCurrentUser || !canLangs"
+          :label="$gettext('Selected languages')"
+          variant="underlined"
+          multiple
+          chips
+          closable-chips
+          clearable
+          hide-details="auto"
         />
       </section>
     </div>
@@ -542,7 +303,6 @@ export default {
 }
 
 .found-email {
-  font-family: monospace;
   font-size: 18px;
   margin: 0;
   word-break: break-word;
@@ -561,12 +321,12 @@ export default {
   font-family: monospace;
 }
 
-:global(.assigned-permissions input[role='combobox']) {
+.assigned-permissions :deep(input[role='combobox']) {
   pointer-events: auto !important;
 }
 
 .assigned {
-  min-width: 20rem;
+  min-width: min(20rem, 100%);
 }
 
 .notfound {

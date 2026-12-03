@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
+  <title id="title">Brass Hour logo</title>
+  <desc id="desc">Brass Art Deco diamond with a cocktail glass beside the Brass Hour wordmark</desc>
+  <path d="M38 6l32 34-32 34L6 40z" fill="none" stroke="#C9A45C" stroke-width="2"/>
+  <path d="M38 13l25 27-25 27-25-27z" fill="none" stroke="#C9A45C" stroke-width="0.75"/>
+  <path d="M26 30h24L38 43z" fill="#C9A45C"/>
+  <path d="M38 43v11M32 54h12" stroke="#C9A45C" stroke-width="2" stroke-linecap="round"/>
+  <text x="84" y="46" fill="#EDE4D3" font-family="Didot, 'Bodoni 72', 'Bodoni MT', 'Iowan Old Style', Georgia, serif" font-size="30" letter-spacing="6">BRASS HOUR</text>
+  <text x="86" y="65" fill="#C9A45C" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" letter-spacing="4.5">COCKTAIL BAR · HAMBURG</text>
+</svg>

@@ -3,6 +3,7 @@
 namespace Aimeos\Prisma\Providers\Video;
 
 use Aimeos\Prisma\Concerns\GeneratesVideo;
+use Aimeos\Prisma\Contracts\Resume;
 use Aimeos\Prisma\Contracts\Video\Imagine;
 use Aimeos\Prisma\Contracts\Video\Repaint;
 use Aimeos\Prisma\Contracts\Video\Uncrop;
@@ -13,7 +14,7 @@ use Aimeos\Prisma\Providers\Base;
 use Aimeos\Prisma\Responses\FileResponse;
 
 
-class Luma extends Base implements Imagine, Repaint, Uncrop
+class Luma extends Base implements Imagine, Repaint, Resume, Uncrop
 {
     use GeneratesVideo;
 
@@ -43,6 +44,14 @@ class Luma extends Base implements Imagine, Repaint, Uncrop
     }
 
 
+    public function resume( string $jobId ) : FileResponse
+    {
+        $jobId = $this->jobId( $jobId );
+
+        return $this->asyncResponse( $this->poll( $jobId ), 5, jobId: $jobId );
+    }
+
+
     public function uncrop( Video $video, string $prompt, float $top, float $right, float $bottom, float $left, array $options = [] ) : FileResponse
     {
         return $this->submit( $this->uncropRequest( $video, $prompt, $top, $right, $bottom, $left, $options ) );
@@ -60,17 +69,17 @@ class Luma extends Base implements Imagine, Repaint, Uncrop
         $response = $this->client()->post( 'generations', [
             'json' => $request,
         ] );
-        $this->validateVideoResponse( $response );
+        $this->validate( $response );
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
         $id = $data['id'] ?? null;
 
         if( !is_string( $id ) || $id === '' ) {
-            $this->videoFailed( is_string( $data['failure_reason'] ?? null ) ? $data['failure_reason'] : null );
+            $this->videoFailed( $data['failure_reason'] ?? null );
         }
 
-        return FileResponse::fromAsync( $this->poll( $id ), 5 );
+        return $this->resume( $id );
     }
 
 
@@ -231,14 +240,15 @@ class Luma extends Base implements Imagine, Repaint, Uncrop
     {
         return function( FileResponse $result ) use ( $id ) : bool {
             $response = $this->client()->get( 'generations/' . rawurlencode( $id ) );
-            $this->validateVideoResponse( $response );
+            $this->validate( $response );
 
             /** @var array<string, mixed> $data */
             $data = $this->fromJson( $response );
+            $result->withMeta( $data );
             $state = $data['state'] ?? null;
 
             if( $state === 'failed' ) {
-                $this->videoFailed( is_string( $data['failure_reason'] ?? null ) ? $data['failure_reason'] : null );
+                $this->videoFailed( $data['failure_reason'] ?? null );
             }
 
             if( $state !== 'completed' ) {
@@ -246,10 +256,10 @@ class Luma extends Base implements Imagine, Repaint, Uncrop
             }
 
             foreach( is_array( $data['output'] ?? null ) ? $data['output'] : [] as $output ) {
-                $url = is_array( $output ) && $output['type'] === 'video' ? ( $output['url'] ?? null ) : null;
+                $url = is_array( $output ) && ( $output['type'] ?? null ) === 'video' ? ( $output['url'] ?? null ) : null;
 
                 if( is_string( $url ) && $url !== '' ) {
-                    $result->add( Video::fromUrl( $url, 'video/mp4' ) );
+                    $result->addUrl( $url, Video::class, 'video/mp4' );
                 }
             }
 
@@ -257,7 +267,6 @@ class Luma extends Base implements Imagine, Repaint, Uncrop
                 $this->videoFailed();
             }
 
-            $result->withMeta( $data );
             return true;
         };
     }

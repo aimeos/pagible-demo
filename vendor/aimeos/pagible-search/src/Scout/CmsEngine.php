@@ -2,15 +2,21 @@
 
 namespace Aimeos\Cms\Scout;
 
+use Aimeos\Cms\Contracts\SearchesFields;
 use Aimeos\Cms\DB;
-use Aimeos\Cms\Scout as ScoutHelper;
+use Aimeos\Cms\Scout;
+use Aimeos\Cms\Models\Base;
+use Aimeos\Cms\Models\PageView;
+use Aimeos\Cms\Query\PageBuilder;
+use Aimeos\Cms\Query\SearchQuery;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\LazyCollection;
 use Laravel\Scout\Builder;
 use Laravel\Scout\Engines\Engine;
 use Laravel\Scout\Contracts\PaginatesEloquentModelsUsingDatabase;
 
 
-class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
+class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase, SearchesFields
 {
     /**
      * Character ranges for scripts without word boundaries: Thai, Hangul (Jamo + syllables),
@@ -44,14 +50,14 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
     /**
      * Remove the given model from the index.
      *
-     * @param  \Illuminate\Database\Eloquent\Collection<int, \Aimeos\Cms\Models\Element|\Aimeos\Cms\Models\File|\Aimeos\Cms\Models\Page>  $models
+     * @param  \Illuminate\Database\Eloquent\Collection<int, \Aimeos\Cms\Models\Element|\Aimeos\Cms\Models\File|\Aimeos\Cms\Models\PageView>  $models
      * @return void
      */
     public function delete( $models )
     {
         foreach( $models->groupBy( fn( $m ) => get_class( $m ) ) as $type => $group )
         {
-            $this->indexQuery( $group, $type )?->delete();
+            $this->indexQuery( $group, $type )->delete();
         }
     }
 
@@ -151,7 +157,30 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
     public function paginateUsingDatabase( Builder $builder, $perPage, $pageName, $page )
     {
         $query = $this->buildSearchQuery( $builder );
-        return $query->paginate( $perPage, $this->paginateColumns( $query ), $pageName, $page );
+        $columns = $this->paginateColumns( $query );
+
+        // counting all pages matching variant columns or the search requires the joins of the language fallback
+        if( ( $base = $query->toBase() ) instanceof PageBuilder && !$base->countable() )
+        {
+            $result = $query->simplePaginate( $perPage, $columns, $pageName, $page );
+            $total = ( $result->currentPage() - 1 ) * $result->perPage() + $result->count() + (int) $result->hasMorePages();
+
+            return new LengthAwarePaginator( $result->items(), $total, $result->perPage(), $result->currentPage(), $result->getOptions() );
+        }
+
+        return $query->paginate( $perPage, $columns, $pageName, $page );
+    }
+
+
+    /**
+     * Searches the draft content of the latest versions if the "draft" field is passed.
+     *
+     * @param Builder<\Illuminate\Database\Eloquent\Model> $builder Scout search builder
+     * @param array<string> $fields Searchable fields like "content" or "draft"
+     */
+    public function searchFields( Builder $builder, array $fields ) : void
+    {
+        $builder->where( 'latest', in_array( 'draft', $fields ) );
     }
 
 
@@ -204,7 +233,7 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
     /**
      * Update the given model in the index.
      *
-     * @param  \Illuminate\Database\Eloquent\Collection<int, \Aimeos\Cms\Models\Element|\Aimeos\Cms\Models\File|\Aimeos\Cms\Models\Page>  $models
+     * @param  \Illuminate\Database\Eloquent\Collection<int, \Aimeos\Cms\Models\Element|\Aimeos\Cms\Models\File|\Aimeos\Cms\Models\PageView>  $models
      * @return void
      */
     public function update( $models )
@@ -213,14 +242,10 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
 
         foreach( $models->groupBy( fn( $m ) => get_class( $m ) ) as $type => $group )
         {
-            $db = $group->first()?->getConnection();
-
-            if( !$db ) {
-                continue;
-            }
+            $db = $group->firstOrFail()->getConnection();
 
             $db->transaction( function() use ( $db, $group, $type, $tenant ) {
-                $this->indexQuery( $group, $type )?->delete();
+                $this->indexQuery( $group, $type )->delete();
 
                 $rows = [];
 
@@ -231,7 +256,12 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
                     }
 
                     $array = $model->toSearchableArray();
-                    $common = ['indexable_id' => $model->getScoutKey(), 'indexable_type' => $type, 'tenant_id' => $tenant];
+                    $common = [
+                        'indexable_id' => $model->getScoutKey(),
+                        'indexable_type' => $type,
+                        'tenant_id' => $tenant,
+                        'indexable_lang' => $model instanceof PageView ? $model->lang : null,
+                    ];
 
                     if( !empty( $array['draft'] ) ) {
                         $rows[] = ['latest' => true, 'content' => $array['draft']] + $common;
@@ -261,19 +291,21 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
         $modelTable = $builder->model->getTable();
         $isDraft = false;
         $query = $builder->model->newQuery();
+        $scope = \Illuminate\Database\Eloquent\SoftDeletingScope::class;
+        $softDeleted = false;
 
         // Pre-pass: detect draft mode and apply trashed scope side effects
         foreach( $builder->wheres as $key => $where )
         {
-            $field = $where['field'] ?? $key;
-            $value = is_array( $where ) && array_key_exists( 'value', $where ) ? $where['value'] : $where;
+            $field = SearchQuery::field( $where, $key );
+            $value = SearchQuery::value( $where );
 
             if( $field === 'latest' && $value == true ) {
                 $isDraft = true;
             }
 
             if( $field === '__soft_deleted' ) {
-                $scope = \Illuminate\Database\Eloquent\SoftDeletingScope::class;
+                $softDeleted = true;
 
                 if( $value === null ) {
                     $query->withoutGlobalScope( $scope );
@@ -284,6 +316,15 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
             }
         }
 
+        // withTrashed() removes the soft delete filter, like the collection engine, trashed items are included then
+        if( !$softDeleted && Scout::keepsTrashed() ) {
+            $query->withoutGlobalScope( $scope );
+        }
+
+        // Pages are indexed per variant, a language filter selects the variants of that language
+        SearchQuery::variants( $query, $builder );
+        SearchQuery::columns( $query, $builder );
+
         // Join cms_index for full-text search
         if( !empty( $builder->query ) ) {
             $this->joinSearchIndex( $query, $builder, $modelTable );
@@ -293,7 +334,7 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
         if( $builder->callback ) {
             call_user_func( $builder->callback, $query, $builder, $builder->query );
         } else {
-            ScoutHelper::apply( $query, $builder, $isDraft );
+            SearchQuery::apply( $query, $builder, $isDraft );
         }
 
         if( !is_null( $builder->queryCallback ) ) {
@@ -305,7 +346,7 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
             $driver = $builder->model->getConnection()->getDriverName();
 
             foreach( $builder->orders as $order ) {
-                // In non-callback mode Scout::apply() already qualified the column.
+                // In non-callback mode SearchQuery::apply() already qualified the column.
                 $col = $builder->callback
                     ? ( DB::qualify( $order['column'], $modelTable, $isDraft, $driver ) ?? $order['column'] )
                     : $order['column'];
@@ -336,18 +377,12 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
      * @template T of \Illuminate\Database\Eloquent\Model
      * @param  \Illuminate\Support\Collection<int, T>  $group
      * @param  string  $type Model class name
-     * @return \Illuminate\Database\Query\Builder|null
+     * @return \Illuminate\Database\Query\Builder
      */
     protected function indexQuery( $group, string $type )
     {
-        $db = $group->first()?->getConnection();
-
-        if( !$db ) {
-            return null;
-        }
-
-        return $db->table( 'cms_index' )
-            ->whereIn( 'indexable_id', $group->pluck( 'id' )->all() )
+        return $group->firstOrFail()->getConnection()->table( 'cms_index' )
+            ->whereIn( 'indexable_id', $group->map( fn( $model ) => $model instanceof Base ? $model->getScoutKey() : $model->getKey() )->all() )
             ->where( 'indexable_type', $type )
             ->where( 'tenant_id', \Aimeos\Cms\Tenancy::value() );
     }
@@ -369,15 +404,22 @@ class CmsEngine extends Engine implements PaginatesEloquentModelsUsingDatabase
             $query->select( "{$modelTable}.*" );
         }
 
-        $query->join( 'cms_index', 'cms_index.indexable_id', '=', "{$modelTable}.id" )
+        $key = $builder->model instanceof Base ? $builder->model->getScoutKeyName() : $builder->model->getKeyName();
+
+        $query->join( 'cms_index', 'cms_index.indexable_id', '=', $modelTable . '.' . $key )
             ->where( 'cms_index.indexable_type', get_class( $builder->model ) )
             ->where( 'cms_index.tenant_id', \Aimeos\Cms\Tenancy::value() );
 
         foreach( $builder->wheres as $key => $where )
         {
-            if( ( $where['field'] ?? $key ) == 'latest' ) {
+            if( SearchQuery::field( $where, $key ) == 'latest' ) {
                 $query->where( 'cms_index.latest', $where['operator'] ?? '=', $where['value'] ?? $where );
             }
+        }
+
+        // variants of other languages are skipped before joining the pages, not for language fallbacks
+        if( $builder->model instanceof PageView && ( $lang = SearchQuery::language( $builder ) ) !== null ) {
+            $query->where( 'cms_index.indexable_lang', $lang );
         }
 
         // Scripts without word boundaries (CJK, Thai) tokenize as one FTS token, making interior

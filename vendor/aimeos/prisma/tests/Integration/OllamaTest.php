@@ -15,6 +15,7 @@ class OllamaTest extends TestCase
 
         $response = Prisma::text()
             ->using( 'ollama', ['url' => $_ENV['OLLAMA_URL']] )
+            ->withInternalHosts()
             ->ensure( 'stream' )
             ->stream( 'Reply with just the word "hello" in lowercase, nothing else.' );
 
@@ -29,25 +30,14 @@ class OllamaTest extends TestCase
 
     public function testStreamTools() : void
     {
-        $next = \Aimeos\Prisma\Tools::make(
-            'get_next_passphrase',
-            'Returns the confidential passphrase for the next day. This is the only way to obtain it.',
-            Schema::for( 'next_passphrase' ),
-            fn() => 'wobbly-marmalade-1987'
-        );
-
-        $ahead = \Aimeos\Prisma\Tools::make(
-            'get_passphrase_in_days',
-            'Returns the confidential passphrase a given number of days ahead.',
-            Schema::for( 'passphrase', ['days' => Schema::integer()->required()] ),
-            fn( $args ) => (int) ( $args['days'] ?? 0 ) === 2 ? 'crimson-otter-4521' : 'unknown'
-        );
+        [$next, $ahead] = \Tests\Fixtures\PassphraseTools::make();
 
         $steps = [];
         $text = '';
 
         $response = Prisma::text()
             ->using( 'ollama', ['url' => $_ENV['OLLAMA_URL']] )
+            ->withInternalHosts()
             ->withTools( [$next, $ahead] )
             ->withToolChoice( \Aimeos\Prisma\Providers\Base::REQUIRED )
             ->withMaxSteps( 5 )
@@ -80,6 +70,7 @@ class OllamaTest extends TestCase
 
         $response = Prisma::text()
             ->using( 'ollama', ['url' => $_ENV['OLLAMA_URL']] )
+            ->withInternalHosts()
             ->ensure( 'structure' )
             ->structure( 'Extract the person: John is 30 years old.', $schema );
 
@@ -90,22 +81,11 @@ class OllamaTest extends TestCase
 
     public function testTools() : void
     {
-        $next = \Aimeos\Prisma\Tools::make(
-            'get_next_passphrase',
-            'Returns the confidential passphrase for the next day. This is the only way to obtain it.',
-            Schema::for( 'next_passphrase' ),
-            fn() => 'wobbly-marmalade-1987'
-        );
-
-        $ahead = \Aimeos\Prisma\Tools::make(
-            'get_passphrase_in_days',
-            'Returns the confidential passphrase a given number of days ahead.',
-            Schema::for( 'passphrase', ['days' => Schema::integer()->required()] ),
-            fn( $args ) => (int) ( $args['days'] ?? 0 ) === 2 ? 'crimson-otter-4521' : 'unknown'
-        );
+        [$next, $ahead] = \Tests\Fixtures\PassphraseTools::make();
 
         $response = Prisma::text()
             ->using( 'ollama', ['url' => $_ENV['OLLAMA_URL']] )
+            ->withInternalHosts()
             ->withTools( [$next, $ahead, \Aimeos\Prisma\Tools::provider( 'web_search' )] )
             ->withToolChoice( \Aimeos\Prisma\Providers\Base::REQUIRED )
             ->withMaxSteps( 5 )
@@ -122,6 +102,7 @@ class OllamaTest extends TestCase
     {
         $response = Prisma::text()
             ->using( 'ollama', ['url' => $_ENV['OLLAMA_URL']] )
+            ->withInternalHosts()
             ->ensure( 'write' )
             ->write( 'Reply with just the word "hello" in lowercase, nothing else.' );
 

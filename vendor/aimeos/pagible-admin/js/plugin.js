@@ -18,6 +18,7 @@ import {
   VCol,
   VCombobox,
   VContainer,
+  VDataTable,
   VDialog,
   VDivider,
   VFileInput,
@@ -75,6 +76,7 @@ export const pluginComponents = Object.freeze({
   VCol,
   VCombobox,
   VContainer,
+  VDataTable,
   VDialog,
   VDivider,
   VFileInput,
@@ -115,11 +117,12 @@ export const pluginComponents = Object.freeze({
 })
 
 /**
- * Adds the lazy host-owned UI surface to an external plugin component.
+ * Registers the host-owned UI surface globally, so external plugin components and all their children can use it
  */
-export function pluginUi(component) {
-  return {
-    ...component,
-    components: { ...component.components, ...pluginComponents }
+export default {
+  install(app) {
+    for (const [name, component] of Object.entries(pluginComponents)) {
+      app.component(name, component)
+    }
   }
 }

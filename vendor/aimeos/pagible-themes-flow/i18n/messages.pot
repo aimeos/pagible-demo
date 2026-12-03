@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "flow::business"
+msgstr ""
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Plumber"
+msgstr ""
+
+#. config.business.emergency
+#: schema.json
+msgctxt "fn"
+msgid "24/7 service"
+msgstr ""
+
+#. config.business.emergency
+#: schema.json
+msgctxt "fh"
+msgid "Emergency service is available around the clock"
+msgstr ""
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "flow::theme"
+msgstr ""

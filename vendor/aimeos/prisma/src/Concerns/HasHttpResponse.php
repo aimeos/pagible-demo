@@ -10,6 +10,9 @@ use Psr\Http\Message\ResponseInterface;
  */
 trait HasHttpResponse
 {
+    /** Maximum length of the media type in error messages */
+    private const MEDIA_TYPE_LENGTH = 100;
+
     /** Maximum bytes read for a single provider response, streamed or not, before it is rejected (64 MiB). */
     private int $maxResponseSize = 67108864;
 
@@ -24,7 +27,7 @@ trait HasHttpResponse
      * multi-turn conversation.
      *
      * @param int $bytes Maximum bytes per response (minimum 1)
-     * @return self
+     * @return self Same instance for fluent chaining
      */
     public function withMaxResponseSize( int $bytes ) : self
     {
@@ -34,17 +37,74 @@ trait HasHttpResponse
 
 
     /**
+     * Decodes the body of a failed response into an array.
+     *
+     * Error bodies are not guaranteed to be JSON: gateways and proxies in front of the provider
+     * answer with HTML pages or plain text and don't know the format of the API they shield. What
+     * the caller needs in that case is the status code, so decoding must not throw and hide it -
+     * a rate limited or overloaded request has to raise its own exception and not a JSON error.
+     * An undecodable, unreadable or oversized body is therefore reported as no error data at all.
+     *
+     * @param ResponseInterface $response HTTP response with a status code outside the 2xx range
+     * @return array<string, mixed> Decoded response data or an empty array
+     */
+    protected function errorData( ResponseInterface $response ) : array
+    {
+        try {
+            $data = json_decode( $this->readBody( $response ), true );
+        } catch( \Aimeos\Prisma\Exceptions\PrismaException | \RuntimeException $e ) {
+            // oversized bodies and read errors of the stream, e.g. if the connection was reset
+            return [];
+        }
+
+        /** @var array<string, mixed> */
+        return is_array( $data ) ? $data : [];
+    }
+
+
+    /**
+     * Returns the error message of the decoded response data.
+     *
+     * Providers report the error either as string or as object with a message, some only
+     * as message at the top level. FastAPI based APIs use "detail" instead, see errorDetail().
+     * A string error next to a message is the status phrase only, e.g. "Bad Request", so the
+     * message is preferred then.
+     *
+     * @param array<string, mixed> $data Decoded response data
+     * @return string|null Error message or NULL if the data contains none
+     */
+    protected function errorMessage( array $data ) : ?string
+    {
+        $error = $data['error'] ?? null;
+
+        $msg = is_array( $error ) ? ( $error['message'] ?? null ) : null;
+        $msg = is_string( $msg ) && $msg !== '' ? $msg : ( $data['message'] ?? null );
+        $msg = is_string( $msg ) && $msg !== '' ? $msg : $error;
+        $msg = is_string( $msg ) && $msg !== '' ? $msg : $this->errorDetail( $data['detail'] ?? null );
+
+        return is_string( $msg ) && $msg !== '' ? $msg : null;
+    }
+
+
+    /**
      * Decodes a JSON response body into an array.
      *
+     * The body is never part of the exception message: the response may come from a host the
+     * caller doesn't control, e.g. a configured base URL pointing to an internal service, and
+     * the message is often shown to users. Status code and content type are enough to tell an
+     * HTML error page of a gateway from a truncated or empty response.
+     *
+     * @param ResponseInterface $response HTTP response whose body will be decoded
      * @return array<string, mixed> Decoded response data
      */
     protected function fromJson( ResponseInterface $response ) : array
     {
-        $body = $this->readBody( $response );
-        $data = json_decode( $body, true );
+        $data = json_decode( $this->readBody( $response ), true );
 
         if( !is_array( $data ) ) {
-            throw new \Aimeos\Prisma\Exceptions\PrismaException( 'Invalid JSON response: ' . $body );
+            throw new \Aimeos\Prisma\Exceptions\PrismaException( sprintf(
+                'Invalid JSON response (HTTP %1$s, %2$s)', $response->getStatusCode(), $this->mediaType( $response )
+            ) );
         }
 
         /** @var array<string, mixed> $data */
@@ -53,19 +113,84 @@ trait HasHttpResponse
 
 
     /**
+     * Returns the media type of a response for error messages.
+     *
+     * Parameters and everything else which isn't part of a media type are removed, so the
+     * header of a response can't add text to the error message.
+     *
+     * @param ResponseInterface $response HTTP response
+     * @return string Media type, e.g. "text/html", or "no content type"
+     */
+    private function mediaType( ResponseInterface $response ) : string
+    {
+        $type = (string) preg_replace( '/[^\w\/.+-].*$/s', '', $response->getHeaderLine( 'Content-Type' ) );
+
+        return substr( $type, 0, self::MEDIA_TYPE_LENGTH ) ?: 'no content type';
+    }
+
+
+    /**
+     * Returns the message of a FastAPI "detail" error.
+     *
+     * FastAPI reports validation errors as list of objects with a "msg" each, other errors
+     * as string or as object with a message.
+     *
+     * @param mixed $detail Value of the "detail" key of the decoded response data
+     * @return string|null Error message or NULL if the detail contains none
+     */
+    private function errorDetail( mixed $detail ) : ?string
+    {
+        if( is_array( $detail ) ) {
+            $detail = array_is_list( $detail )
+                ? join( ', ', array_filter( array_column( $detail, 'msg' ), 'is_string' ) )
+                : $detail['message'] ?? null;
+        }
+
+        return is_string( $detail ) && $detail !== '' ? $detail : null;
+    }
+
+
+    /**
+     * Extracts rate limit information from HTTP response headers.
+     *
+     * @param ResponseInterface $response HTTP response
+     * @return \Aimeos\Prisma\Values\RateLimit|null Rate limit info
+     */
+    protected function getRateLimit( ResponseInterface $response ) : ?\Aimeos\Prisma\Values\RateLimit
+    {
+        $limit = $response->getHeaderLine( 'x-ratelimit-limit' );
+        $remaining = $response->getHeaderLine( 'x-ratelimit-remaining' );
+        $reset = $response->getHeaderLine( 'x-ratelimit-reset' );
+        $retryAfter = $this->retryHeader( $response );
+
+        if( $limit === '' && $remaining === '' && $reset === '' && $retryAfter === null ) {
+            return null;
+        }
+
+        return new \Aimeos\Prisma\Values\RateLimit(
+            $limit !== '' ? (int) $limit : null,
+            $remaining !== '' ? (int) $remaining : null,
+            $reset !== '' ? $reset : null,
+            $retryAfter,
+        );
+    }
+
+
+    /**
      * Reads a response body into a string, bounded by the configured maximum size.
      *
-     * A non-streamed response is read in full to be JSON decoded. When the body length is known up
+     * Used for JSON responses and binary downloads. When the body length is known up
      * front (a buffered response) it is read in a single call and an oversized body is rejected
-     * before any of it is read; a length-unknown body (e.g. a streamed error response) is read in
+     * before any of it is read; a length-unknown body (e.g. a streamed response) is read in
      * bounded chunks and rejected once it passes the limit. Either way a runaway or hostile response
      * cannot be pulled into an unbounded string - the same ceiling the streaming reader enforces.
      *
      * @param ResponseInterface $response HTTP response
      * @return string Response body, at most maxResponseSize bytes
      * @throws \Aimeos\Prisma\Exceptions\PrismaException When the body exceeds the maximum size
+     * @throws \RuntimeException When the body can't be read, e.g. if the connection was reset
      */
-    private function readBody( ResponseInterface $response ) : string
+    protected function readBody( ResponseInterface $response ) : string
     {
         $stream = $response->getBody();
 
@@ -99,28 +224,21 @@ trait HasHttpResponse
 
 
     /**
-     * Extracts rate limit information from HTTP response headers.
+     * Returns the seconds to wait from the Retry-After header.
      *
      * @param ResponseInterface $response HTTP response
-     * @return \Aimeos\Prisma\Values\RateLimit|null Rate limit info
+     * @return int|null Seconds to wait or NULL if the header is missing or invalid
      */
-    protected function getRateLimit( ResponseInterface $response ) : ?\Aimeos\Prisma\Values\RateLimit
+    protected function retryHeader( ResponseInterface $response ) : ?int
     {
-        $limit = $response->getHeaderLine( 'x-ratelimit-limit' );
-        $remaining = $response->getHeaderLine( 'x-ratelimit-remaining' );
-        $reset = $response->getHeaderLine( 'x-ratelimit-reset' );
-        $retryAfter = $response->getHeaderLine( 'retry-after' );
+        $value = trim( $response->getHeaderLine( 'retry-after' ) );
 
-        if( $limit === '' && $remaining === '' && $reset === '' && $retryAfter === '' ) {
-            return null;
+        if( ctype_digit( $value ) ) {
+            return (int) $value;
         }
 
-        return new \Aimeos\Prisma\Values\RateLimit(
-            $limit !== '' ? (int) $limit : null,
-            $remaining !== '' ? (int) $remaining : null,
-            $reset !== '' ? $reset : null,
-            $retryAfter !== '' ? (int) $retryAfter : null,
-        );
+        // the header can also contain an HTTP date instead of seconds
+        return $value !== '' && ( $time = strtotime( $value ) ) !== false ? max( 0, $time - time() ) : null;
     }
 
 
@@ -129,9 +247,11 @@ trait HasHttpResponse
      *
      * @param int $status HTTP status code
      * @param string $message Error message
+     * @param ResponseInterface|null $response HTTP response for the Retry-After header of rate limit errors
+     * @return void No return value; always throws a status-specific exception
      * @throws \Aimeos\Prisma\Exceptions\PrismaException
      */
-    protected function throw( int $status, string $message ) : void
+    protected function throw( int $status, string $message, ?ResponseInterface $response = null ) : void
     {
         switch( $status )
         {
@@ -141,11 +261,14 @@ trait HasHttpResponse
             case 401: throw new \Aimeos\Prisma\Exceptions\UnauthorizedException( $message );
             case 402: throw new \Aimeos\Prisma\Exceptions\PaymentRequiredException( $message );
             case 403: throw new \Aimeos\Prisma\Exceptions\ForbiddenException( $message );
+            case 410:
             case 404: throw new \Aimeos\Prisma\Exceptions\NotFoundException( $message );
             case 413: throw new \Aimeos\Prisma\Exceptions\SizeException( $message );
-            case 429: throw new \Aimeos\Prisma\Exceptions\RateLimitException( $message );
+            case 429: throw ( new \Aimeos\Prisma\Exceptions\RateLimitException( $message ) )
+                ->withRetryAfter( $response ? $this->retryHeader( $response ) : null );
             case 502:
             case 504:
+            case 529: // Anthropic and TypeSafe report overload with 529
             case 503: throw new \Aimeos\Prisma\Exceptions\OverloadedException( $message );
             default: throw new \Aimeos\Prisma\Exceptions\PrismaException( $message );
         }
@@ -153,23 +276,22 @@ trait HasHttpResponse
 
 
     /**
-     * Validates the HTTP response and throws on non-200 status.
+     * Validates the HTTP response and throws for status codes outside the 2xx range.
+     *
+     * The status code decides which exception is raised, so a body that isn't the JSON error of
+     * the provider only costs the message, not the type of the exception.
      *
      * @param ResponseInterface $response HTTP response
+     * @return void No return value; returns normally for successful responses
      * @throws \Aimeos\Prisma\Exceptions\PrismaException
      */
     protected function validate( ResponseInterface $response ) : void
     {
-        if( $response->getStatusCode() === 200 ) {
+        if( ( $status = $response->getStatusCode() ) >= 200 && $status < 300 ) {
             return;
         }
 
-        $json = $this->fromJson( $response );
-
-        /** @var array<string, mixed> $errorObj */
-        $errorObj = $json['error'] ?? [];
-        $errorMsg = $errorObj['message'] ?? $json['message'] ?? $response->getReasonPhrase();
-
-        $this->throw( $response->getStatusCode(), is_string( $errorMsg ) ? $errorMsg : '' );
+        $msg = $this->errorMessage( $this->errorData( $response ) );
+        $this->throw( $status, $msg ?? $response->getReasonPhrase(), $response );
     }
 }

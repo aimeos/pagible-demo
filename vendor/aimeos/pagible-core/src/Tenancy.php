@@ -8,6 +8,7 @@
 namespace Aimeos\Cms;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 
@@ -17,21 +18,6 @@ use Illuminate\Support\Str;
  */
 class Tenancy
 {
-    private static bool $managed = false;
-
-    /**
-     * Anonymous callback which provides the value of the current tenant.
-     */
-    public static ?\Closure $callback = null;
-
-    /**
-     * Optional override for the user-to-tenant access check. When null, allows() compares the
-     * user's tenant_id with the channel's tenant. Receives the authenticated user and tenant ID.
-     *
-     * @var (\Closure(?Authenticatable, string): bool)|null
-     */
-    public static ?\Closure $access = null;
-
     /**
      * Current tenant value.
      */
@@ -86,19 +72,19 @@ class Tenancy
      * Returns whether the user may access the given tenant.
      *
      * Without tenancy configuration, any authenticated user belongs to the single CMS tenant.
-     * Otherwise, the user's tenant_id must equal the current tenant by default. Override
-     * Tenancy::$access for custom binding logic.
+     * Otherwise, the user's tenant_id must equal the current tenant by default. Use
+     * Tenancy::allowsUsing() for custom binding logic.
      *
      * @param ?Authenticatable $user Authenticated user (must expose a tenant_id when tenancy is configured)
      * @param string $tenant Tenant ID
      */
     public static function allows( ?Authenticatable $user, string $tenant ) : bool
     {
-        if( !$user || ( $tenant === '' && self::$callback !== null ) ) {
+        if( !$user || ( $tenant === '' && self::configured() ) ) {
             return false;
         }
 
-        if( ( $access = self::$access ) !== null ) {
+        if( ( $access = Hooks::get()->tenantAccess ) !== null ) {
             return $access( $user, $tenant );
         }
 
@@ -113,25 +99,93 @@ class Tenancy
 
 
     /**
+     * Sets the custom user-to-tenant access check used by allows().
+     *
+     * The callback receives the authenticated user and the tenant ID and returns whether the user
+     * may access the tenant. NULL restores the default check comparing the user's tenant_id.
+     *
+     * @param (\Closure(?Authenticatable, string): bool)|null $callback Access check or NULL for the default
+     */
+    public static function allowsUsing( ?\Closure $callback ) : void
+    {
+        Hooks::get()->tenantAccess = $callback;
+    }
+
+
+    /**
+     * Returns whether a callback providing the current tenant is configured.
+     *
+     * @return bool TRUE for multi-tenant setups, FALSE if tenancy isn't configured at all
+     */
+    public static function configured() : bool
+    {
+        return Hooks::get()->tenant !== null;
+    }
+
+
+    /**
+     * Returns a cache key for the current tenant, hashed so IDs containing ":" can't collide.
+     *
+     * @param string $prefix Key prefix, e.g. "cms-chat"
+     * @param string ...$parts Additional parts without NUL bytes
+     * @return string Cache key
+     */
+    public static function key( string $prefix, string ...$parts ) : string
+    {
+        return $prefix . ':' . sha1( implode( "\0", [self::value(), ...$parts] ) );
+    }
+
+
+    /**
+     * Runs a callback in a transaction with the user row locked and the tenant re-checked.
+     *
+     * @template T
+     * @param Authenticatable&Model $user Persisted user model
+     * @param string $tenant Tenant ID the user must belong to
+     * @param string $error Exception message if the locked user isn't in the tenant
+     * @param \Closure(Authenticatable&Model):T $callback Receives the locked user
+     * @return T
+     */
+    public static function lock( Authenticatable&Model $user, string $tenant, string $error, \Closure $callback ) : mixed
+    {
+        return $user->getConnection()->transaction( function() use ( $callback, $error, $tenant, $user ) {
+            $locked = $user->newQuery()->whereKey( $user->getKey() )->lockForUpdate()->firstOrFail();
+
+            if( !self::allows( $locked, $tenant ) ) {
+                throw new Exception( $error );
+            }
+
+            return $callback( $locked );
+        } );
+    }
+
+
+    /**
      * Sets up Pagible tenancy for stancl/tenancy.
      */
     public static function stancl() : void
     {
         $initializing = 'Stancl\\Tenancy\\Events\\InitializingTenancy';
         $ended = 'Stancl\\Tenancy\\Events\\TenancyEnded';
+        $contract = 'Stancl\\Tenancy\\Contracts\\Tenant';
 
         if( !class_exists( $initializing ) ) {
             throw new \LogicException( 'stancl/tenancy must be installed before calling Tenancy::stancl().' );
         }
 
-        if( self::$managed ) {
+        $hooks = Hooks::get();
+
+        if( $hooks->managed ) {
             return;
         }
 
-        self::$managed = true;
+        $hooks->managed = true;
 
-        /** @phpstan-ignore function.notFound */
-        self::$callback = fn() : string => (string) tenant()?->getTenantKey();
+        // same as the tenant() helper of stancl/tenancy
+        self::valueUsing( function() use ( $contract ) : string {
+            $tenant = app()->bound( $contract ) ? app( $contract ) : null;
+            return is_object( $tenant ) && method_exists( $tenant, 'getTenantKey' ) ? (string) $tenant->getTenantKey() : '';
+        } );
 
         Event::listen( $initializing, function( object $event ) {
             $tenant = data_get( $event, 'tenancy.tenant' );
@@ -154,7 +208,7 @@ class Tenancy
      */
     public static function managed() : bool
     {
-        return self::$managed;
+        return Hooks::get()->managed;
     }
 
 
@@ -176,7 +230,7 @@ class Tenancy
             return $callback();
         }
 
-        if( self::$managed ) {
+        if( self::managed() ) {
             throw new \LogicException( 'Operation was not initialized in its tenant context.' );
         }
 
@@ -207,5 +261,20 @@ class Tenancy
     public static function value() : string
     {
         return app( self::class )->id();
+    }
+
+
+    /**
+     * Sets the callback which provides the ID of the current tenant.
+     *
+     * The current tenant is resolved again from the new callback. NULL disables tenancy, so
+     * all content belongs to the single default tenant.
+     *
+     * @param (\Closure(): string)|null $callback Callback returning the tenant ID or NULL to disable tenancy
+     */
+    public static function valueUsing( ?\Closure $callback ) : void
+    {
+        Hooks::get()->tenant = $callback;
+        app()->forgetInstance( self::class );
     }
 }

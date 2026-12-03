@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: zh-TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "瀏覽與造訪"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "瀏覽次數"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "造訪次數"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "轉換次數"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "造訪時間（分鐘）"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "停留時間"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google 搜尋：曝光與點擊"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "曝光次數"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "點擊次數"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google 搜尋：點閱率"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "百分比"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "頁面瀏覽次數"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "頁面造訪次數"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "造訪時間（分鐘）"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google 曝光次數"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google 點擊次數"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google 點閱率"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "來回時間"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "首位元組時間"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "首次內容繪製"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "最大內容繪製"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "互動至下一次繪製"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "累積版面配置位移"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "取得統計資料時發生錯誤"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "頁面指標"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "天數"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "每週洞察"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "參照來源"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "國家/地區"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "網頁速度"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google 搜尋：查詢字詞"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "百分比"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "指標"

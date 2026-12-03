@@ -1,4 +1,5 @@
 import Select from '../../../js/fields/Select.vue'
+import { fieldBase } from '../../../js/field'
 
 const options = [
   { label: 'Apple', value: 'apple' },
@@ -13,7 +14,7 @@ describe('Select', () => {
 
   it('translates configured option labels', () => {
     const translate = cy.stub().returns('Abonnement')
-    const items = Select.computed.items.call({
+    const items = fieldBase.computed.options.call({
       config: { options: [{ label: 'Subscription', value: 'subscription' }] },
       $pgettext: translate
     })
@@ -81,5 +82,22 @@ describe('Select', () => {
   it('is readonly when the readonly prop is true', () => {
     cy.mount(Select, { props: { config: { options }, readonly: true } })
     cy.get('.v-input--readonly').should('exist')
+  })
+
+  it('uses an empty list as fallback for multiple selections', () => {
+    const onError = cy.spy().as('error')
+    cy.mount(Select, { props: { config: { options, multiple: true }, onError } })
+    cy.get('.v-select').should('exist')
+    cy.get('.v-chip').should('not.exist')
+    cy.get('@error').should('have.been.calledWith', false)
+  })
+
+  it('accepts numeric option values', () => {
+    cy.window().then((win) => cy.spy(win.console, 'warn').as('warn'))
+    cy.mount(Select, {
+      props: { modelValue: 2, config: { options: [{ label: 'One', value: 1 }, { label: 'Two', value: 2 }] } },
+    })
+    cy.get('.v-select').should('contain', 'Two')
+    cy.get('@warn').should('not.have.been.calledWithMatch', /Invalid prop/)
   })
 })

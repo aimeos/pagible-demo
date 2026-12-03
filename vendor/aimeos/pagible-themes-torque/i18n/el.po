@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: el\n"
+
+#. config.garage
+#: schema.json
+msgctxt "st"
+msgid "torque::garage"
+msgstr "Συνεργείο"
+
+#. config.garage.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the garage, workshop or dealership"
+msgstr "Όνομα του συνεργείου, του καταστήματος ή της αντιπροσωπείας"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Car repair shop"
+msgstr "Συνεργείο αυτοκινήτων"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Car dealer"
+msgstr "Έμπορος αυτοκινήτων"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Body shop"
+msgstr "Φανοποιείο"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Tyre shop"
+msgstr "Κατάστημα ελαστικών"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Motorcycle repair"
+msgstr "Συνεργείο μοτοσυκλετών"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Other automotive business"
+msgstr "Άλλη επιχείρηση αυτοκινήτου"
+
+#. config.garage.breakdown
+#: schema.json
+msgctxt "fn"
+msgid "Breakdown service"
+msgstr "Οδική βοήθεια"
+
+#. config.garage.breakdown
+#: schema.json
+msgctxt "fh"
+msgid "Phone number of the breakdown and towing service, shown in the top bar"
+msgstr "Αριθμός τηλεφώνου οδικής βοήθειας και ρυμούλκησης, εμφανίζεται στην επάνω γραμμή"
+
+#. config.garage.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, quotes and vehicle enquiries"
+msgstr "Διεύθυνση email για ραντεβού, προσφορές και ερωτήσεις για οχήματα"
+
+#. config.garage.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Winter tyre season: book your tyre change now"
+msgstr "Σύντομη σημείωση στο πάνω μέρος κάθε σελίδας, π.χ. Εποχή χειμερινών ελαστικών: κλείστε τώρα ραντεβού για αλλαγή ελαστικών"
+
+#. config.garage.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the service booking page, shown as a button in the header"
+msgstr "Σύνδεσμος προς τη σελίδα κράτησης σέρβις, εμφανίζεται ως κουμπί στην κεφαλίδα"
+
+#. config.garage.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. All repairs come with a 24 month warranty on parts and labour."
+msgstr "Σύντομη σημείωση στο υποσέλιδο, π.χ. Όλες οι επισκευές έχουν εγγύηση 24 μηνών σε ανταλλακτικά και εργασία."
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "torque::theme"
+msgstr "Θέμα"

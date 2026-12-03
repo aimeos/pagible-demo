@@ -3,11 +3,14 @@
 namespace Aimeos\Prisma\Providers\Video;
 
 use Aimeos\Prisma\Concerns\GeneratesVideo;
+use Aimeos\Prisma\Contracts\Cancel;
+use Aimeos\Prisma\Contracts\Resume;
 use Aimeos\Prisma\Contracts\Video\Describe;
 use Aimeos\Prisma\Contracts\Video\Extend;
 use Aimeos\Prisma\Contracts\Video\Imagine;
 use Aimeos\Prisma\Contracts\Video\Repaint;
 use Aimeos\Prisma\Contracts\Video\Uncrop;
+use Aimeos\Prisma\Exceptions\NotFoundException;
 use Aimeos\Prisma\Files\Audio;
 use Aimeos\Prisma\Files\Image;
 use Aimeos\Prisma\Files\Video;
@@ -16,24 +19,30 @@ use Aimeos\Prisma\Responses\FileResponse;
 use Aimeos\Prisma\Responses\TextResponse;
 
 
-class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
+class Alibaba extends Base implements Cancel, Describe, Extend, Imagine, Repaint, Resume, Uncrop
 {
     use GeneratesVideo;
-
-
-    protected int $pollTimeout = 900;
 
 
     public function __construct( array $config )
     {
         parent::__construct( $config );
-        $timeout = $config['poll_timeout'] ?? null;
+        $this->pollTimeout( $config );
+    }
 
-        if( is_int( $timeout ) && $timeout >= 0 ) {
-            $this->pollTimeout = $timeout;
-        } elseif( is_string( $timeout ) && preg_match( '/^\d+$/D', $timeout ) ) {
-            $this->pollTimeout = (int) $timeout;
-        }
+
+    /**
+     * Cancels a queued task; running tasks can't be canceled anymore.
+     *
+     * @param string $jobId Task ID returned by jobId()
+     * @return void
+     */
+    public function cancel( string $jobId ) : void
+    {
+        $jobId = $this->jobId( $jobId );
+
+        $response = $this->client()->post( 'api/v1/tasks/' . rawurlencode( $jobId ) . '/cancel' );
+        $this->validate( $response );
     }
 
 
@@ -41,12 +50,11 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
     {
         $content = [[
             'type' => 'video_url',
-            'video_url' => ['url' => $this->mediaUrl( $video )]
+            'video_url' => ['url' => $video->uri()]
                 + $this->allowed( $options, ['fps'] ),
         ] + $this->allowed( $options, ['min_pixels', 'max_pixels', 'total_pixels'] ), [
             'type' => 'text',
-            'text' => 'Summarize the content of the file in a few words in plain text format in the language of ISO code "'
-                . ( $lang ?? 'en' ) . '".',
+            'text' => $this->summary( $lang ),
         ]];
 
         return $this->completions(
@@ -78,6 +86,14 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
     }
 
 
+    public function resume( string $jobId ) : FileResponse
+    {
+        $jobId = $this->jobId( $jobId );
+
+        return $this->asyncResponse( $this->poll( $jobId ), 5, $this->pollTimeout, $jobId );
+    }
+
+
     public function uncrop( Video $video, string $prompt, float $top, float $right, float $bottom, float $left, array $options = [] ) : FileResponse
     {
         return $this->submit( $this->uncropRequest( $video, $prompt, $top, $right, $bottom, $left, $options ) );
@@ -96,7 +112,7 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
             'headers' => ['X-DashScope-Async' => 'enable'],
             'json' => $request,
         ] );
-        $this->validateVideoResponse( $response );
+        $this->validate( $response );
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
@@ -105,10 +121,10 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
         $id = $output['task_id'] ?? null;
 
         if( !is_string( $id ) || $id === '' ) {
-            $this->videoFailed( is_string( $data['message'] ?? null ) ? $data['message'] : null );
+            $this->videoFailed( $data['message'] ?? null );
         }
 
-        return FileResponse::fromAsync( $this->poll( $id ), 5, $this->pollTimeout );
+        return $this->resume( $id );
     }
 
 
@@ -124,7 +140,7 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
     {
         $input = [
             'prompt' => $prompt,
-            'media' => [['type' => 'first_clip', 'url' => $this->mediaUrl( $video )]],
+            'media' => [['type' => 'first_clip', 'url' => $video->uri()]],
         ];
 
         if( is_string( $options['negative_prompt'] ?? null ) ) {
@@ -157,7 +173,7 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
     {
         $input = [
             'prompt' => $prompt,
-            'media' => [['type' => 'video', 'url' => $this->mediaUrl( $video )]],
+            'media' => [['type' => 'video', 'url' => $video->uri()]],
         ];
         $references = is_array( $media['references'] ?? null ) ? $media['references'] : [];
         $images = array_slice( array_values( array_filter(
@@ -166,7 +182,7 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
         ) ), 0, 4 );
 
         foreach( $images as $image ) {
-            $input['media'][] = ['type' => 'reference_image', 'url' => $this->mediaUrl( $image )];
+            $input['media'][] = ['type' => 'reference_image', 'url' => $image->uri()];
         }
 
         if( is_string( $options['negative_prompt'] ?? null ) ) {
@@ -218,7 +234,7 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
             'input' => [
                 'function' => 'video_outpainting',
                 'prompt' => $prompt,
-                'video_url' => $this->mediaUrl( $video ),
+                'video_url' => $video->uri(),
             ],
             'parameters' => $parameters,
         ];
@@ -240,15 +256,15 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
 
         if( $start instanceof Image )
         {
-            $mapped[] = ['type' => 'first_frame', 'url' => $this->mediaUrl( $start )];
+            $mapped[] = ['type' => 'first_frame', 'url' => $start->uri()];
 
             if( $end instanceof Image ) {
-                $mapped[] = ['type' => 'last_frame', 'url' => $this->mediaUrl( $end )];
+                $mapped[] = ['type' => 'last_frame', 'url' => $end->uri()];
             }
 
             foreach( $references as $reference ) {
                 if( $reference instanceof Audio ) {
-                    $mapped[] = ['type' => 'driving_audio', 'url' => $this->mediaUrl( $reference )];
+                    $mapped[] = ['type' => 'driving_audio', 'url' => $reference->uri()];
                     break;
                 }
             }
@@ -265,7 +281,7 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
             };
 
             if( $type ) {
-                $mapped[] = ['type' => $type, 'url' => $this->mediaUrl( $reference )];
+                $mapped[] = ['type' => $type, 'url' => $reference->uri()];
             }
         }
 
@@ -283,16 +299,22 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
     {
         return function( FileResponse $result ) use ( $id ) : bool {
             $response = $this->client()->get( 'api/v1/tasks/' . rawurlencode( $id ) );
-            $this->validateVideoResponse( $response );
+            $this->validate( $response );
 
             /** @var array<string, mixed> $data */
             $data = $this->fromJson( $response );
+            $result->withMeta( $data );
             /** @var array<string, mixed> $output */
             $output = is_array( $data['output'] ?? null ) ? $data['output'] : [];
             $status = $output['task_status'] ?? null;
 
-            if( in_array( $status, ['FAILED', 'CANCELED', 'UNKNOWN'], true ) ) {
-                $this->videoFailed( is_string( $output['message'] ?? null ) ? $output['message'] : null );
+            // task IDs expire after 24 hours, but an unknown ID isn't reported as failed job
+            if( $status === 'UNKNOWN' ) {
+                throw new NotFoundException( 'Alibaba task not found or expired' );
+            }
+
+            if( in_array( $status, ['FAILED', 'CANCELED'], true ) ) {
+                $this->videoFailed( $output['message'] ?? null );
             }
 
             if( $status !== 'SUCCEEDED' ) {
@@ -305,7 +327,7 @@ class Alibaba extends Base implements Describe, Extend, Imagine, Repaint, Uncrop
                 $this->videoFailed();
             }
 
-            $result->add( Video::fromUrl( $url, 'video/mp4' ) )->withMeta( $data );
+            $result->addUrl( $url, Video::class, 'video/mp4' );
             return true;
         };
     }

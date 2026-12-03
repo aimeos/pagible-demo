@@ -1,6 +1,7 @@
-import { pluginComponents, pluginUi } from '../../../js/plugin'
+import pluginUi, { pluginComponents } from '../../../js/plugin'
+import { pluginComponent } from '../../../js/stores/plugin'
 
-describe('pluginUi', () => {
+describe('pluginComponents', () => {
   const common = [
     'VAlert',
     'VAutocomplete',
@@ -16,6 +17,7 @@ describe('pluginUi', () => {
     'VCol',
     'VCombobox',
     'VContainer',
+    'VDataTable',
     'VDialog',
     'VDivider',
     'VFileInput',
@@ -55,19 +57,12 @@ describe('pluginUi', () => {
     'CmsLoadingSpinner'
   ]
 
-  it('provides the common component contract without mutating plugins', () => {
-    const LocalComponent = {}
-    const panel = { components: { LocalComponent } }
-    const wrapped = pluginUi(panel)
+  it('registers the common component contract globally', () => {
+    const registered = {}
+    pluginUi.install({ component: (name, component) => (registered[name] = component) })
 
     expect(Object.keys(pluginComponents)).to.deep.equal(common)
-    expect(wrapped.components).to.include.keys(...common)
-    expect(wrapped.components.CmsActionMenu).to.equal(pluginComponents.CmsActionMenu)
-    expect(wrapped.components.CmsDialog).to.equal(pluginComponents.CmsDialog)
-    expect(wrapped.components.CmsFilePicker).to.equal(pluginComponents.CmsFilePicker)
-    expect(wrapped.components.CmsLoadingSpinner).to.equal(pluginComponents.CmsLoadingSpinner)
-    expect(wrapped.components.LocalComponent).to.equal(LocalComponent)
-    expect(panel.components).to.deep.equal({ LocalComponent })
+    expect(registered).to.deep.equal({ ...pluginComponents })
   })
 
   it('keeps shell, Labs and heavy specialized components private', () => {
@@ -86,5 +81,30 @@ describe('pluginUi', () => {
       'VTimePicker',
       'VTimeline'
     ])
+  })
+})
+
+describe('pluginComponent', () => {
+  function moduleUrl(code) {
+    return URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
+  }
+
+  it('loads the plugin module', () => {
+    const url = moduleUrl("export default { name: 'Panel', render() { return 'plugin loaded' } }")
+    const def = pluginComponent({ key: 'panel', component: url })
+
+    expect(def.key).to.equal('panel')
+
+    cy.mount(def.component)
+    cy.contains('plugin loaded').should('exist')
+    cy.get('.plugin-error').should('not.exist')
+    cy.then(() => URL.revokeObjectURL(url))
+  })
+
+  it('shows a fallback if the plugin module fails to load', () => {
+    const def = pluginComponent({ component: moduleUrl('export default ;') })
+
+    cy.mount(def.component)
+    cy.get('.plugin-error').should('exist')
   })
 })

@@ -8,9 +8,9 @@
 namespace Aimeos\Cms;
 
 use Aimeos\Cms\Models\File;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -50,24 +50,38 @@ final class FileResponse
             : (string) ( $previews[$variant] ?? '' );
 
         if( !$path || str_starts_with( $path, 'http' )
-            || !File::owns( (string) $file->tenant_id, (string) $file->id, $path ) ) {
+            || !FileStorage::owns( (string) $file->tenant_id, (string) $file->id, $path ) ) {
             abort( 404 );
         }
 
-        $storage = Storage::disk( File::diskName( (string) $file->disk ) );
-
-        $adapter = $storage->getAdapter();
         $name = $variant === null
             ? ( (string) ( $data->name ?? '' ) ?: (string) $file->name )
             : $path;
         $mime = $variant === null
             ? ( (string) ( $data->mime ?? '' ) ?: (string) $file->mime ?: 'application/octet-stream' )
             : self::mime( $path );
-        $inline = self::inline( $mime );
-        $filename = self::filename( $name );
+
+        $storage = FileStorage::disk( (string) $file->disk );
+        return self::send( $storage, $path, self::headers( $name, $mime ), $expires );
+    }
+
+
+    /**
+     * Returns the headers for delivering the file securely.
+     *
+     * @param string $name File name for downloading
+     * @param string $mime Mime type of the file
+     * @return array<string, string> Response headers
+     */
+    private static function headers( string $name, string $mime ) : array
+    {
+        $inline = str_starts_with( $mime, 'image/' ) || str_starts_with( $mime, 'audio/' ) || str_starts_with( $mime, 'video/' );
+        // safe basename without control characters
+        $filename = trim( (string) preg_replace( '/[\x00-\x1F\x7F]/', '', basename( str_replace( '\\', '/', $name ) ) ) ) ?: 'download';
         $fallback = preg_match( '/^[\x20-\x7E]+$/', $filename ) && !str_contains( $filename, '%' )
             ? $filename : 'download';
-        $headers = [
+
+        return [
             'Cache-Control' => 'private, no-store',
             'Content-Disposition' => HeaderUtils::makeDisposition(
                 $inline ? 'inline' : 'attachment',
@@ -78,8 +92,32 @@ final class FileResponse
             'Content-Type' => $inline ? $mime : 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
         ];
+    }
 
-        if( !( $adapter instanceof LocalFilesystemAdapter ) && $storage->providesTemporaryUrls() )
+
+    /**
+     * Returns the response delivering the file from the storage.
+     *
+     * Storages providing temporary URLs redirect to them, others stream the file.
+     *
+     * @param FilesystemAdapter $storage Storage containing the file
+     * @param string $path Path of the file in the storage
+     * @param array<string, string> $headers Response headers
+     * @param int|null $expires Expiry time of temporary URLs in seconds
+     * @return Response File or redirect response
+     */
+    private static function send( FilesystemAdapter $storage, string $path, array $headers, ?int $expires ) : Response
+    {
+        if( $storage->getAdapter() instanceof LocalFilesystemAdapter )
+        {
+            if( !is_file( $local = $storage->path( $path ) ) ) {
+                abort( 404 );
+            }
+
+            return response()->file( $local, $headers )->setPrivate();
+        }
+
+        if( $storage->providesTemporaryUrls() )
         {
             return redirect()->away( $storage->temporaryUrl(
                 $path,
@@ -90,14 +128,6 @@ final class FileResponse
                     'ResponseContentType' => $headers['Content-Type'],
                 ],
             ) )->withHeaders( $headers )->setPrivate();
-        }
-
-        if( $adapter instanceof LocalFilesystemAdapter ) {
-            if( !is_file( $local = $storage->path( $path ) ) ) {
-                abort( 404 );
-            }
-
-            return response()->file( $local, $headers )->setPrivate();
         }
 
         if( !$storage->exists( $path ) ) {
@@ -113,12 +143,12 @@ final class FileResponse
      *
      * Restricted renders receive a short-lived signed URL so embedded media can reuse the page authorization.
      *
-     * @param Page $page Page authorizing access to the File
+     * @param PageView $page Page authorizing access to the File
      * @param string $file File UUID
      * @param int|string|null $variant Preview width, or null for the original
      * @return string Page-aware access URL
      */
-    public static function url( Page $page, string $file, int|string|null $variant = null ) : string
+    public static function url( PageView $page, string $file, int|string|null $variant = null ) : string
     {
         $params = ['page' => $page->id, 'file' => $file];
 
@@ -126,7 +156,7 @@ final class FileResponse
             $params['variant'] = (int) $variant;
         }
 
-        if( config( 'cms.multidomain' ) ) {
+        if( Utils::multidomain() ) {
             $params['domain'] = (string) $page->domain;
         }
 
@@ -157,32 +187,6 @@ final class FileResponse
         return $expires === null
             ? $expiration
             : $expiration->setTimestamp( min( $expiration->getTimestamp(), $expires ) );
-    }
-
-
-    /**
-     * Returns a safe basename for a Content-Disposition header.
-     *
-     * @param string $name Stored original name or preview path
-     * @return string Sanitized filename, or "download" when no usable name remains
-     */
-    private static function filename( string $name ) : string
-    {
-        $name = basename( str_replace( '\\', '/', $name ) );
-        $name = trim( (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $name ) );
-
-        return $name ?: 'download';
-    }
-
-
-    /**
-     * Whether the MIME type is safe to render in the browser.
-     */
-    private static function inline( string $mime ) : bool
-    {
-        return str_starts_with( $mime, 'image/' )
-            || str_starts_with( $mime, 'audio/' )
-            || str_starts_with( $mime, 'video/' );
     }
 
 

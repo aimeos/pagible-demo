@@ -7,16 +7,16 @@
 
 namespace Aimeos\Cms\Tools;
 
-use Aimeos\Cms\Concerns\ObservesPrisma;
-use Aimeos\Prisma\Prisma;
-use Aimeos\Cms\Permission;
-use Aimeos\Cms\Utils;
+use Aimeos\Cms\Ai;
+use Aimeos\Cms\Facades\Files;
+use Aimeos\Cms\Media;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Http\UploadedFile;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Request;
 
 
@@ -26,54 +26,12 @@ use Laravel\Mcp\Request;
 Optionally pass IDs of existing image files as visual references. Returns the created file including its ID and preview URLs.')]
 class GenerateImage extends Tool
 {
-    use HandlesMedia;
-    use ObservesPrisma;
-
+    protected const PERMISSIONS = ['image:imagine', 'file:add'];
 
     /**
-     * Handle the tool request.
+     * Name of the new file if none is passed.
      */
-    public function handle( Request $request ): \Laravel\Mcp\ResponseFactory
-    {
-        if( !Permission::can( 'image:imagine', $request->user() )
-            || !Permission::can( 'file:add', $request->user() ) ) {
-            throw new \Aimeos\Cms\Exception( 'Insufficient permissions' );
-        }
-
-        $v = $request->validate( [
-            'prompt' => 'required|string|max:2000',
-            'context' => 'string|max:2000',
-            'files' => 'array|max:10',
-            'files.*' => 'string|max:36',
-            'name' => 'string|max:255',
-            'lang' => 'nullable|string|max:5',
-            'description' => 'array',
-        ], [
-            'prompt.required' => 'You must provide a prompt describing the image to generate.',
-        ] );
-
-        if( !empty( $v['files'] ) && !Permission::can( 'file:view', $request->user() ) ) {
-            throw new \Aimeos\Cms\Exception( 'Insufficient permissions' );
-        }
-
-        $prompt = $v['prompt'] . ( !empty( $v['context'] ) ? "\n\n" . $v['context'] : '' );
-        $options = ['size' => ['1536x1024', '1792x1024', '1024x1024']];
-
-        $provider = config( 'cms.ai.imagine.provider' );
-        $config = config( 'cms.ai.imagine', [] );
-        $model = config( 'cms.ai.imagine.model' );
-
-        $base64 = Prisma::image()->observe( $this->observer( Utils::editor( $request->user() ) ) )
-            ->using( $provider, $config )
-            ->model( $model )
-            ->ensure( 'imagine' )
-            ->imagine( $prompt, $this->images( $v['files'] ?? [] ), $options ) // @phpstan-ignore-line method.notFound
-            ->base64();
-
-        return Response::structured( $this->store(
-            (string) $base64, $v['name'] ?? 'generated-image', $v['lang'] ?? null, $v['description'] ?? null, $request->user()
-        ) );
-    }
+    private const NAME = 'generated-image';
 
 
     /**
@@ -90,9 +48,10 @@ class GenerateImage extends Tool
             'context' => $schema->string()
                 ->description( 'Additional context such as style, mood or brand guidelines.' ),
             'files' => $schema->array()
-                ->description( 'Optional UUIDs of existing image files to use as visual references.' ),
+                ->items( $schema->string() )
+                ->description( 'Optional UUIDs of existing JPEG, PNG or WebP image files to use as visual references.' ),
             'name' => $schema->string()
-                ->description( 'Display name for the new file. Defaults to "generated-image".' ),
+                ->description( 'Display name for the new file. Defaults to "' . self::NAME . '".' ),
             'lang' => $schema->string()
                 ->description( 'ISO language code for the file, e.g., "en" or "de".' ),
             'description' => $schema->object()
@@ -102,14 +61,28 @@ class GenerateImage extends Tool
 
 
     /**
-     * Determine if the tool should be registered.
-     *
-     * @param Request $request The incoming request to check permissions for.
-     * @return bool TRUE if the tool should be registered, FALSE otherwise.
+     * Handle the tool request.
      */
-    public function shouldRegister( Request $request ) : bool
+    protected function run( Request $request ) : ResponseFactory
     {
-        return Permission::can( 'image:imagine', $request->user() )
-            && Permission::can( 'file:add', $request->user() );
+        $v = $request->validate( [
+            'prompt' => 'required|string|max:2000',
+            'context' => 'nullable|string|max:2000',
+            'files' => 'array|max:10',
+            'files.*' => 'string|max:36',
+            'name' => 'nullable|string|max:255',
+            'lang' => 'nullable|string|max:10|cms_locale',
+            'description' => 'array',
+        ], [
+            'prompt.required' => 'You must provide a prompt describing the image to generate.',
+        ] );
+
+        $base64 = Ai::imagine( $v['prompt'], Media::load( $v['files'] ?? [], $request->user() ), $v['context'] ?? null );
+
+        $data = array_filter( ['lang' => $v['lang'] ?? null, 'description' => $v['description'] ?? null] );
+
+        return Response::structured( Media::store( $base64, $v['name'] ?? self::NAME, fn( UploadedFile $upload ) => Presenter::item(
+            Files::add( $upload, $data, $request->user() )
+        ) ) );
     }
 }

@@ -1,7 +1,7 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { minChars, maxChars, required } from '../rules'
+import { fieldBase } from '../field'
 
 /**
  * Configuration:
@@ -15,56 +15,30 @@ import { minChars, maxChars, required } from '../rules'
  * - `uppercase`: boolean, normalize input to uppercase
  */
 export default {
-  props: {
-    modelValue: { type: String },
-    config: { type: Object, default: () => {} },
-    assets: { type: Object, default: () => {} },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
-  },
+  extends: fieldBase,
 
-  emits: ['update:modelValue', 'error'],
-
-  data: () => ({ lastError: null }),
+  limits: 'chars',
 
   computed: {
-    hasError() {
-      const val = this.modelValue ?? this.config.default ?? ''
-      return !this.rules.every((rule) => rule(val) === true)
+    extraRules() {
+      return [(v) => !this.regex || !v || this.regex.test(v) || this.$gettext('Value has invalid format')]
     },
 
-    rules() {
-      return [
-        required(this.$gettext, this.config.required),
-        minChars(this.$ngettext, this.config.min),
-        maxChars(this.$ngettext, this.config.max),
-        (v) =>
-          !this.config.pattern ||
-          !v ||
-          new RegExp(this.config.pattern).test(v) ||
-          this.$gettext(`Value has invalid format`)
-      ]
+    // compiled once instead of on every keystroke, an invalid pattern disables the check
+    regex() {
+      try {
+        return this.config.pattern ? new RegExp(this.config.pattern) : null
+      } catch {
+        return null
+      }
     }
   },
 
   methods: {
     update(value) {
-      this.$emit('update:modelValue', this.config.uppercase ? value?.toUpperCase() : value)
-    }
-  },
-
-  watch: {
-    modelValue: {
-      immediate: true,
-      handler(val) {
-        const hasError = !this.rules.every(
-          (rule) => rule(val ?? this.config.default ?? '') === true
-        )
-        if (hasError !== this.lastError) {
-          this.lastError = hasError
-          this.$emit('error', hasError)
-        }
-      }
+      // clearing emits an empty string so the default value isn't shown again
+      value ??= ''
+      this.$emit('update:modelValue', this.config.uppercase ? value.toUpperCase() : value)
     }
   }
 }
@@ -72,20 +46,12 @@ export default {
 
 <template>
   <v-textarea
-    :hint="config.hint && $pgettext('fh', config.hint)"
-    :error="hasError"
-    :rules="rules"
-    :readonly="readonly"
+    v-bind="input"
     :class="config.class"
     :counter="config.max"
     :persistent-counter="!!config.max"
-    :clearable="!readonly"
-    :placeholder="config.placeholder || ''"
-    :modelValue="modelValue ?? config.default ?? ''"
+    :modelValue="value"
     @update:modelValue="update"
-    density="comfortable"
-    hide-details="auto"
-    variant="outlined"
     auto-grow
     rows="1"
   ></v-textarea>

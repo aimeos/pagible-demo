@@ -1,74 +1,26 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { required } from '../rules'
+import { fieldBase } from '../field'
 
 export default {
+  extends: fieldBase,
+
   props: {
-    modelValue: { type: [String, Array] },
-    config: { type: Object, default: () => {} },
-    assets: { type: Object, default: () => {} },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
-  },
-
-  emits: ['update:modelValue', 'error'],
-
-  data: () => ({ lastError: null }),
-
-  computed: {
-    hasError() {
-      const val = this.modelValue ?? this.config.default ?? ''
-      return !this.rules.every((rule) => rule(val) === true)
-    },
-
-    /**
-     * Returns provider-neutral option labels translated in option context.
-     */
-    items() {
-      return (this.config.options || []).map((item) => ({
-        ...item,
-        label: this.$pgettext('op', item.label)
-      }))
-    },
-
-    rules() {
-      return [required(this.$gettext, this.config.required)]
-    }
-  },
-
-  watch: {
-    modelValue: {
-      immediate: true,
-      handler(val) {
-        const hasError = !this.rules.every(
-          (rule) => rule(val ?? this.config.default ?? '') === true
-        )
-        if (hasError !== this.lastError) {
-          this.lastError = hasError
-          this.$emit('error', hasError)
-        }
-      }
-    }
+    modelValue: { type: [String, Number, Array] }
   }
 }
 </script>
 
 <template>
   <v-select
-    :hint="config.hint && $pgettext('fh', config.hint)"
-    :error="hasError"
-    :rules="rules"
-    :readonly="readonly"
-    :items="items"
-    :placeholder="config.placeholder || ''"
+    v-bind="input"
+    :items="options"
+    :clearable="false"
     :multiple="config.multiple"
     :chips="config.multiple"
-    :modelValue="modelValue ?? config.default ?? ''"
+    :modelValue="modelValue ?? config.default ?? (config.multiple ? [] : '')"
     @update:modelValue="$emit('update:modelValue', $event)"
-    density="comfortable"
-    hide-details="auto"
-    variant="outlined"
     item-title="label"
   ></v-select>
 </template>

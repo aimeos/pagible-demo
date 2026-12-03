@@ -9,9 +9,9 @@ namespace Aimeos\Cms\GraphQL\Resolvers;
 
 use Aimeos\Cms\Access;
 use Aimeos\Cms\Events\UserChanged;
+use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Tenancy;
-use Aimeos\Cms\Watch;
 use GraphQL\Error\Error;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -71,12 +71,16 @@ class UserResolver
      */
     public function cmsUser( mixed $root, array $args ) : ?Authenticatable
     {
-        return $this->find( (string) ( $args['email'] ?? '' ) );
+        $email = $this->email( (string) ( $args['email'] ?? '' ) );
+
+        return $this->tenantUser( $this->provider()->retrieveByCredentials( ['email' => $email] ) );
     }
 
 
     /**
      * Creates a tenant user with a random password and no authorization assignments.
+     *
+     * Users created by language-restricted users get the same writable languages.
      *
      * @param array{email: string} $args
      */
@@ -90,11 +94,6 @@ class UserResolver
         }
 
         $user = $provider->createModel();
-
-        if( !$user instanceof Authenticatable ) {
-            throw new \LogicException( 'The Eloquent authentication model must implement Authenticatable.' );
-        }
-
         $attributes = [
             'cmsperms' => [],
             'email' => $email,
@@ -102,6 +101,11 @@ class UserResolver
             'password' => Hash::make( Str::password( 32 ) ),
         ];
         $tenant = Tenancy::value();
+
+        // users created by restricted users can't write other languages than their creators
+        if( ( $langs = Permission::langs( Auth::user() ) ) !== null ) {
+            $attributes['cmslangs'] = json_encode( $langs );
+        }
 
         if( $tenant !== '' && $user->getConnection()->getSchemaBuilder()->hasColumn( $user->getTable(), 'tenant_id' ) ) {
             $attributes['tenant_id'] = $tenant;
@@ -120,7 +124,7 @@ class UserResolver
             throw new Error( 'User already exists' );
         }
 
-        $this->changed( 'create', $user );
+        UserChanged::fire( 'create', $user );
 
         return $user;
     }
@@ -136,27 +140,35 @@ class UserResolver
 
 
     /**
-     * @param array<string, mixed> $args
-     * @param mixed $context
+     * Returns the languages the user may write.
+     *
+     * @return array<int, string>|null Language codes or NULL if unrestricted
+     */
+    public function langs( Authenticatable $user ) : ?array
+    {
+        return Permission::langs( $user );
+    }
+
+
+    /**
+     * Returns the effective CMS permissions of the user.
+     *
      * @return array<string, mixed>
      */
-    public function permission( Authenticatable $user, array $args, mixed $context ): array
+    public function permission( Authenticatable $user ) : array
     {
         return Permission::get( $user );
     }
 
 
     /**
-     * @param array<string, mixed> $args
-     * @param mixed $context
+     * Returns the CMS roles directly assigned to the user.
+     *
      * @return array<int, string>
      */
-    public function roles( Authenticatable $user, array $args, mixed $context ): array
+    public function roles( Authenticatable $user ) : array
     {
-        return array_values( array_filter(
-            Permission::assigned( $user ),
-            fn( $entry ) => !str_contains( $entry, ':' ) && !str_starts_with( $entry, '!' ),
-        ) );
+        return Permission::assignedRoles( $user );
     }
 
 
@@ -171,7 +183,7 @@ class UserResolver
         $user = $this->findId( $args['id'] ?? null ) ?? throw new Error( 'User not found' );
         $result = app( Access::class )->set( $user, $args['access'] ?? [] );
 
-        $this->changed( 'access', $user, $result );
+        UserChanged::fire( 'access', $user, $result );
 
         return $result;
     }
@@ -180,7 +192,9 @@ class UserResolver
     /**
      * Replaces raw CMS roles and permissions assigned to a tenant user.
      *
-     * @param array{id: string, permissions: array<int, mixed>} $args
+     * The writable languages are only replaced if the "langs" argument is passed.
+     *
+     * @param array{id: string, permissions: array<int, mixed>, langs?: array<int, mixed>|null} $args
      * @return array<int, string>
      */
     public function setPermissions( mixed $root, array $args ) : array
@@ -196,17 +210,27 @@ class UserResolver
             throw new Error( 'You cannot change your own permissions' );
         }
 
+        // users restricted to some languages could otherwise widen the scope of other accounts
+        Permission::checkUnrestricted( $actor, array_key_exists( 'langs', $args ) );
+
+        // and they can't give roles to users who may write other languages, checked on the locked user
+        $check = ( $scope = Permission::langs( $actor ) ) === null ? null : function( Authenticatable $locked ) use ( $scope ) {
+            if( ( $langs = Permission::langs( $locked ) ) === null || array_diff( $langs, $scope ) ) {
+                throw new PermissionException( 'Insufficient permissions for the languages of the user' );
+            }
+        };
+
         // Audited via the PermissionChanged event dispatched by Permission::set().
-        return Permission::set( $user, $args['permissions'] ?? [] );
+        return Permission::set( $user, $args['permissions'] ?? [], array_key_exists( 'langs', $args ) ? $args['langs'] : false, $check );
     }
 
 
     /**
-     * @param array<string, mixed> $args
-     * @param mixed $context
+     * Returns the stored admin settings of the user.
+     *
      * @return array<string, mixed>|null
      */
-    public function settings( Authenticatable $user, array $args, mixed $context ): array|null
+    public function settings( Authenticatable $user ) : ?array
     {
         return json_decode( (string) data_get( $user, 'cmsdata', '' ), true ) ?: null;
     }
@@ -224,42 +248,6 @@ class UserResolver
         ] )->validate();
 
         return $email;
-    }
-
-
-    /**
-     * Dispatches a structured administrative user audit event.
-     *
-     * @param array<int, string> $assignments
-     */
-    private function changed( string $action, Authenticatable $target, array $assignments = [] ) : void
-    {
-        Watch::dispatch( UserChanged::class, function() use ( $action, $assignments, $target ) {
-            $actor = Auth::user();
-            $request = request();
-
-            return new UserChanged(
-                action: $action,
-                actorEmail: (string) data_get( $actor, 'email' ),
-                targetEmail: (string) data_get( $target, 'email' ),
-                targetId: (string) $target->getAuthIdentifier(),
-                assignments: $assignments,
-                ip: (string) $request->ip(),
-                userAgent: (string) $request->userAgent(),
-                tenant: Tenancy::value(),
-            );
-        } );
-    }
-
-
-    /**
-     * Resolves one user through the configured auth provider and enforces tenancy.
-     */
-    private function find( string $email ) : ?Authenticatable
-    {
-        $user = $this->provider()->retrieveByCredentials( ['email' => $this->email( $email )] );
-
-        return $this->tenantUser( $user );
     }
 
 

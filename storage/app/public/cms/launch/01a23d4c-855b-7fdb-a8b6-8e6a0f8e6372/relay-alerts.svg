@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <rect width="800" height="600" rx="18" fill="#0B0B0F"/>
+  <rect x="0.5" y="0.5" width="799" height="599" rx="17.5" fill="none" stroke="#27272A"/>
+  <circle cx="28" cy="26" r="6" fill="#3F3F46"/><circle cx="48" cy="26" r="6" fill="#3F3F46"/><circle cx="68" cy="26" r="6" fill="#3F3F46"/>
+  <rect x="32" y="60" width="736" height="92" rx="12" fill="#1A0F12" stroke="#7F1D1D"/>
+  <circle cx="64" cy="106" r="10" fill="#EF4444"/><circle cx="64" cy="106" r="18" fill="none" stroke="#EF444466" stroke-width="2"/>
+  <text x="96" y="98" fill="#FAFAFA" font-size="20" font-weight="600">checkout-api is down</text>
+  <text x="96" y="124" fill="#A1A1AA" font-size="14">HTTP 503 from Frankfurt, Virginia and Singapore · started 2 min ago</text>
+  <rect x="640" y="88" width="104" height="36" rx="18" fill="#FAFAFA"/>
+  <text x="692" y="111" fill="#09090B" font-size="14" font-weight="600" text-anchor="middle">Acknowledge</text>
+  <rect x="32" y="172" width="356" height="396" rx="12" fill="#111114" stroke="#27272A"/>
+  <text x="56" y="208" fill="#FAFAFA" font-size="16" font-weight="600">Escalation</text>
+  <circle cx="72" cy="252" r="16" fill="#6366F1"/><text x="72" y="257" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">MO</text>
+  <text x="100" y="248" fill="#FAFAFA" font-size="14" font-weight="600">Maya Okafor</text>
+  <text x="100" y="266" fill="#A1A1AA" font-size="12">Slack · notified 14:02</text>
+  <rect x="300" y="238" width="64" height="24" rx="12" fill="#22C55E26"/><text x="332" y="255" fill="#4ADE80" font-size="12" text-anchor="middle">Seen</text>
+  <line x1="72" y1="270" x2="72" y2="310" stroke="#3F3F46" stroke-width="2"/>
+  <circle cx="72" cy="326" r="16" fill="#27272A"/><text x="72" y="331" fill="#A1A1AA" font-size="12" font-weight="700" text-anchor="middle">DB</text>
+  <text x="100" y="322" fill="#D4D4D8" font-size="14" font-weight="600">Daniel Brooks</text>
+  <text x="100" y="340" fill="#71717A" font-size="12">SMS · in 13 min</text>
+  <line x1="72" y1="344" x2="72" y2="384" stroke="#3F3F46" stroke-width="2" stroke-dasharray="4 4"/>
+  <circle cx="72" cy="400" r="16" fill="#27272A"/><text x="72" y="405" fill="#A1A1AA" font-size="12" font-weight="700" text-anchor="middle">TW</text>
+  <text x="100" y="396" fill="#D4D4D8" font-size="14" font-weight="600">Tom Walsh</text>
+  <text x="100" y="414" fill="#71717A" font-size="12">Phone call · in 28 min</text>
+  <rect x="56" y="456" width="308" height="88" rx="10" fill="#18181B"/>
+  <text x="76" y="486" fill="#A1A1AA" font-size="12">ON CALL THIS WEEK</text>
+  <rect x="76" y="500" width="40" height="24" rx="6" fill="#6366F1"/><rect x="120" y="500" width="40" height="24" rx="6" fill="#6366F1"/><rect x="164" y="500" width="40" height="24" rx="6" fill="#6366F1"/><rect x="208" y="500" width="40" height="24" rx="6" fill="#8B5CF6"/><rect x="252" y="500" width="40" height="24" rx="6" fill="#8B5CF6"/><rect x="296" y="500" width="48" height="24" rx="6" fill="#3F3F46"/>
+  <rect x="408" y="172" width="360" height="236" rx="12" fill="#111114" stroke="#27272A"/>
+  <rect x="428" y="192" width="88" height="24" rx="12" fill="#6366F133"/><text x="472" y="209" fill="#A5B4FC" font-size="12" font-weight="600" text-anchor="middle">AI summary</text>
+  <text x="428" y="248" fill="#E4E4E7" font-size="14">Checkout returns 503 since deploy</text>
+  <text x="428" y="270" fill="#E4E4E7" font-size="14"><tspan fill="#C4B5FD">#4812</tspan> (14:00). Database pool is</text>
+  <text x="428" y="292" fill="#E4E4E7" font-size="14">exhausted, other endpoints are fine.</text>
+  <text x="428" y="326" fill="#A1A1AA" font-size="13">Suggested: roll back #4812</text>
+  <rect x="428" y="350" width="150" height="36" rx="18" fill="#4F46E5"/><text x="503" y="373" fill="#FFFFFF" font-size="13" font-weight="600" text-anchor="middle">Post status update</text>
+  <rect x="408" y="428" width="360" height="140" rx="12" fill="#111114" stroke="#27272A"/>
+  <text x="428" y="460" fill="#FAFAFA" font-size="14" font-weight="600">Response time</text>
+  <path d="M428 540 L460 534 L492 538 L524 530 L556 536 L588 528 L620 470 L652 482 L684 476 L716 488 L748 480" fill="none" stroke="#818CF8" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="620" y1="476" x2="620" y2="548" stroke="#EF4444" stroke-dasharray="3 3"/>
+</svg>

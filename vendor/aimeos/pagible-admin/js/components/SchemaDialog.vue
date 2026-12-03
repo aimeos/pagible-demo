@@ -2,6 +2,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import { useLanguageStore } from '../stores'
 import CmsDialog from './Dialog.vue'
 import SchemaItems from './SchemaItems.vue'
 
@@ -15,23 +16,34 @@ export default {
   },
 
   props: {
-    modelValue: { type: Boolean, required: true },
     elements: { type: Boolean, default: true },
+    lang: { type: String, default: null },
     type: { type: String, default: 'content' }
   },
-  emits: ['update:modelValue', 'add'],
+  // opened by ask(), "close" passes the chosen element or false if dismissed
+  emits: ['close'],
+
+  setup() {
+    return { languages: useLanguageStore() }
+  },
 
   data: () => ({
-    tab: 'new'
-  })
+    tab: 'new',
+    langOnly: true
+  }),
+
+  computed: {
+    // shared elements in the language of the edited page variant unless switched off
+    shared() {
+      return this.lang && this.langOnly ? { lang: this.lang } : {}
+    }
+  }
 }
 </script>
 
 <template>
   <CmsDialog
-    :model-value="modelValue"
     :title="$gettext('Content elements')"
-    @update:model-value="$emit('update:modelValue', $event)"
     max-width="1200"
   >
     <v-tabs v-if="elements" v-model="tab" class="tint-tabs">
@@ -41,10 +53,19 @@ export default {
 
     <v-tabs-window v-model="tab">
       <v-tabs-window-item value="new">
-        <SchemaItems :type="type" @add="$emit('add', $event)" />
+        <SchemaItems :type="type" @add="$emit('close', $event)" />
       </v-tabs-window-item>
       <v-tabs-window-item v-if="elements" value="shared">
-        <ElementListItems @select="$emit('add', $event)" embed />
+        <v-switch
+          v-if="lang"
+          v-model="langOnly"
+          :label="$gettext('Only elements in %{lang}', { lang: languages.translate(lang) })"
+          class="filter-lang"
+          color="primary"
+          density="compact"
+          hide-details
+        />
+        <ElementListItems :filter="shared" @select="$emit('close', $event)" embed />
       </v-tabs-window-item>
     </v-tabs-window>
   </CmsDialog>

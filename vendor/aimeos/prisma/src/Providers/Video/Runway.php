@@ -3,6 +3,8 @@
 namespace Aimeos\Prisma\Providers\Video;
 
 use Aimeos\Prisma\Concerns\GeneratesVideo;
+use Aimeos\Prisma\Contracts\Cancel;
+use Aimeos\Prisma\Contracts\Resume;
 use Aimeos\Prisma\Contracts\Video\Imagine;
 use Aimeos\Prisma\Contracts\Video\Repaint;
 use Aimeos\Prisma\Contracts\Video\Upscale;
@@ -13,7 +15,7 @@ use Aimeos\Prisma\Providers\Base;
 use Aimeos\Prisma\Responses\FileResponse;
 
 
-class Runway extends Base implements Imagine, Repaint, Upscale
+class Runway extends Base implements Cancel, Imagine, Repaint, Resume, Upscale
 {
     use GeneratesVideo;
 
@@ -27,6 +29,21 @@ class Runway extends Base implements Imagine, Repaint, Upscale
         $this->header( 'Authorization', 'Bearer ' . $this->config( $config, 'api_key' ) );
         $this->header( 'X-Runway-Version', '2024-11-06' );
         $this->baseUrl( $this->config( $config, 'url', 'https://api.dev.runwayml.com' ) );
+    }
+
+
+    /**
+     * Cancels a pending or running task, or deletes a finished one.
+     *
+     * @param string $jobId Task ID returned by jobId()
+     * @return void
+     */
+    public function cancel( string $jobId ) : void
+    {
+        $jobId = $this->jobId( $jobId );
+
+        $response = $this->client()->delete( 'v1/tasks/' . rawurlencode( $jobId ) );
+        $this->validate( $response );
     }
 
 
@@ -44,6 +61,14 @@ class Runway extends Base implements Imagine, Repaint, Upscale
         [$media, $options] = $this->repaintArguments( $media, $options );
 
         return $this->submit( 'v1/video_to_video', $this->repaintRequest( $video, $prompt, $media, $options ) );
+    }
+
+
+    public function resume( string $jobId ) : FileResponse
+    {
+        $jobId = $this->jobId( $jobId );
+
+        return $this->asyncResponse( $this->poll( $jobId ), 5, jobId: $jobId );
     }
 
 
@@ -65,17 +90,17 @@ class Runway extends Base implements Imagine, Repaint, Upscale
         $response = $this->client()->post( $path, [
             'json' => $request,
         ] );
-        $this->validateVideoResponse( $response );
+        $this->validate( $response );
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
         $id = $data['id'] ?? null;
 
         if( !is_string( $id ) || $id === '' ) {
-            $this->videoFailed( is_string( $data['error'] ?? null ) ? $data['error'] : null );
+            $this->videoFailed( $data['error'] ?? null );
         }
 
-        return FileResponse::fromAsync( $this->poll( $id ), 5 );
+        return $this->resume( $id );
     }
 
 
@@ -93,7 +118,7 @@ class Runway extends Base implements Imagine, Repaint, Upscale
         $request = [
             'model' => $this->modelName( 'aleph2' ),
             'promptText' => $prompt,
-            'videoUri' => $this->mediaUrl( $video ),
+            'videoUri' => $video->uri(),
         ];
         $keyframes = $this->repaintKeyframes( $media, $options );
 
@@ -144,7 +169,7 @@ class Runway extends Base implements Imagine, Repaint, Upscale
         }
 
         return array_map(
-            fn( Image $image, int|float $position ) => ['uri' => $this->mediaUrl( $image ), 'at' => $position],
+            fn( Image $image, int|float $position ) => ['uri' => $image->uri(), 'at' => $position],
             $images,
             array_values( $positions )
         );
@@ -163,7 +188,7 @@ class Runway extends Base implements Imagine, Repaint, Upscale
     {
         $request = [
             'model' => 'magnific_video_upscaler_creative',
-            'videoUri' => $this->mediaUrl( $video ),
+            'videoUri' => $video->uri(),
             'resolution' => $this->upscaleResolution( $factor, $options['resolution'] ?? null ),
         ];
 
@@ -215,11 +240,11 @@ class Runway extends Base implements Imagine, Repaint, Upscale
         $frames = [];
 
         if( ( $media['start'] ?? null ) instanceof Image ) {
-            $frames[] = ['uri' => $this->mediaUrl( $media['start'] ), 'position' => 'first'];
+            $frames[] = ['uri' => $media['start']->uri(), 'position' => 'first'];
         }
 
         if( ( $media['end'] ?? null ) instanceof Image ) {
-            $frames[] = ['uri' => $this->mediaUrl( $media['end'] ), 'position' => 'last'];
+            $frames[] = ['uri' => $media['end']->uri(), 'position' => 'last'];
         }
 
         return $frames;
@@ -236,14 +261,15 @@ class Runway extends Base implements Imagine, Repaint, Upscale
     {
         return function( FileResponse $result ) use ( $id ) : bool {
             $response = $this->client()->get( 'v1/tasks/' . rawurlencode( $id ) );
-            $this->validateVideoResponse( $response );
+            $this->validate( $response );
 
             /** @var array<string, mixed> $data */
             $data = $this->fromJson( $response );
+            $result->withMeta( $data );
             $status = $data['status'] ?? null;
 
-            if( $status === 'FAILED' || $status === 'CANCELED' ) {
-                $this->videoFailed( is_string( $data['failure'] ?? null ) ? $data['failure'] : $status );
+            if( $status === 'FAILED' || $status === 'CANCELLED' ) {
+                $this->videoFailed( $data['failure'] ?? $status );
             }
 
             if( $status !== 'SUCCEEDED' ) {
@@ -252,7 +278,7 @@ class Runway extends Base implements Imagine, Repaint, Upscale
 
             foreach( is_array( $data['output'] ?? null ) ? $data['output'] : [] as $url ) {
                 if( is_string( $url ) && $url !== '' ) {
-                    $result->add( Video::fromUrl( $url, 'video/mp4' ) );
+                    $result->addUrl( $url, Video::class, 'video/mp4' );
                 }
             }
 
@@ -260,7 +286,6 @@ class Runway extends Base implements Imagine, Repaint, Upscale
                 $this->videoFailed();
             }
 
-            $result->withMeta( $data );
             return true;
         };
     }

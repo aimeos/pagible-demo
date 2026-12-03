@@ -8,6 +8,8 @@
 namespace Aimeos\Cms;
 
 use Aimeos\Cms\Events\Observed;
+use Aimeos\Cms\Listeners\LogListener;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -19,7 +21,7 @@ use Monolog\Formatter\JsonFormatter;
  */
 class Watch
 {
-    public static function channel() : ?string
+    private static function channel() : ?string
     {
         $channel = config( 'cms.watch.channel' );
 
@@ -28,57 +30,47 @@ class Watch
 
 
     /**
-     * Builds and dispatches a watch event when an in-process listener is registered for it.
+     * Builds and dispatches a watch event if something listens for it.
+     *
+     * The log listener is only registered by listen() when watch logging (and its feature flag)
+     * is enabled, so the factory is only invoked when the log listener or any other in-process
+     * listener (e.g. an optional observability integration) will consume the event.
      *
      * @param class-string $event Event class used to check for registered listeners
      * @param \Closure(): object $factory Deferred event factory
      */
     public static function dispatch( string $event, \Closure $factory ) : void
     {
-        self::dispatchIf( null, $event, $factory );
-    }
-
-
-    /**
-     * Builds and dispatches a watch event when the feature flag is enabled or a listener is registered.
-     *
-     * @param string $flag Feature flag config key gating watch logging for this event
-     * @param class-string $event Event class used to check for registered listeners
-     * @param \Closure(): object $factory Deferred event factory
-     */
-    public static function dispatchWhen( string $flag, string $event, \Closure $factory ) : void
-    {
-        self::dispatchIf( $flag, $event, $factory );
-    }
-
-
-    /**
-     * Builds and dispatches a watch event when watch logging is enabled or something listens for it.
-     *
-     * Any in-process listener (e.g. an optional observability integration subscribing to the event)
-     * makes the event fire even when watch logging is off, so the factory is only invoked when
-     * something will consume the event.
-     *
-     * @param class-string $event Event class used to check for registered listeners
-     * @param \Closure(): object $factory Deferred event factory
-     */
-    private static function dispatchIf( ?string $flag, string $event, \Closure $factory ) : void
-    {
-        if( !self::enabled( $flag ) && !Event::hasListeners( $event ) ) {
+        if( !Event::hasListeners( $event ) ) {
             return;
         }
 
         try {
             event( $factory() );
         } catch( \Throwable $e ) {
-            error_log( 'CMS watch event error: ' . $e->getMessage() );
+            self::failed( 'event', $e );
         }
     }
 
 
-    public static function duration( int|float|null $start ) : float
+    /**
+     * Writes a failure of the watch logging to the PHP error log.
+     *
+     * The PHP error log is used because the failure can originate from the log channel itself.
+     *
+     * @param string $context Failed part of the watch logging
+     * @param \Throwable $e Exception thrown while logging
+     */
+    private static function failed( string $context, \Throwable $e ) : void
     {
-        return $start !== null ? ( hrtime( true ) - $start ) / 1e6 : 0.0;
+        error_log( sprintf( "CMS watch %s error: %s (%s in %s:%d)\n%s", $context, $e->getMessage(),
+            get_class( $e ), $e->getFile(), $e->getLine(), $e->getTraceAsString() ) );
+    }
+
+
+    public static function duration( int|float $start ) : float
+    {
+        return ( hrtime( true ) - $start ) / 1e6;
     }
 
 
@@ -89,20 +81,19 @@ class Watch
 
 
     /**
-     * Subscribes several log listeners when watch logging (and the optional feature flag) is enabled.
+     * Subscribes the log listener to several events when watch logging (and the optional feature flag) is enabled.
      *
-     * @param array<class-string, class-string> $listeners Event class => listener class
+     * @param array<int, class-string> $events Loggable event classes
      * @param string|null $flag Feature flag config key gating the listeners, in addition to the channel
      */
-    public static function listen( array $listeners, ?string $flag = null ) : void
+    public static function listen( array $events, ?string $flag = null ) : void
     {
         if( !self::enabled( $flag ) ) {
             return;
         }
 
-        foreach( $listeners as $event => $listener )
-        {
-            Event::listen( $event, [$listener, 'handle'] );
+        foreach( $events as $event ) {
+            Event::listen( $event, [LogListener::class, 'handle'] );
         }
     }
 
@@ -122,7 +113,7 @@ class Watch
         try {
             Log::channel( $channel )->info( $message, self::fields( $fields ) );
         } catch( \Throwable $e ) {
-            error_log( 'CMS watch listener error: ' . $e->getMessage() );
+            self::failed( 'listener', $e );
         }
     }
 
@@ -140,8 +131,29 @@ class Watch
             ( $channel = self::channel() )
                 ? Log::channel( $channel )->warning( $message, $fields )
                 : Log::warning( $message, $fields );
+        } catch( \Throwable $e ) {
+            self::failed( 'warning', $e );
+        }
+    }
+
+
+    /**
+     * Writes the warning at most once per interval, e.g. for problems repeated by each event or job.
+     *
+     * @param array<string, mixed> $fields Structured entry fields which identify the problem
+     * @param int $interval Seconds until an equal warning is written again
+     */
+    public static function warnOnce( string $message, array $fields, int $interval = 600 ) : void
+    {
+        try {
+            // Values from the configuration may contain invalid UTF-8 which json_encode() can't distinguish
+            $new = Cache::add( 'cms-warn:' . hash( 'sha256', $message . serialize( $fields ) ), true, $interval );
         } catch( \Throwable ) {
-            error_log( 'CMS watch warning error' );
+            $new = true;
+        }
+
+        if( $new ) {
+            self::warn( $message, $fields );
         }
     }
 
@@ -167,7 +179,7 @@ class Watch
     {
         $request = request();
 
-        if( !$request->attributes->has( 'cms-request-id' ) )
+        if( !is_string( $id = $request->attributes->get( 'cms-request-id' ) ) )
         {
             $header = $request->header( 'X-Request-Id' );
             $id = is_string( $header ) && preg_match( '/\A[A-Za-z0-9._-]{1,128}\z/D', $header ) ? $header : (string) Str::uuid();
@@ -175,23 +187,44 @@ class Watch
             $request->attributes->set( 'cms-request-id', $id );
         }
 
-        $id = $request->attributes->get( 'cms-request-id' );
-        return is_string( $id ) ? $id : '';
+        return $id;
     }
 
 
     /**
      * Pseudonymizes a value with a keyed SHA-256 HMAC when anonymization is enabled.
      */
-    public static function mask( string $value, ?bool $anon = null ) : string
+    public static function mask( string $value ) : string
     {
         if( $value === '' ) {
             return '';
         }
 
-        $anon ??= (bool) config( 'cms.watch.anonymize', true );
+        return config( 'cms.watch.anonymize', true ) ? hash_hmac( 'sha256', $value, (string) config( 'app.key' ) ) : $value;
+    }
 
-        return $anon ? hash_hmac( 'sha256', $value, (string) config( 'app.key' ) ) : $value;
+
+    /**
+     * Gets or sets the originating interface for content changes in the current request.
+     *
+     * Used to tag audit events with their origin: the GraphQL and MCP entry points set 'graphql'
+     * resp. 'mcp', everything else (console commands, scheduled jobs) defaults to 'cli'. Stored on
+     * the request instance rather than a static, so it neither leaks between requests under Octane
+     * nor needs a reset.
+     *
+     * @param string|null $source Origin to set for this request, or null to only read it
+     * @return string The current origin, defaulting to 'cli'
+     */
+    public static function source( ?string $source = null ) : string
+    {
+        $request = request();
+
+        if( $source !== null ) {
+            $request->attributes->set( 'cms-source', $source );
+        }
+
+        $value = $request->attributes->get( 'cms-source', 'cli' );
+        return is_string( $value ) ? $value : 'cli';
     }
 
 

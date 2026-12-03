@@ -23,12 +23,18 @@ return [
     |   ["admin", "!page:purge"]       — admin minus purge
     |   ["editor", "publisher"]        — union of both roles
     |
+    | The writable languages of a user ("cmslangs" column) restrict the writes
+    | to pages, elements and files in addition. The "translator" role grants
+    | the variant actions ("variant:*") instead of the whole-page actions
+    | which affect all languages, for users restricted to some languages.
+    |
     */
     'roles' => [
         'admin' => ['*'],
         'viewer' => ['page:view', 'element:view', 'file:view'],
         'publisher' => ['page:*', 'element:*', 'file:*', 'audio:*', 'image:*', 'text:*', 'page:config', 'cache:clear'],
-        'editor' => ['publisher', '!*:publish', '!*:purge', '!page:access'],
+        'editor' => ['publisher', '!*:publish', '!*:purge', '!page:config', '!page:access'],
+        'translator' => ['page:view', 'page:save', 'page:publish', 'variant:*', 'element:*', 'file:*', '!element:purge', '!file:purge'],
     ],
 
     /*
@@ -147,10 +153,12 @@ return [
     | The list of supported locales for the content. This is used to generate
     | the locale switcher in the admin panel and to validate the locale of the
     | pages and elements. The first locale in the list is used as the default
-    | locale for the content.
+    | locale for the content. Only the application locale is used by default,
+    | so single-language sites don't show any translation features. Add more
+    | locales as comma separated list, e.g. CMS_LOCALES="en,de,fr".
     |
     */
-    'locales' => explode( ',', env( 'CMS_LOCALES', 'en,ar,zh,fr,de,es,pt,pt-BR,ru' ) ),
+    'locales' => explode( ',', env( 'CMS_LOCALES', env( 'APP_LOCALE', 'en' ) ) ),
 
     /*
     |--------------------------------------------------------------------------
@@ -193,7 +201,7 @@ return [
     | removed. Disable pruning with FALSE as value.
     |
     */
-    'prune' => env( 'CMS_PRUNE', 30 ),
+    'prune' => env( 'CMS_PRUNE', \Aimeos\Cms\Models\Base::PRUNE_DAYS ),
 
     /*
     |--------------------------------------------------------------------------
@@ -208,6 +216,29 @@ return [
     'queue' => [
         'connection' => env( 'CMS_QUEUE_CONNECTION' ),
         'name' => env( 'CMS_QUEUE' ),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Translations
+    |--------------------------------------------------------------------------
+    |
+    | How menus, breadcrumbs and page lists show pages without a visible
+    | variant in the current language: "hide" leaves them out together with
+    | their sub-pages, "source" shows them with the name and URL of their
+    | source language variant.
+    |
+    | In "source" mode and for editors, regional languages show the variant
+    | of their parent language before the source variant, e.g. "de-CH" uses
+    | "de". The "chains" setting replaces these fallback languages, e.g.
+    | ['de-CH' => ['de'], 'lb' => ['de', 'fr']]. Languages not listed in
+    | "locales" are skipped. Each fallback language adds a join to the page
+    | queries, so keep the chains short.
+    |
+    */
+    'translate' => [
+        'fallback' => env( 'CMS_TRANSLATE_FALLBACK', 'hide' ),
+        'chains' => [],
     ],
 
     /*

@@ -15,76 +15,104 @@
  */
 
 import gql from 'graphql-tag'
-import { required } from '../rules'
-import { debounce } from '../utils'
+import { debounce, latest, REQUEST_DELAY } from '../utils'
+import { fieldBase } from '../field'
+
+const DEFAULT_SCHEMES = ['http', 'https']
+// maximum number of suggested page paths
+const SEARCH_LIMIT = 10
+
+const SEARCH_PAGES = gql`
+  query pages($filter: PageFilter, $lang: String) {
+    pages(first: ${SEARCH_LIMIT}, filter: $filter, lang: $lang) {
+      data {
+        path
+      }
+    }
+  }
+`
 
 export default {
+  extends: fieldBase,
+
+  // the aria-label is passed to the URL input instead of the wrapper
+  inheritAttrs: false,
+
+  // language of the page being edited, provided by the page editor
+  inject: {
+    pageLang: { default: null }
+  },
+
   props: {
-    modelValue: { type: String },
-    rel: { type: String, default: '' },
-    config: { type: Object, default: () => {} },
-    assets: { type: Object, default: () => {} },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
+    rel: { type: String, default: '' }
   },
 
-  emits: ['update:modelValue', 'update:rel', 'error'],
-
-  setup() {
-    return { debounce }
-  },
+  emits: ['update:rel'],
 
   data() {
-    // Only allow plain alphabetic schemes into the pattern so a misconfigured
-    // schema cannot inject regex metacharacters.
-    const raw = this.config.allowed || ['http', 'https']
-    const allowed = raw.every((s) => /^[a-z]+$/.test(s)) ? raw : ['http', 'https']
-
     return {
-      lastError: null,
-      relItems: [],
       loading: false,
-      pages: [],
-      // Dot-separated labels keep this linear (no nested, ambiguous quantifiers)
-      // to avoid catastrophic backtracking (ReDoS) on crafted input.
-      regex: new RegExp(
-        `^(?:(?:${allowed.join('|')})://)?(?:[^/@: ]+(?::[^/@: ]+)?@)?(?:(?:[0-9a-z]+(?:-[0-9a-z]+)*\\.)+[a-z]{2,}(?::[0-9]{1,5})?)?(?:/.*)?$`
-      )
+      pages: []
     }
   },
 
   created() {
-    this.searchd = this.debounce(this.search, 300)
-    this.relItems = [
-      { key: '', val: this.$gettext('None') },
-      { key: 'sponsored', val: this.$gettext('Sponsored') },
-      { key: 'nofollow', val: this.$gettext('Nofollow') }
-    ]
+    this.debouncedSearch = debounce(this.search, REQUEST_DELAY)
+    // older responses can't overwrite newer results
+    this.latest = latest()
+  },
+
+  beforeUnmount() {
+    this.debouncedSearch.cancel()
+    this.latest.cancel()
   },
 
   computed: {
+    allowed() {
+      return this.config.allowed || DEFAULT_SCHEMES
+    },
+
+    // Only plain alphabetic schemes are allowed into the pattern so a misconfigured
+    // schema cannot inject regex metacharacters.
+    allowedValid() {
+      return this.allowed.every((s) => /^[a-z]+$/i.test(s))
+    },
+
     external() {
-      return this.config.rel && /^(?:https?:)?\/\//i.test(this.modelValue ?? this.config.default ?? '')
+      return this.config.rel && /^(?:https?:)?\/\//i.test(this.value)
     },
 
-    hasError() {
-      const val = this.modelValue ?? this.config.default ?? ''
-      return !this.rules.every((rule) => rule(val) === true)
+    // Dot-separated labels keep this linear (no nested, ambiguous quantifiers)
+    // to avoid catastrophic backtracking (ReDoS) on crafted input.
+    // Hosts are domains, "localhost" or IPv4 addresses, schemes and hosts are case-insensitive.
+    regex() {
+      const allowed = this.allowedValid ? this.allowed : DEFAULT_SCHEMES
+      const host = '(?:(?:[0-9a-z]+(?:-[0-9a-z]+)*\\.)+[a-z]{2,}|localhost|(?:[0-9]{1,3}\\.){3}[0-9]{1,3})'
+      const userinfo = '(?:[^/@: ]+(?::[^/@: ]+)?@)?'
+
+      // the host is required after "scheme://" but optional for relative values like "/path"
+      return new RegExp(
+        `^(?:(?:${allowed.join('|')})://${userinfo}${host}(?::[0-9]{1,5})?|${userinfo}(?:${host}(?::[0-9]{1,5})?)?)(?:/.*)?$`,
+        'i'
+      )
     },
 
-    rules() {
+    extraRules() {
+      return [(v) => this.check(v) || this.$gettext('Not a valid URL')]
+    },
+
+    relItems() {
       return [
-        required(this.$gettext, this.config.required),
-        (v) => this.check(v) || this.$gettext(`Not a valid URL`)
+        { key: '', val: this.$gettext('None') },
+        { key: 'sponsored', val: this.$gettext('Sponsored') },
+        { key: 'nofollow', val: this.$gettext('Nofollow') }
       ]
     }
   },
 
   methods: {
     check(v) {
-      const allowed = this.config.allowed || ['http', 'https']
-
-      if (!allowed.every((s) => /^[a-z]+$/.test(s))) {
+      if (!this.allowedValid) {
         return this.$gettext('Invalid URL schema configuration')
       }
 
@@ -93,7 +121,7 @@ export default {
           const url = new URL(v)
           const scheme = url.protocol.slice(0, -1)
 
-          return allowed.includes(scheme) && v.toLowerCase().startsWith(`${scheme}://`) && !!url.hostname
+          return this.allowed.some((s) => s.toLowerCase() === scheme) && v.toLowerCase().startsWith(`${scheme}://`) && !!url.hostname
         } catch {
           return false
         }
@@ -103,76 +131,56 @@ export default {
     },
 
     search(value) {
-      if (!value || this.config.absolute) {
+      // external URLs, anchors and query strings can never match a page path
+      if (!value || this.config.absolute || /^([a-z][a-z0-9+.-]*:|\/\/|[#?])/i.test(value)) {
+        this.latest.cancel()
         this.pages = []
+        this.loading = false
         return
       }
 
+      const request = this.$apollo.query({
+        query: SEARCH_PAGES,
+        variables: {
+          filter: { any: value },
+          lang: this.pageLang?.() || null
+        }
+      })
+
       this.loading = true
-      this.$apollo
-        .query({
-          query: gql`
-            query pages($filter: PageFilter) {
-              pages(first: 10, filter: $filter) {
-                data {
-                  path
-                }
-              }
-            }
-          `,
-          variables: {
-            filter: { any: value.replace(/^\/+/, '') }
-          }
-        })
+      this.latest(request)
         .then((result) => {
           this.pages = (result.data?.pages?.data || []).map((page) => '/' + (page.path || ''))
         })
         .catch((error) => {
+          // the suggestions are optional and the URL can be entered without them
           this.$log('Url::search(): Error fetching pages', error)
         })
         .finally(() => {
           this.loading = false
         })
     }
-  },
-
-  watch: {
-    modelValue: {
-      immediate: true,
-      handler(val) {
-        const hasError = !this.rules.every(
-          (rule) => rule(val ?? this.config.default ?? '') === true
-        )
-        if (hasError !== this.lastError) {
-          this.lastError = hasError
-          this.$emit('error', hasError)
-        }
-      }
-    }
   }
 }
 </script>
 
 <template>
-  <div class="url-field" :class="{ external }">
+  <div class="url-field" :class="{ external }" v-bind="{ ...$attrs, 'aria-label': undefined }">
     <div class="url-row">
+      <!-- clearing emits an empty string so the default value isn't shown again -->
+      <!-- external value changes update the search too, only typing searches pages -->
       <v-combobox
-        :hint="config.hint && $pgettext('fh', config.hint)"
-        :error="hasError"
-        :rules="rules"
+        ref="field"
+        v-bind="input"
+        :aria-label="$attrs['aria-label']"
         :items="pages"
         :loading="loading"
-        :readonly="readonly"
-        :placeholder="config.placeholder || ''"
-        :no-data-text="!loading ? $gettext('No pages found') : $gettext('Loading') + ' ...'"
-        :modelValue="modelValue ?? config.default ?? ''"
-        @update:modelValue="$emit('update:modelValue', $event)"
-        @update:search="searchd($event)"
-        density="comfortable"
-        hide-details="auto"
-        variant="outlined"
+        no-filter
+        :no-data-text="!loading ? $gettext('No pages found') : $gettext('Loading')"
+        :modelValue="value"
+        @update:modelValue="$emit('update:modelValue', $event ?? '')"
+        @update:search="$refs.field?.isFocused && debouncedSearch($event)"
         class="url-input ltr"
-        clearable
       ></v-combobox>
       <v-select
         v-if="external"

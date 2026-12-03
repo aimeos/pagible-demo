@@ -1,12 +1,13 @@
+import { h } from 'vue'
 import ElementDetail from '../../../js/views/ElementDetail.vue'
 import { sections } from '../../../js/history'
+import { dialogs } from '../../../js/modal'
 import { useSchemaStore, useUserStore } from '../../../js/stores'
 import '../../../js/assets/base.css'
 
 const stubs = {
-  AsideMeta: { template: '<div class="aside-meta-stub" />' },
-  HistoryDialog: { template: '<div class="history-dialog-stub" />' },
-  ElementDetailRefs: { template: '<div class="element-detail-refs-stub" />' },
+  AsideMeta: { render: () => h('div', { class: 'aside-meta-stub' }) },
+  DetailRefs: { template: '<div class="element-detail-refs-stub" />' },
   ElementDetailItem: { template: '<div class="element-detail-item-stub" />' },
 }
 
@@ -24,19 +25,16 @@ let schemaLoad
 
 function mountDetail(perms = {}, item = {}, apollo = {}) {
   return cy.mount(ElementDetail, {
-    props: { item: { ...baseItem, ...item } },
+    props: { initial: { ...baseItem, ...item } },
     global: {
       stubs,
       mocks: {
         $apollo: {
           query: () => Promise.resolve({ data: {} }),
           mutate: () => Promise.resolve({ data: {} }),
-          provider: { defaultClient: { cache: { evict() {}, gc() {} } } },
+          cache: { evict() {}, gc() {} },
           ...apollo,
         },
-      },
-      provide: {
-        closeView: () => {},
       },
       plugins: [{
         install() {
@@ -57,17 +55,111 @@ describe('ElementDetail', () => {
     mountDetail({}, { data }).then(() => {
       const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
       const saved = { name: 'Test Element', type: 'heading', lang: 'en', data, scheduled: 0, editor: 'Another editor' }
-      expect(sections(saved, vm.historyCurrent.data)).to.deep.equal({})
-      expect(vm.historyCurrent.data.data).to.deep.equal(data)
+      expect(sections(saved, vm.historyCurrent().data)).to.deep.equal({})
+      expect(vm.historyCurrent().data.data).to.deep.equal(data)
 
       const file = { id: 'old-file', path: 'old.jpg', previews: {} }
       const image = { type: 'file', id: file.id }
       vm.apply({ data: { ...data, image } }, { files: { [file.id]: file } })
       expect(vm.item.data.image).to.deep.equal(image)
-      expect(vm.item.files).to.deep.equal([file.id])
       expect(vm.assets[file.id]).to.deep.equal(file)
+      expect(vm.historyCurrent().files).to.deep.equal({ [file.id]: file })
       vm.apply({ data })
-      expect(vm.item.files).to.deep.equal([])
+      expect(vm.historyCurrent().files).to.deep.equal({})
+    })
+  })
+
+  it('keeps the history snapshot from the time the dialog was opened and closes it when unmounted', () => {
+    mountDetail().then(() => {
+      const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
+      vm.history()
+      const entry = dialogs.at(-1)
+
+      vm.item.name = 'Renamed'
+      expect(entry.props.current.data.name).to.equal('Test Element')
+
+      Cypress.vueWrapper.unmount()
+      expect(entry.show).to.be.false
+    })
+  })
+
+  it('saves through the shared save queue', () => {
+    mountDetail().then(() => {
+      const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
+      const saveItem = cy.stub(vm, 'saveItem').resolves(true)
+
+      return vm.save(true).then((ok) => {
+        expect(ok).to.equal(true)
+        expect(saveItem).to.have.been.calledOnceWith(true)
+      })
+    })
+  })
+
+  it('copies the state of the loaded version', () => {
+    const latest = { id: 'v3', published: true, data: '{"name":"Loaded"}', editor: 'editor@example.com', created_at: '2026-10-20T11:00:00Z', files: [] }
+    const query = cy.stub().resolves({ data: { element: { id: '1', files: [], latest } } })
+
+    mountDetail({ 'element:view': true }, {}, { query }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
+
+      return vm.reload().then((ok) => {
+        expect(ok).to.equal(true)
+        expect(vm.item).to.include({
+          name: 'Loaded',
+          latestId: 'v3',
+          published: true,
+          editor: 'editor@example.com',
+          updated_at: '2026-10-20T11:00:00Z',
+        })
+      })
+    })
+  })
+
+  it('names the unnamed element before saving it', () => {
+    const latest = { id: 'v2', published: false, created_at: '2026-10-20T10:00:00Z' }
+    const mutate = cy.stub().resolves({ data: { saveElement: { latest } } })
+
+    mountDetail({ 'element:save': true }, { name: '', data: { title: 'A heading' } }, { mutate }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
+      vm.markChanged()
+
+      return vm.save(true).then((ok) => {
+        expect(ok).to.equal(true)
+        expect(mutate.firstCall.args[0].variables.input.name).to.equal('A heading')
+        expect(vm.item.latestId).to.equal('v2')
+        expect(vm.saving).to.equal(false)
+        expect(vm.hasChanged).to.equal(false)
+      })
+    })
+  })
+
+  it('skips saving an unchanged element', () => {
+    const mutate = cy.stub().resolves({ data: {} })
+
+    mountDetail({ 'element:save': true }, {}, { mutate }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
+
+      return vm.save(true).then((ok) => {
+        expect(ok).to.equal(true)
+        expect(mutate).not.to.have.been.called
+      })
+    })
+  })
+
+  it('shows an error and stays changed if saving fails', () => {
+    const mutate = cy.stub().rejects(new Error('offline'))
+
+    mountDetail({ 'element:save': true }, {}, { mutate }).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
+      const error = cy.stub(vm.messages, 'error')
+      vm.markChanged()
+
+      return vm.save(true).then((ok) => {
+        expect(ok).to.equal(false)
+        expect(error).to.have.been.calledWith('Error saving element')
+        expect(vm.saving).to.equal(false)
+        expect(vm.hasChanged).to.equal(true)
+      })
     })
   })
 
@@ -132,20 +224,6 @@ describe('ElementDetail', () => {
     cy.get('button.btn-history').should('exist')
   })
 
-  it('invalidates element lists', () => {
-    const evict = cy.stub()
-    const gc = cy.stub()
-
-    mountDetail({}, {}, {
-      provider: { defaultClient: { cache: { evict, gc } } },
-    }).then(() => {
-      Cypress.vueWrapper.findComponent(ElementDetail).vm.invalidate()
-
-      expect(evict).to.have.been.calledWith({ id: 'ROOT_QUERY', fieldName: 'elements' })
-      expect(gc).to.have.been.calledOnce
-    })
-  })
-
   it('renders the aside toggle button', () => {
     mountDetail()
     cy.get('button.btn-sidemenu').should('exist')
@@ -159,7 +237,7 @@ describe('ElementDetail', () => {
   it('uses latest attached file data with published fields as fallback', () => {
     mountDetail().then(() => {
       const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
-      const result = vm.files([{
+      const result = vm.versionFiles({ files: [{
         disk: 'private',
         id: 'file-1',
         name: 'published.jpg',
@@ -169,7 +247,7 @@ describe('ElementDetail', () => {
           data: '{"name":"draft.jpg","path":"draft.jpg","previews":{"500":"draft-500.webp"}}',
           aux: '{}',
         },
-      }])
+      }] })
 
       expect(result['file-1'].disk).to.equal('private')
       expect(result['file-1'].path).to.equal('draft.jpg')
@@ -249,7 +327,7 @@ describe('ElementDetail', () => {
     it('shows changes button even when all conflicts are resolved', () => {
       mountDetail().then(() => {
         const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
-        vm.changed = { editor: 'x', data: { name: { previous: 'a', current: 'b', overwritten: 'c', resolved: 'c' } } }
+        vm.changed = { editor: 'x', data: { name: { previous: 'a', current: 'b', overwritten: 'c', resolved: true, chosen: 'c' } } }
         cy.get('.menu-changed').should('exist')
       })
     })
@@ -258,7 +336,7 @@ describe('ElementDetail', () => {
       mountDetail({ 'element:save': true }).then(() => {
         const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
         vm.changed = { editor: 'x', data: { name: { previous: 'a', current: 'b', overwritten: 'c' } } }
-        vm.dirty = true
+        vm.dirty = { element: true }
         cy.get('.menu-save').should('have.class', 'text-warning')
       })
     })
@@ -266,7 +344,7 @@ describe('ElementDetail', () => {
     it('hasConflict is false when all conflicts are resolved', () => {
       mountDetail().then(() => {
         const vm = Cypress.vueWrapper.findComponent(ElementDetail).vm
-        vm.changed = { editor: 'x', data: { name: { previous: 'a', current: 'b', overwritten: 'c', resolved: 'c' } } }
+        vm.changed = { editor: 'x', data: { name: { previous: 'a', current: 'b', overwritten: 'c', resolved: true, chosen: 'c' } } }
         expect(vm.hasConflict).to.be.false
       })
     })

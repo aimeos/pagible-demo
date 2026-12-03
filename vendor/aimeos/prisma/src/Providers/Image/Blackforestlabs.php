@@ -4,7 +4,12 @@ namespace Aimeos\Prisma\Providers\Image;
 
 use Aimeos\Prisma\Contracts\Image\Imagine;
 use Aimeos\Prisma\Contracts\Image\Inpaint;
+use Aimeos\Prisma\Contracts\Image\Repaint;
 use Aimeos\Prisma\Contracts\Image\Uncrop;
+use Aimeos\Prisma\Contracts\Resume;
+use Aimeos\Prisma\Exceptions\BadRequestException;
+use Aimeos\Prisma\Exceptions\FailedException;
+use Aimeos\Prisma\Exceptions\NotFoundException;
 use Aimeos\Prisma\Exceptions\PrismaException;
 use Aimeos\Prisma\Files\Image;
 use Aimeos\Prisma\Providers\Base;
@@ -12,8 +17,11 @@ use Aimeos\Prisma\Responses\FileResponse;
 use Psr\Http\Message\ResponseInterface;
 
 
-class Blackforestlabs extends Base implements Imagine, Inpaint, Uncrop
+class Blackforestlabs extends Base implements Imagine, Inpaint, Repaint, Resume, Uncrop
 {
+    private const RESULT = '#/v\d+/get_result$#D';
+
+
     public function __construct( array $config )
     {
         if( !isset( $config['api_key'] ) ) {
@@ -28,7 +36,7 @@ class Blackforestlabs extends Base implements Imagine, Inpaint, Uncrop
 
     public function imagine( string $prompt, array $images = [], array $options = [] ) : FileResponse
     {
-        $model = (string) $this->modelName( 'flux-2-pro-preview' );
+        $model = (string) $this->modelName( 'flux-2-pro' );
         $names = match( $model ) {
             'flux-2-pro', 'flux-2-pro-preview' => ['seed', 'width', 'height', 'safety_tolerance', 'output_format', 'webhook_url', 'webhook_secret'],
             'flux-2-flex' => ['prompt_upsampling', 'input_image_blob_path', 'seed', 'width', 'height', 'guidance', 'steps', 'safety_tolerance', 'output_format', 'webhook_url', 'webhook_secret'],
@@ -39,7 +47,7 @@ class Blackforestlabs extends Base implements Imagine, Inpaint, Uncrop
             default => array_keys( $options )
         };
 
-        $allowed = $this->allowed( $options, $names );
+        $allowed = $this->allowed( $options, $names ) + ['output_format' => 'png'];
         $files = [];
 
         if( $file = array_shift( $images ) )
@@ -55,10 +63,10 @@ class Blackforestlabs extends Base implements Imagine, Inpaint, Uncrop
             }
         }
 
-        $request = ['prompt' => $prompt] + $allowed + ['output_format' => 'png'] + $files;
+        $request = ['prompt' => $prompt] + $allowed + $files;
         $response = $this->client()->post( 'v1/' . $model, ['json' => $request] );
 
-        return $this->toFileResponse( $response );
+        return $this->toFileResponse( $response, $this->formatMime( $allowed['output_format'] ) );
     }
 
 
@@ -73,7 +81,34 @@ class Blackforestlabs extends Base implements Imagine, Inpaint, Uncrop
         $request = ['image' => $image->base64(), 'mask' => $mask->base64(), 'prompt' => $prompt] + $allowed;
         $response = $this->client()->post( 'v1/' . $model, ['json' => $request] );
 
-        return $this->toFileResponse( $response );
+        return $this->toFileResponse( $response, $this->formatMime( $allowed['output_format'] ) );
+    }
+
+
+    /**
+     * Repaints an image using the selected image-editing model.
+     *
+     * @param Image $image Source image
+     * @param string $prompt Description of the requested changes
+     * @param array<string, mixed> $options Model-specific generation options
+     * @return FileResponse Asynchronous edited image response
+     */
+    public function repaint( Image $image, string $prompt, array $options = [] ) : FileResponse
+    {
+        return $this->imagine( $prompt, [$image], $options );
+    }
+
+
+    /**
+     * Resumes polling a job.
+     *
+     * @param string $jobId Polling URL of the job returned by jobId()
+     * @return FileResponse Asynchronous image response
+     * @throws BadRequestException If the URL isn't a result URL of Black Forest Labs
+     */
+    public function resume( string $jobId ) : FileResponse
+    {
+        return $this->asyncResponse( $this->poll( $jobId ), 2, jobId: $jobId );
     }
 
 
@@ -90,74 +125,89 @@ class Blackforestlabs extends Base implements Imagine, Inpaint, Uncrop
         $allowed = $this->allowed( $options, [
             'guidance', 'output_format', 'prompt', 'prompt_upsampling', 'safety_tolerance',
             'seed', 'steps', 'webhook_url', 'webhook_secret'
-        ] );
+        ] ) + ['output_format' => 'png'];
 
-        $request = $data + $allowed + ['output_format' => 'png'];
+        $request = $data + $allowed;
         $response = $this->client()->post( 'v1/' . $model, ['json' => $request] );
 
-        return $this->toFileResponse( $response );
+        return $this->toFileResponse( $response, $this->formatMime( $allowed['output_format'] ) );
     }
 
 
-    protected function download( string $url ) : \Closure
+    /**
+     * Returns a closure that polls a job and adds its result image.
+     *
+     * @param string $url Polling URL of the job
+     * @param string|null $mimeType Mime type of the image if known from the request, NULL for resumed jobs
+     * @return \Closure Polling closure populating the file response
+     */
+    protected function poll( string $url, ?string $mimeType = null ) : \Closure
     {
-        $client = $this->client();
+        // Never send the API key to hosts outside of Black Forest Labs, e.g. regional ones like api.eu1.bfl.ai,
+        // or to other endpoints than the result endpoint
+        $uri = $this->jobUrl( $url, self::RESULT, '#^api(\.[a-z0-9-]+)?\.bfl\.ai$#D', 'Invalid Black Forest Labs polling URL' );
 
-        return function( FileResponse $fr ) use ( $client, $url ) : bool {
+        return function( FileResponse $fr ) use ( $uri, $mimeType ) : bool {
 
-            $response = $client->get( $url );
-
-            if( $response->getStatusCode() !== 200 ) {
-                throw new PrismaException( $response->getReasonPhrase() );
-            }
+            $response = $this->client()->get( $uri, ['allow_redirects' => false] );
+            $this->validate( $response );
 
             $data = $this->fromJson( $response );
+            $fr->withMeta( $data );
+            $status = $data['status'] ?? null;
 
-            if( @$data['status'] !== 'Ready' ) {
+            // the final result contains the settled cost, which is also available for resumed jobs
+            if( is_numeric( $data['cost'] ?? null ) ) {
+                $fr->withUsage( (float) $data['cost'] );
+            }
+
+            // results are kept for ten minutes only, but an unknown ID isn't reported as failed job
+            if( $status === 'Task not found' ) {
+                throw new NotFoundException( 'Black Forest Labs job not found or expired' );
+            }
+
+            if( in_array( $status, ['Error', 'Content Moderated', 'Request Moderated'], true ) ) {
+                throw new FailedException( 'Black Forest Labs job failed: ' . $status );
+            }
+
+            if( $status !== 'Ready' ) {
                 return false;
             }
 
-            if( !@$data['sample'] ) {
-                throw new PrismaException( 'Invalid response: ' . $response->getBody()->getContents() );
+            $sample = $data['result']['sample'] ?? $data['sample'] ?? null;
+
+            if( !is_string( $sample ) || $sample === '' ) {
+                throw new FailedException( 'No image data found in response' );
             }
 
-            $fr->add( Image::fromUrl( is_string( $data['sample'] ) ? $data['sample'] : '' ) );
+            $fr->addUrl( $sample, Image::class, $mimeType );
 
             return true;
         };
     }
 
 
-    protected function toFileResponse( ResponseInterface $response ) : FileResponse
+    /**
+     * Returns the asynchronous response of a queued job.
+     *
+     * @param ResponseInterface $response Response of the request queuing the job
+     * @param string|null $mimeType Mime type of the image if known from the request
+     * @return FileResponse Asynchronous image response
+     * @throws FailedException If the response contains no polling URL
+     */
+    protected function toFileResponse( ResponseInterface $response, ?string $mimeType = null ) : FileResponse
     {
         $this->validate( $response );
         $data = $this->fromJson( $response );
 
-        if( !isset( $data['polling_url'] ) || !is_string( $data['polling_url'] ) ) {
-            throw new PrismaException( 'Invalid response' );
+        if( !is_string( $data['polling_url'] ?? null ) || $data['polling_url'] === '' ) {
+            throw new FailedException( 'No polling URL in response' );
         }
 
+        $url = $data['polling_url'];
         $cost = $data['cost'] ?? 0;
 
-        return FileResponse::fromAsync( $this->download( $data['polling_url'] ), 2 )
+        return $this->asyncResponse( $this->poll( $url, $mimeType ), 2, jobId: $url )
             ->withUsage( is_numeric( $cost ) ? (float) $cost : 0 );
-    }
-
-
-    protected function validate( ResponseInterface $response ) : void
-    {
-        if( ( $status = $response->getStatusCode() ) !== 200 )
-        {
-            $detail = @$this->fromJson( $response )['detail'];
-
-            if( is_array( $detail ) ) {
-                /** @var array<int, array<string, mixed>> $detail */
-                $error = join( ', ', array_map( fn( $entry ) => $entry['msg'] ?? '', $detail ) );
-            } else {
-                $error = $detail;
-            }
-
-            $this->throw( $status, is_string( $error ) ? $error : $response->getReasonPhrase() );
-        }
     }
 }

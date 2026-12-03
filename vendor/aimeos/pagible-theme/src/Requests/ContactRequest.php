@@ -8,18 +8,49 @@
 namespace Aimeos\Cms\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
 
 
 class ContactRequest extends FormRequest
 {
+    public const FILE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf'];
+    public const FILE_SIZE = 10; // MB per file
+    public const MAX_FILES = 5;
+
     private const DEFAULT_MANDATORY_FIELDS = ['name', 'email'];
+    private const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
     private const STANDARD_FIELDS = ['name', 'company', 'telephone', 'email', 'subject'];
+    private const TOTAL_SIZE = 20; // MB for all files
+
+    /** @var array{mandatory: array<int, string>, optional: array<int, string>, types: array<string, string|array<int, string>>, files: int}|null */
+    private ?array $sets = null;
 
 
-    /** @return array<int, string> */
-    public function fields(): array
+    /** @return array<string, string> */
+    public function attributes(): array
     {
-        return [...$this->mandatory(), ...$this->optional()];
+        $attributes = [
+            'message' => __( 'Message' ),
+            'source' => __( 'Source page' ),
+            'files' => __( 'Attachments' ),
+            'files.*' => __( 'Attachments' ),
+        ];
+
+        foreach( [...$this->mandatory(), ...$this->optional()] as $field ) {
+            $attributes[self::key( $field )] = __( $field === 'email' ? 'E-Mail' : \Illuminate\Support\Str::headline( $field ) );
+        }
+
+        return $attributes;
+    }
+
+
+    /**
+     * Returns the number of files visitors are allowed to attach.
+     */
+    public function files(): int
+    {
+        return $this->sets()['files'] ?? 0;
     }
 
 
@@ -34,14 +65,41 @@ class ContactRequest extends FormRequest
     /** @return array<int, string> */
     public function mandatory(): array
     {
-        return $this->sets()['mandatory'];
+        return $this->sets()['mandatory'] ?? [];
     }
 
 
     /** @return array<int, string> */
     public function optional(): array
     {
-        return $this->sets()['optional'];
+        return $this->sets()['optional'] ?? [];
+    }
+
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        $invalid = __( ':attribute: The value is invalid.' );
+
+        $large = __( ':attribute: The file is too large.' );
+
+        return [
+            'required' => __( ':attribute: This field is required.' ),
+            'email' => __( ':attribute: Please enter a valid e-mail address.' ),
+            'max' => __( ':attribute: The text is too long.' ),
+            'files.max' => __( ':attribute: Too many files.' ),
+            'files.*.max' => $large,
+            'mimes' => __( ':attribute: The file type is not allowed.' ),
+            'uploaded' => $large,
+            'required_with' => $invalid,
+            'prohibited' => $invalid,
+            'string' => $invalid,
+            'array' => $invalid,
+            'file' => $invalid,
+            'size' => $invalid,
+            'url' => $invalid,
+            'in' => $invalid,
+        ];
     }
 
 
@@ -56,14 +114,7 @@ class ContactRequest extends FormRequest
                 'string',
                 'max:8192',
                 function( string $attribute, mixed $value, \Closure $fail ) : void {
-                    $signature = $this->input( 'signature' );
-                    $sets = is_string( $value ) ? json_decode( $value, true ) : null;
-
-                    if( !is_string( $value ) || !is_string( $signature )
-                        || !hash_equals( self::signature( $value ), $signature )
-                        || !is_array( $sets )
-                        || self::schema( $sets['mandatory'] ?? null, $sets['optional'] ?? null ) !== $value
-                    ) {
+                    if( $this->sets() === null ) {
                         $fail( 'validation.in' )->translate( ['attribute' => $attribute] );
                     }
                 },
@@ -83,16 +134,45 @@ class ContactRequest extends FormRequest
             ],
         ];
 
-        foreach( $this->mandatory() as $field ) {
-            $rules[self::key( $field )] = $field === 'email'
-                ? ['required', 'email:rfc,dns', 'max:254']
-                : ['required', 'string', 'max:255'];
+        $mandatory = $this->mandatory();
+        $types = $this->sets()['types'] ?? [];
+
+        foreach( [...$mandatory, ...$this->optional()] as $field )
+        {
+            $rule = in_array( $field, $mandatory, true ) ? 'required' : 'nullable';
+            $type = $types[$field] ?? null;
+
+            $rules[self::key( $field )] = match( true ) {
+                $field === 'email' => [$rule, 'email:rfc,dns', 'max:254'],
+                $type === 'textarea' => [$rule, 'string', 'max:5000'],
+                is_array( $type ) => [$rule, 'string', Rule::in( $type )],
+                default => [$rule, 'string', 'max:255'],
+            };
         }
 
-        foreach( $this->optional() as $field ) {
-            $rules[self::key( $field )] = $field === 'email'
-                ? ['nullable', 'email:rfc,dns', 'max:254']
-                : ['nullable', 'string', 'max:255'];
+        if( $files = $this->files() )
+        {
+            $rules['files'] = ['nullable', 'array', 'max:' . $files, function( string $attribute, mixed $value, \Closure $fail ) : void {
+                $size = array_sum( array_map( fn( $file ) => $file instanceof UploadedFile ? (int) $file->getSize() : 0, (array) $value ) );
+
+                if( $size > self::TOTAL_SIZE * 1024 * 1024 ) {
+                    $fail( __( ':attribute: The files are too large.' ) );
+                }
+            }];
+            $rules['files.*'] = ['file', 'mimes:' . implode( ',', self::FILE_EXTENSIONS ), 'max:' . self::FILE_SIZE * 1024,
+                function( string $attribute, mixed $value, \Closure $fail ) : void {
+                    if( $value instanceof UploadedFile && in_array( $value->guessExtension(), self::IMAGE_EXTENSIONS, true ) )
+                    {
+                        try {
+                            \Aimeos\Cms\Uploads::checkPixels( $value );
+                        } catch( \Aimeos\Cms\Exceptions\InvalidInputException ) {
+                            $fail( __( ':attribute: The file is too large.' ) );
+                        }
+                    }
+                },
+            ];
+        } else {
+            $rules['files'] = ['prohibited'];
         }
 
         if( !app()->environment('local') && config('services.hcaptcha.secret') ) {
@@ -103,13 +183,34 @@ class ContactRequest extends FormRequest
     }
 
 
-    public static function schema( mixed $mandatory = null, mixed $optional = [] ): string
+    /**
+     * Uses the language of the page containing the contact form for the validation messages.
+     */
+    protected function prepareForValidation(): void
+    {
+        $locale = $this->input( 'locale' );
+
+        if( is_string( $locale ) && preg_match( '/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8}){0,3}$/', $locale ) ) {
+            \Aimeos\Cms\Theme::translations( $locale );
+        }
+    }
+
+
+    /**
+     * Returns the field schema signed and submitted with the form.
+     *
+     * @param mixed $types Map of field names to "textarea" or a list of select options
+     * @param int $files Number of files visitors can attach
+     */
+    public static function schema( mixed $mandatory = null, mixed $optional = [], mixed $types = [], int $files = 0 ): string
     {
         $mandatory ??= self::DEFAULT_MANDATORY_FIELDS;
         $mandatory = self::values( $mandatory );
         $optional = self::values( $optional, $mandatory );
+        $types = self::types( $types, [...$mandatory, ...$optional] );
+        $files = max( 0, min( $files, self::MAX_FILES ) );
 
-        return json_encode( compact( 'mandatory', 'optional' ),
+        return json_encode( compact( 'mandatory', 'optional' ) + ( $types ? ['types' => (object) $types] : [] ) + ( $files ? ['files' => $files] : [] ),
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
         );
     }
@@ -121,31 +222,76 @@ class ContactRequest extends FormRequest
     }
 
 
-    /** @return array{mandatory: array<int, string>, optional: array<int, string>} */
-    private function sets(): array
+    /**
+     * Returns the verified field sets or NULL if the submitted schema is invalid.
+     *
+     * @return array{mandatory: array<int, string>, optional: array<int, string>, types: array<string, string|array<int, string>>, files: int}|null
+     */
+    private function sets(): ?array
     {
         if( !$this->has( 'schema' ) ) {
-            return ['mandatory' => self::DEFAULT_MANDATORY_FIELDS, 'optional' => []];
+            return ['mandatory' => self::DEFAULT_MANDATORY_FIELDS, 'optional' => [], 'types' => [], 'files' => 0];
         }
 
-        $schema = $this->input( 'schema' );
-        $signature = $this->input( 'signature' );
+        return $this->sets ??= ( function() : ?array {
+            $schema = $this->input( 'schema' );
+            $signature = $this->input( 'signature' );
 
-        if( !is_string( $schema ) || !is_string( $signature )
-            || !hash_equals( self::signature( $schema ), $signature )
-        ) {
-            return ['mandatory' => [], 'optional' => []];
+            if( !is_string( $schema ) || !is_string( $signature )
+                || !hash_equals( self::signature( $schema ), $signature )
+            ) {
+                return null;
+            }
+
+            $sets = json_decode( $schema, true );
+            $files = $sets['files'] ?? 0;
+
+            if( !is_array( $sets ) || !is_int( $files )
+                || self::schema( $sets['mandatory'] ?? null, $sets['optional'] ?? null, $sets['types'] ?? [], $files ) !== $schema
+            ) {
+                return null;
+            }
+
+            return [
+                'mandatory' => $sets['mandatory'],
+                'optional' => $sets['optional'],
+                'types' => self::types( $sets['types'] ?? [], [...$sets['mandatory'], ...$sets['optional']] ),
+                'files' => $files,
+            ];
+        } )();
+    }
+
+
+    /**
+     * Returns the input types of the custom fields in the order of the fields.
+     *
+     * @param array<int, string> $fields
+     * @return array<string, string|array<int, string>>
+     */
+    private static function types( mixed $types, array $fields ): array
+    {
+        $result = [];
+
+        if( !is_array( $types ) ) {
+            return $result;
         }
 
-        $sets = json_decode( $schema, true );
+        foreach( $fields as $field )
+        {
+            $type = $types[$field] ?? null;
 
-        if( !is_array( $sets )
-            || self::schema( $sets['mandatory'] ?? null, $sets['optional'] ?? null ) !== $schema
-        ) {
-            return ['mandatory' => [], 'optional' => []];
+            if( in_array( $field, self::STANDARD_FIELDS, true ) ) {
+                continue;
+            }
+
+            if( $type === 'textarea' ) {
+                $result[$field] = $type;
+            } elseif( is_array( $type ) && array_is_list( $type ) && ( $options = self::values( $type ) ) ) {
+                $result[$field] = $options;
+            }
         }
 
-        return ['mandatory' => $sets['mandatory'], 'optional' => $sets['optional']];
+        return $result;
     }
 
 

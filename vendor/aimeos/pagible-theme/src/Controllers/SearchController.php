@@ -8,9 +8,8 @@
 namespace Aimeos\Cms\Controllers;
 
 use Aimeos\Cms\Events\CmsSearch;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Scout;
-use Aimeos\Cms\Scopes\Status;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Watch;
 use Illuminate\Http\Request;
@@ -33,15 +32,16 @@ class SearchController extends Controller
         $vals = $request->validate( [
             'q' => 'required|string|min:' . (int) config( 'cms.theme.min-search' ) . '|max:200',
             'size' => 'integer|between:5,100',
+            'locale' => 'nullable|string|cms_locale',
         ] );
 
-        $lang = (string) ( $request->locale ?? app()->getLocale() );
+        $lang = (string) ( $vals['locale'] ?? app()->getLocale() );
 
         $external = Scout::usesExternalSearch();
-        $builder = Page::search( $vals['q'] )
+        $builder = PageView::search( $vals['q'] )
             ->query( function( $q ) use ( $domain, $lang ) {
-                $q->select( 'cms_pages.id', 'cms_pages.tenant_id', 'domain', 'path', 'lang', 'title', 'meta' )
-                    ->withGlobalScope( 'status', new Status )
+                $q->select( 'cms_page_view.id', 'cms_page_view.variant_id', 'cms_page_view.tenant_id', 'domain', 'path', 'lang', 'title', 'meta' )
+                    ->active()
                     ->where( 'domain', $domain )
                     ->where( 'lang', $lang )
                     ->wherePublic();
@@ -54,7 +54,7 @@ class SearchController extends Controller
             $builder->where( 'restricted', false );
         }
 
-        /** @var \Illuminate\Pagination\LengthAwarePaginator<int, \Aimeos\Cms\Models\Page> $paginator */
+        /** @var \Illuminate\Pagination\LengthAwarePaginator<int, \Aimeos\Cms\Models\PageView> $paginator */
         $paginator = $builder
             ->paginate( $vals['size'] ?? 25 )
             ->appends( $request->query() );
@@ -73,7 +73,7 @@ class SearchController extends Controller
 
         // Keep the rich audit payload package-local. The neutral metric event only
         // carries aggregation-safe fields, and each consumer samples independently.
-        Watch::dispatchWhen( 'cms.theme.watch', CmsSearch::class, fn() => new CmsSearch(
+        Watch::dispatch( CmsSearch::class, fn() => new CmsSearch(
             query: (string) $vals['q'],
             results: $paginator->total(),
             page: $paginator->currentPage(),

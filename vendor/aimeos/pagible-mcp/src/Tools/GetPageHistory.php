@@ -7,16 +7,13 @@
 
 namespace Aimeos\Cms\Tools;
 
-use Aimeos\Cms\Permission;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
-use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Request;
 
@@ -24,37 +21,32 @@ use Laravel\Mcp\Request;
 #[IsReadOnly]
 #[Name('get-page-history')]
 #[Title('Get version history for a page')]
-#[Description('Returns the version history of a page ordered by most recent first. Each version includes the editor, language, published status, scheduled publication date, and creation timestamp.')]
+#[Description('Returns the version history of a page in the language passed by lang or in its source language, ordered by most recent first. Each version includes the editor, language, published status, scheduled publication date, and creation timestamp.')]
 class GetPageHistory extends Tool
 {
+    protected const PERMISSIONS = ['page:view'];
+
+
     /**
      * Handle the tool request.
      */
-    public function handle( Request $request ): \Laravel\Mcp\ResponseFactory
+    protected function run( Request $request ) : \Laravel\Mcp\ResponseFactory
     {
-        if( !Permission::can( 'page:view', $request->user() ) ) {
-            throw new \Aimeos\Cms\Exception( 'Insufficient permissions' );
-        }
-
         $v = $request->validate([
             'id' => 'required|string|max:36',
             'limit' => 'integer|min:1|max:50',
+            'lang' => 'string|max:10',
         ], [
             'id.required' => 'You must specify the page ID to get version history for.',
         ] );
 
-        /** @var Page|null $page */
-        $page = Page::withTrashed()->select( 'id', 'tenant_id', 'name' )->find( $v['id'] );
-
-        if( !$page ) {
-            return Response::structured( ['error' => 'Page not found.'] );
-        }
+        /** @var PageView $page */
+        $page = PageView::withTrashed()->language( $v['lang'] ?? null, true )
+            ->select( 'id', 'variant_id', 'tenant_id', 'lang', 'name' )->findOrFail( $v['id'] );
 
         $result = [];
         $limit = $v['limit'] ?? 10;
-        $versions = $page->versions()->select(
-            'id', 'tenant_id', 'versionable_id', 'editor', 'lang', 'published', 'publish_at', 'created_at', 'data', 'aux'
-        )->take( $limit )->get();
+        $versions = $page->versions()->select( Version::columns( 'aux', 'created_at' ) )->take( $limit )->get();
 
         foreach( $versions as $version )
         {
@@ -74,6 +66,7 @@ class GetPageHistory extends Tool
         return Response::structured( [
             'page_id' => $page->id,
             'page_name' => $page->name,
+            'lang' => $page->lang,
             'versions' => $result,
         ] );
     }
@@ -90,20 +83,10 @@ class GetPageHistory extends Tool
             'id' => $schema->string()
                 ->description('The UUID of the page to get version history for.')
                 ->required(),
+            'lang' => $schema->string()
+                ->description('ISO language code of the language variant, e.g., "de". Omit for the source language variant.'),
             'limit' => $schema->integer()
                 ->description('Maximum number of versions to return (1-50, default: 10).'),
         ];
-    }
-
-
-    /**
-     * Determine if the tool should be registered.
-     *
-     * @param Request $request The incoming request to check permissions for.
-     * @return bool TRUE if the tool should be registered, FALSE otherwise.
-     */
-    public function shouldRegister( Request $request ) : bool
-    {
-        return Permission::can( 'page:view', $request->user() );
     }
 }

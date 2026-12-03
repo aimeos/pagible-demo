@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: th\n"
+
+#. config.garage
+#: schema.json
+msgctxt "st"
+msgid "torque::garage"
+msgstr "อู่ซ่อมรถ"
+
+#. config.garage.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the garage, workshop or dealership"
+msgstr "ชื่ออู่ซ่อมรถ ศูนย์บริการ หรือโชว์รูมรถยนต์"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Car repair shop"
+msgstr "อู่ซ่อมรถยนต์"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Car dealer"
+msgstr "ตัวแทนจำหน่ายรถยนต์"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Body shop"
+msgstr "อู่ซ่อมสีและตัวถัง"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Tyre shop"
+msgstr "ร้านยางรถยนต์"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Motorcycle repair"
+msgstr "ร้านซ่อมรถจักรยานยนต์"
+
+#. config.garage.business-type
+#: schema.json
+msgctxt "op"
+msgid "Other automotive business"
+msgstr "ธุรกิจยานยนต์อื่น ๆ"
+
+#. config.garage.breakdown
+#: schema.json
+msgctxt "fn"
+msgid "Breakdown service"
+msgstr "บริการช่วยเหลือฉุกเฉิน"
+
+#. config.garage.breakdown
+#: schema.json
+msgctxt "fh"
+msgid "Phone number of the breakdown and towing service, shown in the top bar"
+msgstr "หมายเลขโทรศัพท์บริการช่วยเหลือฉุกเฉินและรถลาก แสดงในแถบด้านบน"
+
+#. config.garage.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointments, quotes and vehicle enquiries"
+msgstr "อีเมลสำหรับนัดหมาย ขอใบเสนอราคา และสอบถามเกี่ยวกับรถ"
+
+#. config.garage.announcement
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown at the top of every page, e.g. Winter tyre season: book your tyre change now"
+msgstr "ข้อความสั้นที่แสดงด้านบนของทุกหน้า เช่น ฤดูยางฤดูหนาว: จองคิวเปลี่ยนยางได้แล้ววันนี้"
+
+#. config.garage.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the service booking page, shown as a button in the header"
+msgstr "ลิงก์ไปยังหน้าจองคิวเข้ารับบริการ แสดงเป็นปุ่มในส่วนหัว"
+
+#. config.garage.notice
+#: schema.json
+msgctxt "fh"
+msgid "Short note shown in the footer, e.g. All repairs come with a 24 month warranty on parts and labour."
+msgstr "ข้อความสั้นที่แสดงในส่วนท้าย เช่น งานซ่อมทุกรายการรับประกันอะไหล่และค่าแรง 24 เดือน"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "torque::theme"
+msgstr "ธีม"

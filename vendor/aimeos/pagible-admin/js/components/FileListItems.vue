@@ -1,125 +1,26 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import gql from 'graphql-tag'
 import {
-  mdiDotsVertical,
-  mdiPublish,
-  mdiDelete,
-  mdiDeleteRestore,
-  mdiDeleteForever,
-  mdiPlus,
-  mdiMagnify,
-  mdiViewGridOutline,
-  mdiFormatListBulletedSquare,
-  mdiClockOutline,
   mdiLock,
-  mdiPlusLock,
-  mdiRefresh,
-  mdiPencil,
-  mdiCloseCircleOutline
+  mdiViewGridOutline
 } from '@mdi/js'
-import ActionMenu from './ActionMenu.vue'
-import EditBulkDialog from './EditBulkDialog.vue'
-import ListSkeleton from './ListSkeleton.vue'
-import LoadingSpinner from './LoadingSpinner.vue'
-import ListSort from './ListSort.vue'
-import { createFile, FILE_FIELDS, normalizeFile } from '../files'
-import { invalidateList, listFetchPolicy } from '../graphql'
-import {
-  useAppStore,
-  useUserStore,
-  useMessageStore,
-  useChangeStore,
-  useConfirmStore
-} from '../stores'
-import { useListKeys, useListShortcuts } from '../lists'
-import { debounce, fileurl, filesrcset } from '../utils'
-import { setupEcho, cleanEcho, listEcho } from '../echo'
+import FileTypeIcon from './FileTypeIcon.vue'
+import FileUploadButtons from './FileUploadButtons.vue'
+import ListActions from './ListActions.vue'
+import ListHeader from './ListHeader.vue'
+import ListItemContent from './ListItemContent.vue'
+import ListStatus from './ListStatus.vue'
+import { addFile, FILE_FIELDS, FILE_LIST_FIELDS, normalizeFile, previewUrl } from '../files'
+import { flatList, listQuery, SORT_BASE, useList, versionMeta } from '../lists'
+import { useLanguageStore } from '../stores'
+import { filesrcset } from '../urls'
+import { fileTranslateBatch } from '../filetranslatebatch'
 
-const DROP_FILE = gql`
-  mutation ($id: [ID!]!) {
-    dropFile(id: $id) {
-      id
-    }
-  }
-`
-
-const KEEP_FILE = gql`
-  mutation ($id: [ID!]!) {
-    keepFile(id: $id) {
-      id
-    }
-  }
-`
-
-const PUB_FILE = gql`
-  mutation ($id: [ID!]!) {
-    pubFile(id: $id) {
-      id
-    }
-  }
-`
-
-const PURGE_FILE = gql`
-  mutation ($id: [ID!]!) {
-    purgeFile(id: $id) {
-      id
-    }
-  }
-`
-
-const SAVE_FILES = gql`
-  mutation ($id: [ID!]!, $input: FileInput!) {
-    bulkFile(id: $id, input: $input) {
-      ids
-    }
-  }
-`
-
-const FETCH_FILES = gql`
-  ${FILE_FIELDS}
-  query (
-    $filter: FileFilter
-    $sort: [QueryFilesSortOrderByClause!]
-    $limit: Int!
-    $page: Int!
-    $trashed: Trashed
-    $publish: Publish
-  ) {
-    files(
-      filter: $filter
-      sort: $sort
-      first: $limit
-      page: $page
-      trashed: $trashed
-      publish: $publish
-    ) {
-      data {
-        ...CmsFileFields
-        latest {
-          id
-          published
-          publish_at
-          data
-          editor
-          created_at
-        }
-        byversions_count
-      }
-      paginatorInfo {
-        lastPage
-      }
-    }
-  }
-`
+const FETCH_FILES = listQuery('file', FILE_LIST_FIELDS, FILE_FIELDS)
 
 const SORT_OPTIONS = Object.freeze([
-  { column: 'ID', order: 'DESC', label: 'Latest' },
-  { column: 'ID', order: 'ASC', label: 'Oldest' },
-  { column: 'LATEST_ID', order: 'DESC', label: 'Latest edit' },
-  { column: 'LATEST_ID', order: 'ASC', label: 'Oldest edit' },
-  { column: 'NAME', order: 'ASC', label: 'Name' },
+  ...SORT_BASE,
   { column: 'MIME', order: 'ASC', label: 'MIME' },
   { column: 'LANG', order: 'ASC', label: 'Language' },
   { column: 'EDITOR', order: 'ASC', label: 'Editor' },
@@ -127,741 +28,129 @@ const SORT_OPTIONS = Object.freeze([
 ])
 
 export default {
+  extends: flatList,
+
   components: {
-    ActionMenu,
-    EditBulkDialog,
-    ListSkeleton,
-    LoadingSpinner,
-    ListSort
+    ListActions,
+    FileTypeIcon,
+    FileUploadButtons,
+    ListHeader,
+    ListItemContent,
+    ListStatus
   },
+
+  mixins: [fileTranslateBatch],
 
   props: {
-    grid: { type: Boolean, default: false },
-    embed: { type: Boolean, default: false },
-    defaults: { type: Object, default: null },
-    filter: { type: Object, default: () => ({}) }
+    grid: { type: Boolean, default: false }
   },
-
-  emits: ['select'],
 
   data() {
     return {
-      items: [],
-      checked: new Set(),
-      term: '',
-      sort: this.user.setting('file', 'sort', { column: 'ID', order: 'DESC' }),
-      page: 1,
-      last: 1,
-      limit: 100,
-      editDialog: false,
-      editIds: [],
-      editSelected: false,
-      loading: true,
-      vgrid: false,
-      destroyed: false,
-      echoCleanup: null,
-      echoPromise: null,
-      outdated: false
+      vgrid: this.settings.getData('file', 'grid') ?? this.grid
     }
   },
 
   setup() {
-    useListShortcuts('file', (vm) => vm.$refs.upload?.click())
-
-    const listKey = useListKeys()
-
-    const messages = useMessageStore()
-    const user = useUserStore()
-    const app = useAppStore()
-    const changes = useChangeStore()
-    const confirm = useConfirmStore()
-
     return {
-      app,
-      listKey,
-      user,
-      changes,
-      confirm,
-      messages,
-      mdiDotsVertical,
-      mdiPublish,
-      mdiDelete,
-      mdiDeleteRestore,
-      mdiDeleteForever,
-      mdiPlus,
-      mdiMagnify,
+      ...useList('file', FETCH_FILES, (vm) => vm.upload('public')),
+      languages: useLanguageStore(),
       mdiViewGridOutline,
-      mdiFormatListBulletedSquare,
-      mdiClockOutline,
       mdiLock,
-      mdiPlusLock,
-      mdiRefresh,
-      mdiPencil,
-      mdiCloseCircleOutline,
       sortOptions: SORT_OPTIONS,
-      debounce,
-      fileurl,
-      filesrcset
-    }
-  },
-
-  created() {
-    this.searchd = this.debounce(this.search, 500)
-    this.vgrid = this.user.getData('file', 'grid') ?? this.grid
-    this.search()
-
-    if (!this.embed) {
-      // patch the matching row when another user changes a file; subscribe for
-      // the whole lifetime (not per activation) so the list keeps patching in
-      // the background while the editor is in a detail or another view and is up
-      // to date when they return
-      setupEcho(this, 'file', (event, name) => listEcho(this, event, name))
-    }
-  },
-
-  beforeUnmount() {
-    this.destroyed = true
-    cleanEcho(this)
-
-    this.items = null
-    this.checked = null
-  },
-
-  activated() {
-    this.sync()
-    this.revalidate()
-  },
-
-  computed: {
-    filtered() {
-      if (this.term || !this.defaults) {
-        return true
-      }
-
-      return Object.keys({ ...this.filter, ...this.defaults }).some((key) => {
-        return (
-          key !== 'view' &&
-          JSON.stringify(this.filter[key] ?? null) !== JSON.stringify(this.defaults[key] ?? null)
-        )
-      })
-    },
-
-    canTrash() {
-      return this.items.some((item) => this.checked.has(item.id) && !item.deleted_at)
-    },
-
-    isChecked() {
-      return this.checked.size > 0
-    },
-
-    isTrashed() {
-      return this.items.some((item) => this.checked.has(item.id) && item.deleted_at)
+      filesrcset,
+      previewUrl
     }
   },
 
   methods: {
-    resetFilter() {
-      this.term = ''
-
-      if (this.defaults) {
-        const filter = {}
-
-        for (const key in this.filter) {
-          if (key !== 'view') {
-            filter[key] = this.defaults[key] ?? null
-          }
-        }
-
-        Object.assign(this.filter, filter)
-      }
-    },
-
     add(ev, disk = 'public') {
-      if (this.embed || !this.user.can('file:add')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
+      if (this.embed || !this.user.canAdd('file:add') || (disk === 'private' && !this.user.can('file:relocate'))) {
+        return this.messages.denied()
       }
 
-      const promises = []
-      const files = ev.target.files || ev.dataTransfer.files || []
+      const files = [...(ev.target.files || [])]
+
+      // allows selecting the same files again, e.g. after a failed upload
+      ev.target.value = ''
 
       if (!files.length) {
         return
       }
 
-      for (const file of files) {
-        promises.push(
-          createFile(this.$apollo, { disk, file })
-            .then((item) => {
-              const data = {
-                ...item,
-                published: true
-              }
+      return Promise.all(
+        files.map((file) =>
+          addFile({ disk, file }).then((item) => {
+            if (!item) {
+              return
+            }
 
-              this.items.unshift(data)
+            const data = { ...item, published: true }
 
-              if (files.length === 1) {
-                this.$emit('select', data)
-              }
+            this.items.unshift(data)
 
-              return data
-            })
-            .catch((error) => {
-              this.messages.add(
-                this.$gettext(`Error adding file %{path}`, { path: file.name }) + ':\n' + error,
-                'error'
-              )
-              this.$log(`FileListItems::add(): Error adding file`, file, error)
-            })
+            if (files.length === 1) {
+              this.$emit('select', data)
+            }
+
+            return data
+          })
         )
-      }
+      )
+    },
 
-      return Promise.all(promises).then(() => {
-        this.invalidate()
+    hydrate(entry) {
+      return Object.assign(normalizeFile(entry), {
+        disk: entry.disk,
+        ...versionMeta(entry),
+        usage: entry.byversions_count
       })
     },
 
-    drop(item) {
-      if (!this.user.can('file:drop')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      const list = item ? [item] : this.items.filter((item) => this.checked.has(item.id))
-
-      if (!list.length) {
-        return
-      }
-
-      this.$apollo
-        .mutate({
-          mutation: DROP_FILE,
-          variables: {
-            id: list.map((item) => item.id)
-          }
-        })
-        .then((result) => {
-          if (result.errors) {
-            throw result.errors
-          }
-
-          this.invalidate()
-          this.search()
-          this.messages.add(
-            this.$ngettext('Moved to trash', '%{num} entries moved to trash', list.length, {
-              num: list.length
-            }),
-            'success',
-            null,
-            this.user.can('file:keep')
-              ? { label: this.$gettext('Undo'), handler: () => this.keep(list) }
-              : null
-          )
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error trashing file') + ':\n' + error, 'error')
-          this.$log(`FileListItems::drop(): Error trashing file`, item, error)
-        })
-    },
-
-    reload() {
-      this.outdated = false
-      this.items = []
-      this.loading = true
-      return this.$apollo.provider.defaultClient.clearStore().then(() => this.search())
-    },
-
-    revalidate() {
-      if (this.loading) return
-
-      const options = this.options()
-      const cache = this.$apollo.provider.defaultClient.cache
-
-      if (
-        options.fetchPolicy === 'network-only' ||
-        !cache.diff({
-          query: options.query,
-          variables: options.variables,
-          returnPartialData: true
-        }).complete
-      ) {
-        return this.search()
-      }
-    },
-
-    patch(item) {
-      const node = this.items?.find((node) => node.id === item.id)
-
-      if (!node) {
-        return false
-      }
-
-      for (const key in item) {
-        if (key in node) {
-          node[key] = item[key]
-        }
-      }
-
-      return true
-    },
-
-    patchItems(items) {
-      // index the patches by id so the bulk update is a single pass over the loaded rows
-      const byId = new Map(items.map((item) => [item.id, item]))
-
-      this.items?.forEach((node) => {
-        const item = byId.get(node.id)
-
-        if (item) {
-          for (const key in item) {
-            if (key in node) {
-              node[key] = item[key]
-            }
-          }
-        }
-      })
-    },
-
-    sync() {
-      const ids = this.changes
-        .get('file')
-        .filter((item) => this.patch(item))
-        .map((item) => item.id)
-
-      this.changes.patched('file', ids)
-    },
-
-    invalidate() {
-      invalidateList(this.$apollo.provider.defaultClient.cache, 'files')
-    },
-
-    options() {
-      const publish = this.filter.publish || null
-      const trashed = this.filter.trashed || 'WITHOUT'
-      const filter = { ...this.filter }
-
-      delete filter.trashed
-      delete filter.publish
-
-      for (const key in filter) {
-        if (filter[key] === null) {
-          delete filter[key]
-        }
-      }
-
-      if (this.term) {
-        filter.any = this.term
-      }
-
-      return {
-        query: FETCH_FILES,
-        fetchPolicy: listFetchPolicy(),
-        variables: {
-          filter: filter,
-          page: this.page,
-          limit: this.limit,
-          sort: [this.sort],
-          trashed: trashed,
-          publish: publish
-        }
-      }
-    },
-
-    keep(item) {
-      if (!this.user.can('file:keep')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      const list = Array.isArray(item)
-        ? item
-        : item
-          ? [item]
-          : this.items.filter((item) => this.checked.has(item.id))
-
-      if (!list.length) {
-        return
-      }
-
-      this.$apollo
-        .mutate({
-          mutation: KEEP_FILE,
-          variables: {
-            id: list.map((item) => item.id)
-          }
-        })
-        .then((result) => {
-          if (result.errors) {
-            throw result.errors
-          }
-
-          this.invalidate()
-          this.search()
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error restoring file') + ':\n' + error, 'error')
-          this.$log(`FileListItems::keep(): Error restoring file`, item, error)
-        })
-    },
-
-    publish(item) {
-      if (!this.user.can('file:publish')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      const list = item
-        ? [item]
-        : this.items.filter((item) => {
-            return this.checked.has(item.id) && item.id && !item.published
-          })
-
-      if (!list.length) {
-        return
-      }
-
-      this.$apollo
-        .mutate({
-          mutation: PUB_FILE,
-          variables: {
-            id: list.map((item) => item.id)
-          }
-        })
-        .then((result) => {
-          if (result.errors) {
-            throw result.errors
-          }
-
-          this.invalidate()
-          this.search()
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error publishing file') + ':\n' + error, 'error')
-          this.$log(`FileListItems::publish(): Error publishing file`, item, error)
-        })
-    },
-
-    async purge(item) {
-      if (!this.user.can('file:purge')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      const list = item ? [item] : this.items.filter((item) => this.checked.has(item.id))
-
-      if (
-        !list.length ||
-        !(await this.confirm.purge(list.map((item) => ({ name: item.name, info: item.mime }))))
-      ) {
-        return
-      }
-
-      this.$apollo
-        .mutate({
-          mutation: PURGE_FILE,
-          variables: {
-            id: list.map((item) => item.id)
-          }
-        })
-        .then((result) => {
-          if (result.errors) {
-            throw result.errors
-          }
-
-          this.invalidate()
-          this.search()
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error purging file') + ':\n' + error, 'error')
-          this.$log(`FileListItems::purge(): Error purging file`, item, error)
-        })
-    },
-
-    edit(item = null) {
-      this.editIds = item ? [item.id] : [...this.checked]
-      this.editSelected = !item
-      this.editDialog = this.editIds.length > 0
-    },
-
-    save(lang) {
-      if (!this.user.can('file:save')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      const ids = this.editIds
-      const selected = this.editSelected ? null : new Set(this.checked)
-
-      if (!ids.length || lang === null) {
-        return
-      }
-
-      return this.$apollo
-        .mutate({
-          mutation: SAVE_FILES,
-          variables: {
-            id: ids,
-            input: { lang: lang }
-          }
-        })
-        .then((result) => {
-          if (result.errors) {
-            throw result.errors
-          }
-
-          this.editIds = []
-          if (this.editSelected) {
-            this.checked = new Set()
-          }
-          this.editSelected = false
-          this.invalidate()
-
-          return this.search().then(() => {
-            if (selected) {
-              this.checked = selected
-            }
-          })
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error saving file') + ':\n' + error, 'error')
-          this.$log(`FileListItems::save(): Error saving files`, ids, lang, error)
-        })
-    },
-
-    search() {
-      if (!this.user.can('file:view')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return Promise.resolve([])
-      }
-
-      this.loading = true
-
-      return this.$apollo
-        .query(this.options())
-        .then((result) => {
-          if (result.errors) {
-            throw result.errors
-          }
-
-          const files = result.data.files || {}
-          this.last = files.paginatorInfo?.lastPage || 1
-          this.items = [...(files.data || [])].map((entry) => {
-            const latest = entry.latest
-            const item = normalizeFile(entry)
-
-            return Object.assign(item, {
-              disk: entry.disk,
-              id: entry.id,
-              deleted_at: entry.deleted_at,
-              created_at: entry.created_at,
-              updated_at: latest?.created_at || entry.updated_at,
-              editor: latest?.editor || entry.editor,
-              published: latest?.published ?? true,
-              publish_at: latest?.publish_at || null,
-              latest_id: latest?.id || null,
-              usage: entry.byversions_count
-            })
-          })
-          this.checked = new Set()
-          this.outdated = false
-          this.loading = false
-
-          return this.items
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error fetching files') + ':\n' + error, 'error')
-          this.$log(`FileListItems::search(): Error fetching files`, error)
-        })
-    },
-
-    title(item) {
-      const list = []
-
-      if (item.publish_at) {
-        list.push('Publish at: ' + new Date(item.publish_at).toLocaleDateString())
-      }
-
-      return list.join('\n')
-    },
-
-    toggle() {
-      if (this.checked.size > 0) {
-        this.checked = new Set()
-      } else {
-        this.checked = new Set(this.items.map((item) => item.id))
-      }
-    },
-
-    toggleCheck(item) {
-      const next = new Set(this.checked)
-      if (next.has(item.id)) {
-        next.delete(item.id)
-      } else {
-        next.add(item.id)
-      }
-      this.checked = next
+    upload(disk) {
+      this.$refs[disk === 'private' ? 'uploadPrivate' : 'upload']?.click()
     }
   },
 
   watch: {
-    'changes.changed.file'() {
-      this.sync()
-    },
-
-    filter: {
-      deep: true,
-      handler() {
-        this.search()
-      }
-    },
-
-    term() {
-      this.searchd()
-    },
-
-    page() {
-      this.search()
-    },
-
-    sort() {
-      this.search()
-    },
-
     vgrid(val) {
-      this.user.saveData('file', 'grid', val)
+      this.settings.saveData('file', 'grid', val)
     }
   }
 }
 </script>
 
 <template>
-  <div class="header">
-    <div class="bulk">
-      <v-checkbox-btn
-        :model-value="checked.size > 0"
-        @click.stop="toggle()"
-        :aria-label="$gettext('Toggle selection')"
-      />
-
-      <span class="btn-actions">
-        <ActionMenu>
-          <template #activator="{ props, label }">
-            <v-btn
-              v-bind="props"
-              :disabled="!isChecked || embed || !user.can('file:add')"
-              :title="label"
-              :icon="mdiDotsVertical"
-              variant="text"
-            />
-          </template>
-          <v-list-item v-if="isChecked && user.can('file:publish')">
-            <v-btn :prepend-icon="mdiPublish" variant="text" @click="publish()">{{
-              $gettext('Publish')
-            }}</v-btn>
-          </v-list-item>
-          <v-list-item v-if="isChecked && user.can('file:save')">
-            <v-btn :prepend-icon="mdiPencil" variant="text" @click="edit()">{{
-              $gettext('Edit properties')
-            }}</v-btn>
-          </v-list-item>
-          <v-list-item v-if="canTrash && user.can('file:drop')">
-            <v-btn :prepend-icon="mdiDelete" variant="text" @click="drop()">{{
-              $gettext('Delete')
-            }}</v-btn>
-          </v-list-item>
-          <v-list-item v-if="isTrashed && user.can('file:keep')">
-            <v-btn :prepend-icon="mdiDeleteRestore" variant="text" @click="keep()">{{
-              $gettext('Restore')
-            }}</v-btn>
-          </v-list-item>
-          <v-list-item v-if="isChecked && user.can('file:purge')">
-            <v-btn :prepend-icon="mdiDeleteForever" variant="text" @click="purge()">{{
-              $gettext('Purge')
-            }}</v-btn>
-          </v-list-item>
-        </ActionMenu>
-      </span>
-
-      <div v-if="!this.embed && user.can('file:add')" class="upload-actions">
+  <ListHeader
+    ref="search"
+    v-model:term="term"
+    v-model:sort="sort"
+    @toggle="toggle()"
+    @reload="reload()"
+    v-bind="headerProps"
+    :title="$gettext('Reload files')"
+  >
+    <template #add>
+      <template v-if="!embed && user.canAdd('file:add')">
         <input @change="add($event, 'public')" ref="upload" type="file" multiple hidden />
         <input @change="add($event, 'private')" ref="uploadPrivate" type="file" multiple hidden />
-        <v-btn
-          @click="$refs.upload.click()"
-          :title="$gettext('Add files')"
-          :disabled="loading"
-          :icon="mdiPlus"
-          class="btn-add"
-          color="primary"
-          variant="tonal"
-        />
-        <v-btn
-          v-if="user.can('file:relocate')"
-          @click="$refs.uploadPrivate.click()"
-          :title="$gettext('Add files') + ': ' + $gettext('Protect access')"
-          :disabled="loading"
-          :icon="mdiPlusLock"
-          class="btn-add-private"
-          color="primary"
-          variant="tonal"
-        />
-      </div>
-    </div>
+        <FileUploadButtons :disabled="loading" @upload="upload" />
+      </template>
+    </template>
 
-    <div class="search">
-      <v-text-field
-        ref="search"
-        v-model="term"
-        :label="$gettext('Search for')"
-        :prepend-inner-icon="mdiMagnify"
-        variant="underlined"
-        hide-details
-        clearable
-      ></v-text-field>
-    </div>
-
-    <div class="layout">
+    <template #layout>
+      <!-- one button keeps the focus when switching the view -->
       <v-btn
-        v-if="outdated"
-        @click="reload()"
-        :prepend-icon="mdiRefresh"
-        :title="$gettext('Updated by another user')"
-        color="warning"
-        variant="tonal"
-        size="small"
-        rounded="lg"
-        class="btn-outdated"
-        >{{ $gettext('Refresh') }}</v-btn
-      >
-
-      <v-btn
-        @click="reload()"
-        :loading="loading"
-        :title="$gettext('Reload files')"
-        :icon="mdiRefresh"
-        class="btn-reload"
-        variant="text"
-      />
-
-      <v-btn
-        v-if="!vgrid"
-        @click="vgrid = true"
+        @click="vgrid = !vgrid"
+        :aria-pressed="String(vgrid)"
         :title="$gettext('Grid view')"
         :icon="mdiViewGridOutline"
+        :active="vgrid"
         class="btn-grid"
         variant="text"
       />
-      <v-btn
-        v-if="vgrid"
-        @click="vgrid = false"
-        :title="$gettext('List view')"
-        :icon="mdiFormatListBulletedSquare"
-        class="btn-list"
-        variant="text"
-      />
-
-      <ListSort v-model="sort" :options="sortOptions" />
-    </div>
-  </div>
+    </template>
+  </ListHeader>
 
   <v-list
     class="items"
@@ -872,56 +161,17 @@ export default {
       <v-checkbox-btn
         :model-value="checked.has(item.id)"
         @update:model-value="toggleCheck(item)"
+        :aria-label="$gettext('Select %{name}', { name: item.name || $gettext('New') })"
         :class="{ draft: !item.published }"
         class="item-check"
       />
 
-      <ActionMenu :location="vgrid ? 'start' : 'end center'">
-        <template #activator="{ props, label }">
-          <v-btn
-            v-bind="props"
-            :title="label"
-            :icon="mdiDotsVertical"
-            class="btn-actions item-menu"
-            variant="text"
-          />
-        </template>
-        <v-list-item v-show="!item.deleted_at && !item.published && user.can('file:publish')">
-          <v-btn :prepend-icon="mdiPublish" variant="text" @click="publish(item)">{{
-            $gettext('Publish')
-          }}</v-btn>
-        </v-list-item>
-
-        <v-divider
-          v-if="
-            !item.deleted_at && !item.published && user.can('file:publish') && user.can('file:save')
-          "
-        ></v-divider>
-
-        <v-list-item v-if="user.can('file:save')">
-          <v-btn :prepend-icon="mdiPencil" variant="text" @click="edit(item)">{{
-            $gettext('Edit properties')
-          }}</v-btn>
-        </v-list-item>
-
-        <v-divider v-if="user.can('file:save')"></v-divider>
-
-        <v-list-item v-if="!item.deleted_at && user.can('file:drop')">
-          <v-btn :prepend-icon="mdiDelete" variant="text" @click="drop(item)">{{
-            $gettext('Delete')
-          }}</v-btn>
-        </v-list-item>
-        <v-list-item v-if="item.deleted_at && user.can('file:keep')">
-          <v-btn :prepend-icon="mdiDeleteRestore" variant="text" @click="keep(item)">{{
-            $gettext('Restore')
-          }}</v-btn>
-        </v-list-item>
-        <v-list-item v-if="user.can('file:purge')">
-          <v-btn :prepend-icon="mdiDeleteForever" variant="text" @click="purge(item)">{{
-            $gettext('Purge')
-          }}</v-btn>
-        </v-list-item>
-      </ActionMenu>
+      <ListActions
+        :actions="actions"
+        :item="item"
+        :location="vgrid ? 'start' : 'end center'"
+        activator-class="btn-actions item-menu"
+      />
 
       <a
         href="#"
@@ -929,158 +179,62 @@ export default {
         :class="{ notused: !item.usage }"
         @click.prevent="$emit('select', item)"
         :title="title(item)"
+        :aria-label="
+          $ngettext('%{name}: used %{num} time', '%{name}: used %{num} times', item.usage || 0, {
+            name: item.name || $gettext('New'),
+            num: item.usage || 0
+          })
+        "
       >
         {{ item.usage || 0 }}
       </a>
 
-      <div class="item-preview" @click="$emit('select', item)" :title="title(item)">
-        <v-img
-          v-if="item.mime?.startsWith('image/')"
-          :src="fileurl(item, Object.values(item.previews)[0] ?? item.path)"
-          :srcset="filesrcset(item)"
-          :title="item.name"
-          :alt="item.name"
-        ></v-img>
-
-        <v-img
-          v-else-if="item.mime?.startsWith('video/') && Object.values(item.previews).length"
-          :src="fileurl(item, Object.values(item.previews)[0] ?? '')"
-          :srcset="filesrcset(item)"
-          :title="item.name"
-          :alt="item.name"
-        ></v-img>
-
-        <svg
-          v-else-if="item.mime?.startsWith('video/') && !Object.values(item.previews).length"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M10,15L15.19,12L10,9V15M21.56,7.17C21.69,7.64 21.78,8.27 21.84,9.07C21.91,9.87 21.94,10.56 21.94,11.16L22,12C22,14.19 21.84,15.8 21.56,16.83C21.31,17.73 20.73,18.31 19.83,18.56C19.36,18.69 18.5,18.78 17.18,18.84C15.88,18.91 14.69,18.94 13.59,18.94L12,19C7.81,19 5.2,18.84 4.17,18.56C3.27,18.31 2.69,17.73 2.44,16.83C2.31,16.36 2.22,15.73 2.16,14.93C2.09,14.13 2.06,13.44 2.06,12.84L2,12C2,9.81 2.16,8.2 2.44,7.17C2.69,6.27 3.27,5.69 4.17,5.44C4.64,5.31 5.5,5.22 6.82,5.16C8.12,5.09 9.31,5.06 10.41,5.06L12,5C16.19,5 18.8,5.16 19.83,5.44C20.73,5.69 21.31,6.27 21.56,7.17Z"
-          />
-        </svg>
-
-        <svg
-          v-else-if="item.mime?.startsWith('audio/')"
-          fill="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M21,3V15.5A3.5,3.5 0 0,1 17.5,19A3.5,3.5 0 0,1 14,15.5A3.5,3.5 0 0,1 17.5,12C18.04,12 18.55,12.12 19,12.34V6.47L9,8.6V17.5A3.5,3.5 0 0,1 5.5,21A3.5,3.5 0 0,1 2,17.5A3.5,3.5 0 0,1 5.5,14C6.04,14 6.55,14.12 7,14.34V6L21,3Z"
-          />
-        </svg>
-
-        <svg
-          v-else
-          width="24"
-          height="24"
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M7.05 11.885c0 1.415-.548 2.206-1.524 2.206C4.548 14.09 4 13.3 4 11.885c0-1.412.548-2.203 1.526-2.203.976 0 1.524.79 1.524 2.203m-1.524-1.612c-.542 0-.832.563-.832 1.612q0 .133.006.252l1.559-1.143c-.126-.474-.375-.72-.733-.72zm-.732 2.508c.126.472.372.718.732.718.54 0 .83-.563.83-1.614q0-.129-.006-.25zm6.061.624V14h-3v-.595h1.181V10.5h-.05l-1.136.747v-.688l1.19-.786h.69v3.633z"
-          />
-          <path
-            d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"
-          />
-        </svg>
-      </div>
-
-      <a
-        href="#"
-        class="item-content"
-        @click.prevent="$emit('select', item)"
-        :class="{ trashed: item.deleted_at }"
+      <div
+        class="item-preview"
+        role="button"
+        tabindex="0"
+        @click="$emit('select', item)"
+        @keydown.enter.prevent="$emit('select', item)"
+        @keydown.space.prevent="$emit('select', item)"
         :title="title(item)"
       >
-        <div class="item-text">
-          <div class="item-head">
-            <span class="item-lang" v-if="item.lang">{{ item.lang }}</span>
-            <v-icon v-if="item.publish_at" class="publish-at" :icon="mdiClockOutline" />
-            <v-icon
-              v-if="item.disk === 'private'"
-              class="item-access"
-              :icon="mdiLock"
-              :title="$gettext('Protect access')"
-            />
-            <span class="item-title">{{ item.name }}</span>
-          </div>
-          <div class="item-mime item-subtitle">{{ item.mime }}</div>
-        </div>
+        <v-img
+          v-if="item.mime?.startsWith('image/') || (item.mime?.startsWith('video/') && Object.values(item.previews || {}).length)"
+          :src="previewUrl(item)"
+          :srcset="filesrcset(item)"
+          :title="item.name"
+          :alt="item.name"
+          class="checkered"
+        ></v-img>
 
-        <div class="item-aux">
-          <div class="item-editor">{{ item.editor }}</div>
-          <div class="item-modified item-subtitle">
-            {{ new Date(item.updated_at).toLocaleString() }}
-          </div>
-        </div>
-      </a>
+        <FileTypeIcon v-else :mime="item.mime" />
+      </div>
+
+      <ListItemContent :item="item" :title="title(item)" @select="$emit('select', $event)">
+        <template #head>
+          <v-icon
+            v-if="item.disk === 'private'"
+            class="item-access"
+            :icon="mdiLock"
+            :title="$gettext('Protect access')"
+            :aria-label="$gettext('Protect access')"
+            role="img"
+            aria-hidden="false"
+          />
+        </template>
+        <div class="item-mime item-subtitle">{{ item.mime }}</div>
+      </ListItemContent>
     </v-list-item>
   </v-list>
 
-  <ListSkeleton v-if="loading && !items?.length" />
-  <p v-else-if="loading" class="loading">
-    {{ $gettext('Loading') }}
-    <LoadingSpinner width="32" height="32" />
-  </p>
-
-  <p v-if="!loading && !items.length" class="notfound">
-    <template v-if="filtered">
-      {{ $gettext('No entries found') }}
-      <v-btn
-        v-if="term || defaults"
-        class="btn-reset-filter"
-        variant="text"
-        :prepend-icon="mdiCloseCircleOutline"
-        @click="resetFilter()"
-        >{{ $gettext('Reset') }}</v-btn
-      >
-    </template>
-    <template v-else>{{ $gettext('No entries yet') }}</template>
-  </p>
+  <ListStatus v-bind="statusProps" @reset="resetFilter()" />
 
   <v-pagination v-if="last > 1" v-model="page" :length="last"></v-pagination>
 
-  <div v-if="!this.embed && user.can('file:add')" class="btn-group upload-actions">
-    <input @change="add($event, 'public')" ref="uploadBottom" type="file" multiple hidden />
-    <input @change="add($event, 'private')" ref="uploadPrivateBottom" type="file" multiple hidden />
-    <v-btn
-      @click="$refs.uploadBottom.click()"
-      :title="$gettext('Add files')"
-      :disabled="loading"
-      :icon="mdiPlus"
-      class="btn-add"
-      color="primary"
-      variant="tonal"
-    />
-    <v-btn
-      v-if="user.can('file:relocate')"
-      @click="$refs.uploadPrivateBottom.click()"
-      :title="$gettext('Add files') + ': ' + $gettext('Protect access')"
-      :disabled="loading"
-      :icon="mdiPlusLock"
-      class="btn-add-private"
-      color="primary"
-      variant="tonal"
-    />
-  </div>
-
-  <EditBulkDialog v-model="editDialog" :count="editIds.length" @apply="save" />
+  <FileUploadButtons v-if="!embed && user.canAdd('file:add')" :disabled="loading" class="btn-group" @upload="upload" />
 </template>
 
 <style scoped>
-.upload-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.layout .v-list-item {
-  text-transform: uppercase;
-}
-
 .items {
   margin: 0;
 }
@@ -1097,28 +251,6 @@ a.item-usage {
 
 .items .item-usage.notused {
   color: rgb(var(--v-theme-error));
-}
-
-.items .item-preview .v-img {
-  background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX////Ly8vsgL9iAAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=);
-  background-repeat: repeat;
-}
-
-.items.list .v-list-item {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 56px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 0;
-  padding: 4px 0;
-}
-
-.items.list .v-list-item > * {
-  display: flex;
-  align-items: center;
-}
-
-.items.list .v-selection-control {
-  flex-grow: unset;
 }
 
 .items.list .item-usage {
@@ -1145,12 +277,12 @@ a.item-usage {
   width: 72px;
 }
 
-.items.list .item-aux {
+.items.list :deep(.item-aux) {
   display: none;
 }
 
 @media (min-width: 480px) {
-  .items.list .item-aux {
+  .items.list :deep(.item-aux) {
     display: block;
   }
 }
@@ -1169,7 +301,7 @@ a.item-usage {
 }
 
 .items.grid .v-list-item .item-check,
-.items.grid .v-list-item .item-menu {
+.items.grid .v-list-item :deep(.item-menu) {
   position: absolute;
   display: block;
   z-index: 2;
@@ -1177,18 +309,18 @@ a.item-usage {
 }
 
 .items.grid .v-list-item .item-check {
-  left: 0;
+  inset-inline-start: 0;
 }
 
 .items.grid .item-usage {
   margin-top: 8px;
 }
 
-.items.grid .v-list-item .item-menu {
+.items.grid .v-list-item :deep(.item-menu) {
   background: rgba(var(--v-theme-surface-variant), 0.8);
   color: rgb(var(--v-theme-on-surface-variant));
   border-radius: 50%;
-  right: 0;
+  inset-inline-end: 0;
 }
 
 .items.grid .item-preview {
@@ -1202,13 +334,6 @@ a.item-usage {
 }
 
 .items.grid .item-content {
-  flex-direction: column;
-  margin-top: 16px;
   display: none;
-}
-
-.items.grid .item-aux {
-  text-align: end;
-  width: 100%;
 }
 </style>

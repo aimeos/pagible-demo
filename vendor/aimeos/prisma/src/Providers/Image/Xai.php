@@ -2,75 +2,73 @@
 
 namespace Aimeos\Prisma\Providers\Image;
 
+use Aimeos\Prisma\Concerns\HasImageResponse;
 use Aimeos\Prisma\Contracts\Image\Imagine;
-use Aimeos\Prisma\Exceptions\PrismaException;
+use Aimeos\Prisma\Contracts\Image\Repaint;
+use Aimeos\Prisma\Exceptions\BadRequestException;
 use Aimeos\Prisma\Files\Image;
 use Aimeos\Prisma\Providers\Xai as Base;
 use Aimeos\Prisma\Responses\FileResponse;
-use Psr\Http\Message\ResponseInterface;
 
 
-class Xai extends Base implements Imagine
+class Xai extends Base implements Imagine, Repaint
 {
+    use HasImageResponse;
+
+
+    /**
+     * Generates images or edits the supplied reference images.
+     *
+     * @param string $prompt Image description or editing instructions
+     * @param array<int, Image> $images Source images, or an empty array for generation
+     * @param array<string, mixed> $options Provider-specific image options
+     * @return FileResponse Generated or edited images with usage and metadata
+     */
     public function imagine( string $prompt, array $images = [], array $options = [] ) : FileResponse
     {
-        $request = [
-            'model' => $this->modelName( 'grok-imagine-image-quality' ),
-            'prompt' => $prompt,
-        ] + $this->allowed( $options, ['n', 'response_format', 'user'] );
+        if( count( $images ) > 5 ) {
+            throw new BadRequestException( 'xAI editing accepts at most five source images' );
+        }
 
-        $response = $this->client()->post( 'v1/images/generations', ['json' => $request] );
+        $sources = [];
+
+        foreach( $images as $image )
+        {
+            if( !( $image instanceof Image ) ) {
+                throw new BadRequestException( 'xAI editing references must be Image objects' );
+            }
+
+            $sources[] = ['type' => 'image_url', 'url' => $image->uri()];
+        }
+
+        $request = [
+            'model' => $this->modelName( 'grok-imagine-image-2.0' ),
+            'prompt' => $prompt,
+        ] + $this->allowed( $options, ['n', 'response_format', 'user', 'aspect_ratio', 'quality'] );
+
+        if( count( $sources ) === 1 ) {
+            $request['image'] = $sources[0];
+        } elseif( $sources ) {
+            $request['images'] = $sources;
+        }
+
+        $endpoint = $sources ? 'v1/images/edits' : 'v1/images/generations';
+        $response = $this->client()->post( $endpoint, ['json' => $request] );
 
         return $this->toFileResponse( $response );
     }
 
 
     /**
-     * Converts the Guzzle response into a file response.
+     * Repaints a source image according to the prompt.
      *
-     * @param ResponseInterface $response Guzzle HTTP response
-     * @return FileResponse File based response
+     * @param Image $image Source image
+     * @param string $prompt Description of the requested changes
+     * @param array<string, mixed> $options Provider-specific editing options
+     * @return FileResponse Edited images with usage and metadata
      */
-    protected function toFileResponse( ResponseInterface $response ) : FileResponse
+    public function repaint( Image $image, string $prompt, array $options = [] ) : FileResponse
     {
-        $this->validate( $response );
-
-        /** @var array<string, mixed> $result */
-        $result = $this->fromJson( $response );
-        $files = [];
-
-        /** @var array<int, array<string, mixed>> $dataItems */
-        $dataItems = $result['data'] ?? [];
-
-        foreach( $dataItems as $item )
-        {
-            if( !empty( $item['b64_json'] ) ) {
-                /** @var string $b64 */
-                $b64 = $item['b64_json'];
-                $files[] = Image::fromBase64( $b64 );
-            } elseif( !empty( $item['url'] ) ) {
-                /** @var string $url */
-                $url = $item['url'];
-                $files[] = Image::fromUrl( $url );
-            }
-        }
-
-        if( empty( $files ) ) {
-            throw new PrismaException( 'No image data found in response' );
-        }
-
-        $meta = $result;
-        unset( $meta['data'], $meta['usage'] );
-
-        /** @var array<string, mixed> $usage */
-        $usage = $result['usage'] ?? [];
-        $used = $usage['total_tokens'] ?? null;
-
-        return FileResponse::fromFiles( $files )
-            ->withUsage(
-                is_numeric( $used ) ? (float) $used : null,
-                $usage,
-            )
-            ->withMeta( $meta );
+        return $this->imagine( $prompt, [$image], $options );
     }
 }

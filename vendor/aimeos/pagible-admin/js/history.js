@@ -2,14 +2,20 @@
 
 import equal from 'fast-deep-equal'
 import { diffArrays } from 'diff'
+import { UNSAFE_KEYS as SKIP } from './json'
+import { empty } from './utils'
 
-const SKIP = ['__proto__', 'constructor', 'prototype']
 const SECTIONS = ['meta', 'config', 'content']
+// Changed blocks up to which all are expanded, otherwise only the first one
+const MAX_EXPANDED = 5
 const METADATA = ['previews', 'editor']
+// Milliseconds until a diff is given up and both values are shown as removed and added
+const DIFF_TIMEOUT = 50
+// Maximum length of changed words which are compared character by character
+const REFINE_LENGTH = 120
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const segments = new Intl.Segmenter(undefined, { granularity: 'word' })
-const vacant = value => value == null || (typeof value === 'object' && !Object.keys(value).length)
-const same = (a, b) => equal(a, b) || (vacant(a) && vacant(b))
+const same = (a, b) => equal(a, b) || (empty(a) && empty(b))
 const object = value => value != null && typeof value === 'object' && !Array.isArray(value)
 const filedata = file => file && { path: file.path, name: file.name, mime: file.mime, previews: file.previews || {} }
 const reference = value => value == null || typeof value === 'string' || value?.type === 'file' || (Array.isArray(value) && value.every(reference))
@@ -129,36 +135,44 @@ export function sections(before = {}, after = {}) {
   return result
 }
 
-export function tableRows(before = [], after = [], limit = 9) {
-  const parts = diffArrays(before, after, { comparator: equal, timeout: 50 })
-    || [{ value: before, removed: true }, { value: after, added: true }]
-  const rows = []
-
+// Groups the diff parts into unchanged parts and hunks of consecutive removed and added parts
+function* hunks(parts) {
   for (let i = 0; i < parts.length; i++) {
     if (!parts[i].added && !parts[i].removed) {
-      parts[i].value.forEach(row => rows.push({ before: row, after: row }))
+      yield { part: parts[i] }
       continue
     }
 
-    const changed = []
-    while (i < parts.length && (parts[i].added || parts[i].removed)) changed.push(parts[i++])
+    const run = []
+    while (i < parts.length && (parts[i].added || parts[i].removed)) run.push(parts[i++])
     i--
-    const removed = changed.filter(part => part.removed).flatMap(part => part.value)
-    const added = changed.filter(part => part.added).flatMap(part => part.value)
+    yield { run, removed: run.filter(part => part.removed), added: run.filter(part => part.added) }
+  }
+}
+
+// Diffs both lists and pairs the removed and added values of each changed hunk side by side
+function pairs(before, after, comparator) {
+  const parts = diffArrays(before, after, { comparator, timeout: DIFF_TIMEOUT })
+    || [{ value: before, removed: true }, { value: after, added: true }]
+  const rows = []
+
+  for (const hunk of hunks(parts)) {
+    if (!hunk.run) {
+      hunk.part.value.forEach(value => rows.push({ before: value, after: value }))
+      continue
+    }
+
+    const removed = hunk.removed.flatMap(part => part.value)
+    const added = hunk.added.flatMap(part => part.value)
     for (let index = 0; index < Math.max(removed.length, added.length); index++) {
-      rows.push({ before: removed[index], after: added[index] })
+      rows.push({ before: removed[index], after: added[index], changed: true })
     }
   }
+  return rows
+}
 
-  const context = new Set()
-  if (rows.length) context.add(0)
-  rows.forEach((row, index) => {
-    if (equal(row.before, row.after)) return
-    for (let pos = Math.max(0, index - 1); pos <= Math.min(rows.length - 1, index + 1); pos++) context.add(pos)
-  })
-  let indices = [...context]
-  if (indices.length > limit) indices = [...indices.slice(0, Math.ceil(limit / 2)), ...indices.slice(-Math.floor(limit / 2))]
-
+// Keeps the rows at the given ascending indices and replaces the gaps by skip counts
+function compact(rows, indices) {
   const result = []
   let previous = -1
   for (const index of indices) {
@@ -170,44 +184,25 @@ export function tableRows(before = [], after = [], limit = 9) {
   return result
 }
 
-export function lineRows(before, after, limit = 20, context = 3) {
-  const parts = diffArrays(before.split('\n'), after.split('\n'), { timeout: 50 })
-    || [{ value: before.split('\n'), removed: true }, { value: after.split('\n'), added: true }]
-  const rows = []
-
-  for (let i = 0; i < parts.length; i++) {
-    if (!parts[i].added && !parts[i].removed) {
-      parts[i].value.forEach(line => rows.push({ before: line, after: line }))
-      continue
-    }
-
-    const changed = []
-    while (i < parts.length && (parts[i].added || parts[i].removed)) changed.push(parts[i++])
-    i--
-    const removed = changed.filter(part => part.removed).flatMap(part => part.value)
-    const added = changed.filter(part => part.added).flatMap(part => part.value)
-    for (let index = 0; index < Math.max(removed.length, added.length); index++) {
-      rows.push({ before: removed[index], after: added[index], changed: true })
-    }
-  }
-
-  if (rows.length <= limit) return null
-
-  const visible = new Set()
+// Rows around a changed index within the given distance
+function nearby(rows, distance, visible = new Set()) {
   rows.forEach((row, index) => {
     if (!row.changed) return
-    for (let pos = Math.max(0, index - context); pos <= Math.min(rows.length - 1, index + context); pos++) visible.add(pos)
+    for (let pos = Math.max(0, index - distance); pos <= Math.min(rows.length - 1, index + distance); pos++) visible.add(pos)
   })
+  return [...visible]
+}
 
-  const result = []
-  let previous = -1
-  for (const index of visible) {
-    if (index > previous + 1) result.push({ skip: index - previous - 1 })
-    result.push(rows[index])
-    previous = index
-  }
-  if (previous < rows.length - 1) result.push({ skip: rows.length - previous - 1 })
-  return result
+export function tableRows(before = [], after = [], limit = 9) {
+  const rows = pairs(before, after, equal)
+  let indices = nearby(rows, 1, new Set(rows.length ? [0] : []))
+  if (indices.length > limit) indices = [...indices.slice(0, Math.ceil(limit / 2)), ...indices.slice(-Math.floor(limit / 2))]
+  return compact(rows, indices)
+}
+
+export function lineRows(before, after, limit = 20, context = 3) {
+  const rows = pairs(before.split('\n'), after.split('\n'))
+  return rows.length > limit ? compact(rows, nearby(rows, context)) : null
 }
 
 export function filepairs(before = [], after = []) {
@@ -272,7 +267,6 @@ function content(current, target, selected, checked) {
           set(item, field.path, value)
         }
       }
-      if (item.data !== entry.item.data && ('files' in item || references(item.data).length)) item.files = references(item.data)
       replacements.set(entry.key, { ...entry, item })
     }
     if (position.has(entry.key) || !targetMap.has(entry.key)) return []
@@ -319,15 +313,52 @@ export function restore(current, target, diffs, checked) {
     roots.add('previews')
   }
 
-  for (const section of ['meta', 'config']) {
-    if (!roots.has(section)) continue
-    for (const [key, entry] of Object.entries(merged[section] || {})) {
-      if (entry?.data && entry.type) merged[section][key] = { ...entry, files: references(entry.data) }
-    }
-  }
-
   // Root nulls survive JSON serialization; nested removed properties are deleted by set().
   return Object.fromEntries([...roots].map(key => [key, merged[key] ?? null]))
+}
+
+// One card per version with its changes compared to the previous version, the unsaved state first
+export function cards(versions, current = null) {
+  const snapshots = current && versions.length ? [current, ...versions] : versions
+
+  return snapshots.slice(0, -1).map((after, index) => {
+    const before = snapshots[index + 1]
+    const unsaved = index === 0 && !!current
+    const diffs = sections(before.data || {}, after.data || {})
+    const files = filechanges(before, after, diffs)
+    const keys = Object.entries(diffs).flatMap(([section, entries]) => section === 'content' ? entries.flatMap(block => block.keys) : entries.map(entry => entry.key))
+    const blocks = diffs.content || []
+    return {
+      key: unsaved ? 'current' : 'version:' + (after.id || index), before, after, unsaved, diffs, fileCount: files.count, keys,
+      selection: Object.fromEntries(keys.map(key => [key, true])),
+      remaining: files.remaining,
+      expanded: (blocks.length > MAX_EXPANDED ? blocks.slice(0, 1) : blocks).map(block => block.key)
+    }
+  }).filter(card => !card.unsaved || card.keys.length || card.fileCount)
+}
+
+// Schema definition of the changed field of the card and the optional content block
+export function definition(schemas, card, field, block) {
+  if (!field.path) return {}
+  let path = [...field.path], definitions
+  if (block && path[0] === 'data') {
+    definitions = schemas.content?.[(block.after || block.before).type]?.fields
+    path.shift()
+  } else if (['meta', 'config'].includes(path[0])) {
+    const [section, key] = path.splice(0, 2)
+    const item = card.after.data?.[section]?.[key] || card.before.data?.[section]?.[key]
+    definitions = schemas[section]?.[item?.type || key]?.fields
+    if (path[0] === 'data') path.shift()
+  } else if (path[0] === 'data') {
+    definitions = schemas.content?.[card.after.data?.type || card.before.data?.type]?.fields
+    path.shift()
+  }
+  let result
+  for (const key of path) {
+    result = definitions?.[key]
+    definitions = result?.item || result?.fields
+  }
+  return result || {}
 }
 
 export function plaintext(value) {
@@ -342,17 +373,14 @@ export function plaintext(value) {
 
 export function words(before, after) {
   const split = value => [...segments.segment(value)].map(item => item.segment)
-  const tokens = diffArrays(split(before), split(after), { timeout: 50 })
+  const tokens = diffArrays(split(before), split(after), { timeout: DIFF_TIMEOUT })
   const parts = tokens?.map(part => ({ ...part, value: part.value.join('') })) || [{ value: before, removed: true }, { value: after, added: true }]
   const result = []
-  for (let i = 0; i < parts.length; i++) {
-    if (!parts[i].added && !parts[i].removed) { result.push(parts[i]); continue }
-    const run = []
-    while (i < parts.length && (parts[i].added || parts[i].removed)) run.push(parts[i++])
-    i--
-    const a = run.filter(part => part.removed).map(part => part.value).join('')
-    const b = run.filter(part => part.added).map(part => part.value).join('')
-    if (a && b && a.length <= 120 && b.length <= 120) {
+  for (const { part, run, removed, added } of hunks(parts)) {
+    if (!run) { result.push(part); continue }
+    const a = removed.map(part => part.value).join('')
+    const b = added.map(part => part.value).join('')
+    if (a && b && a.length <= REFINE_LENGTH && b.length <= REFINE_LENGTH) {
       const split = value => [...graphemes.segment(value)].map(item => item.segment)
       const old = split(a), next = split(b)
       let start = 0, end = 0

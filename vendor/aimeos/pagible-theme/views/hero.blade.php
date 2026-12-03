@@ -12,7 +12,7 @@
 @endif
 
 @if($bg = cms($files, $data->background?->id ?? null))
-    @include('cms::pic', ['file' => $bg, 'main' => true, 'class' => array_filter(['background', $data->{'background-animation'} ?? null]), 'sizes' => '100vw'])
+    <x-cms::image :page="$page" :file="$bg" main :class="array_filter(['background', $data->{'background-animation'} ?? null])" sizes="100vw" />
 @endif
 
 <div class="first">
@@ -22,22 +22,13 @@
         </div>
     @endif
 
-    <h1 class="title">{{ $data->title ?? '' }}</h1>
+    <h1 class="title">@text($data->title ?? '')</h1>
 
     @if($data->text ?? null)
         <div class="cms-text">@markdown($data->text)</div>
     @endif
 
-    @if(($data->url ?? null) || ($data->{'url-alternative'} ?? null))
-        <div class="actions">
-            @if($data->url ?? null)
-                <a class="btn url" href="{{ cmslink($data->url) }}" rel="{{ $data->{'url-rel'} ?? '' }}">{{ $data->button ?? '' }}</a>
-            @endif
-            @if($data->{'url-alternative'} ?? null)
-                <a class="btn url-alternative" href="{{ cmslink($data->{'url-alternative'}) }}" rel="{{ $data->{'url-alternative-rel'} ?? '' }}">{{ $data->{'button-alternative'} ?? '' }}</a>
-            @endif
-        </div>
-    @endif
+    <x-cms::buttons :buttons="$data->buttons ?? []" />
 </div>
 
 @if($heroFiles)
@@ -49,48 +40,36 @@
                     @if($file = cms($files, data_get($item, 'id')))
                         <div class="hero-slide">
                             @if(str_starts_with(cms($file, 'mime') ?? '', 'video/'))
-                                <video autoplay muted loop playsinline preload="metadata"
-                                    title="{{ cms($file, 'description')?->{cms($page, 'lang')} ?? '' }}"
-                                    src="{{ cmsasset($page, $file) }}"
-                                    @if($preview = current(array_reverse((array) cms($file, 'previews', []))))
-                                        poster="{{ cmsasset($page, $file, $preview) }}"
-                                    @endif
-                                >
-                                </video>
+                                <x-cms::video :page="$page" :file="$file" autoplay />
                             @else
-                                @include('cms::pic', [
-                                    'file' => $file,
-                                    'main' => $idx === 0,
-                                    'sizes' => '(min-width: 768px) 50vw, 100vw',
-                                ])
+                                <x-cms::image
+                                    :page="$page"
+                                    :file="$file"
+                                    :main="$idx === 0"
+                                    sizes="(min-width: 768px) 50vw, 100vw"
+                                />
                             @endif
                         </div>
                     @endif
                 @endforeach
             </div>
 
-            <button type="button" class="slider-nav slider-nav-prev" aria-label="Go to previous"></button>
-            <button type="button" class="slider-nav slider-nav-next" aria-label="Go to next"></button>
+            <button type="button" class="slider-nav slider-nav-prev" aria-label="{{ __('Go to previous') }}"></button>
+            <button type="button" class="slider-nav slider-nav-next" aria-label="{{ __('Go to next') }}"></button>
         </div>
     @else
         <div class="second">
             @foreach($heroFiles as $idx => $item)
                 @if($file = cms($files, data_get($item, 'id')))
                     @if(str_starts_with(cms($file, 'mime') ?? '', 'video/'))
-                        <video autoplay muted loop playsinline preload="metadata"
-                            title="{{ cms($file, 'description')?->{cms($page, 'lang')} ?? '' }}"
-                            src="{{ cmsasset($page, $file) }}"
-                            @if($preview = current(array_reverse((array) cms($file, 'previews', []))))
-                                poster="{{ cmsasset($page, $file, $preview) }}"
-                            @endif
-                        >
-                        </video>
+                        <x-cms::video :page="$page" :file="$file" autoplay />
                     @else
-                        @include('cms::pic', [
-                            'file' => $file,
-                            'main' => $idx === 0,
-                            'sizes' => '50vw',
-                        ])
+                        <x-cms::image
+                            :page="$page"
+                            :file="$file"
+                            :main="$idx === 0"
+                            sizes="50vw"
+                        />
                     @endif
                 @endif
             @endforeach

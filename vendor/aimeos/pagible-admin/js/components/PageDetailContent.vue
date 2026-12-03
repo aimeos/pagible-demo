@@ -1,7 +1,8 @@
+/** @license MIT, https://opensource.org/license/mit */
+
 <script>
 import PageDetailContentList from './PageDetailContentList.vue'
 import { useSchemaStore } from '../stores'
-import { hasTrue } from '../utils'
 import { markRaw } from 'vue'
 
 export default {
@@ -11,36 +12,31 @@ export default {
 
   props: {
     item: { type: Object, required: true },
-    assets: { type: Object, required: true },
     changed: { type: Object, default: null },
-    elements: { type: Object, required: true }
+    // unsaved sections of the page, "content:<section>" for the changed lists of the content sections
+    dirty: { type: Object, default: () => ({}) }
   },
 
-  emits: ['change', 'error'],
+  emits: ['update:content'],
 
   data: () => ({
-    dirty: {},
-    errors: {},
-    lastError: false,
     tab: 'default'
   }),
 
   setup() {
-    const schemas = useSchemaStore()
-    return { schemas }
-  },
-
-  beforeUnmount() {
-    this.dirty = null
-    this.errors = null
+    return { schemas: useSchemaStore() }
   },
 
   computed: {
-    changedGroups() {
-      const groups = {}
+    // changed and invalid sections derived from the state of their entries
+    groups() {
+      const groups = { changed: {}, error: {} }
 
       for (const el of this.item.content || []) {
-        if (el._changed) groups[el.group || 'main'] = true
+        const name = el.group || 'main'
+
+        if (el._changed) groups.changed[name] = true
+        if (el._error) groups.error[name] = true
       }
 
       return groups
@@ -58,20 +54,10 @@ export default {
         return {}
       }
 
-      const sections = {}
-
-      for (const name of this.names) {
-        sections[name] = []
-      }
+      const sections = Object.fromEntries(this.names.map((name) => [name, []]))
 
       for (const item of this.item.content || []) {
-        const name = item.group || 'main'
-
-        if (!sections[name]) {
-          sections[name] = []
-        }
-
-        sections[name].push(item)
+        (sections[item.group || 'main'] ||= []).push(item)
       }
 
       return markRaw(sections)
@@ -79,42 +65,13 @@ export default {
   },
 
   methods: {
-    contentUpdated(section, event) {
-      this.update(section, event)
-      this.$emit('change', 'content')
-    },
-
-    error(what, value) {
-      this.errors[what] = value
-      const has = hasTrue(this.errors)
-      if (has !== this.lastError) {
-        this.lastError = has
-        this.$emit('error', has)
-      }
-    },
-
-    mainContentUpdated(event) {
-      this.item.content = event
-      this.$emit('change', 'content')
-    },
-
-    flush() {
-      Array.isArray(this.$refs.content)
-        ? this.$refs.content.forEach((ref) => ref.flush())
-        : this.$refs.content?.flush()
-    },
-
-    reset() {
-      this.dirty = {}
-      this.errors = {}
-
-      Array.isArray(this.$refs.content)
-        ? this.$refs.content.forEach((ref) => ref.reset())
-        : this.$refs.content?.reset()
+    // the page marks the section whose list has been changed
+    contentUpdated(section, list) {
+      this.$emit('update:content', Object.values({ ...this.sections, [section]: list }).flat(), section)
     },
 
     async showError() {
-      const section = Object.keys(this.errors).find((key) => this.errors[key])
+      const section = Object.keys(this.groups.error)[0]
 
       if (!section) {
         return
@@ -127,15 +84,6 @@ export default {
       } else {
         await this.$refs.content?.showError()
       }
-    },
-
-    update(section, list) {
-      const sections = this.sections
-      sections[section] = list
-
-      this.item.content = Object.values(sections).flat()
-
-      this.dirty[section] = true
     }
   }
 }
@@ -144,14 +92,14 @@ export default {
 <template>
   <v-container>
     <v-sheet class="box scroll">
-      <div v-if="Object.keys(sections).length > 1">
+      <div v-if="names.length > 1">
         <v-tabs class="subtabs" v-model="tab" align-tabs="center">
           <v-tab
             v-for="(list, section) in sections"
             :key="section"
             :class="{
-              changed: dirty[section] || changedGroups[section],
-              error: errors[section]
+              changed: dirty['content:' + section] || groups.changed[section],
+              error: groups.error[section]
             }"
             :value="section"
             >{{ $pgettext('cs', section) }}</v-tab
@@ -164,11 +112,8 @@ export default {
               ref="content"
               :section="section"
               :item="item"
-              :assets="assets"
               :changed="changed"
               :content="list"
-              :elements="elements"
-              @error="error(section, $event)"
               @update:content="contentUpdated(section, $event)"
             />
           </v-window-item>
@@ -180,12 +125,9 @@ export default {
         <PageDetailContentList
           ref="content"
           :item="item"
-          :assets="assets"
           :changed="changed"
           :content="item.content || []"
-          :elements="elements"
-          @error="error('main', $event)"
-          @update:content="mainContentUpdated"
+          @update:content="$emit('update:content', $event)"
         />
       </div>
     </v-sheet>
@@ -193,15 +135,6 @@ export default {
 </template>
 
 <style scoped>
-.v-sheet {
-  margin: 0;
-  padding-top: 0;
-}
-
-.v-sheet.scroll {
-  height: calc(100vh - 96px);
-}
-
 .subtabs {
   margin-bottom: 16px;
 }

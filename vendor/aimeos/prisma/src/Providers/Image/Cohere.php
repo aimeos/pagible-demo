@@ -14,7 +14,7 @@ class Cohere extends CohereBase implements Vectorize
     {
         $allowed = $this->allowed( $options, ['embedding_types', 'max_tokens', 'truncate', 'priority'] );
         $request = [
-            'model' => $this->modelName( 'embed-v4.0' ),
+            'model' => $this->modelName( 'embed-v5.0-pro' ),
             'inputs' => [],
             'input_type' => 'image',
             'output_dimension' => $size ?: 1536,
@@ -29,33 +29,13 @@ class Cohere extends CohereBase implements Vectorize
                 'content' => [[
                     'type' => 'image_url',
                     'image_url' => [
-                        'url' => sprintf( 'data:%s;base64,%s', $image->mimeType(), $image->base64() )
+                        'url' => $image->dataUri()
                     ]
                 ]]
             ];
             $request['inputs'] = $inputs;
         }
 
-        $response = $this->client()->post( 'v2/embed', ['json' => $request] );
-
-        $this->validate( $response );
-
-        /** @var array<string, mixed> $data */
-        $data = $this->fromJson( $response );
-
-        /** @var array<string, mixed> $embeddings */
-        $embeddings = $data['embeddings'] ?? [];
-        /** @var array<int, array<int, float>|null> $floatVectors */
-        $floatVectors = $embeddings['float'] ?? [];
-
-        /** @var array<string, mixed> $meta */
-        $meta = $data['meta'] ?? [];
-        /** @var array<string, mixed> $billedUnits */
-        $billedUnits = $meta['billed_units'] ?? [];
-        $used = $billedUnits['images'] ?? 0;
-
-        return VectorResponse::fromVectors( $floatVectors )
-            ->withUsage( is_numeric( $used ) ? (float) $used : 0, $billedUnits )
-            ->withMeta( $meta );
+        return $this->embed( $request, 'images' );
     }
 }

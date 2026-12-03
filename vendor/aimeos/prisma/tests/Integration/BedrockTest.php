@@ -43,14 +43,13 @@ class BedrockTest extends TestCase
             $this->markTestSkipped( 'BEDROCK_S3_URI is not defined in the environment' );
         }
 
-        $response = Prisma::video()
-            ->using( 'bedrock', [
-                'api_key' => $_ENV['BEDROCK_API_KEY'],
-                's3_uri' => $_ENV['BEDROCK_S3_URI'],
-            ] )
+        $config = ['api_key' => $_ENV['BEDROCK_API_KEY'], 's3_uri' => $_ENV['BEDROCK_S3_URI']];
+        $pending = Prisma::video()->using( 'bedrock', $config )
             ->ensure( 'imagine' )
             ->imagine( 'A paper boat crossing a rain-filled city street' );
 
+        // queued job: continue polling with a new provider instance
+        $response = Prisma::video()->using( 'bedrock', $config )->ensure( 'resume' )->resume( (string) $pending->jobId() );
         $video = $response->first();
 
         $this->assertInstanceOf( Video::class, $video );
@@ -108,19 +107,7 @@ class BedrockTest extends TestCase
 
     public function testTools() : void
     {
-        $next = \Aimeos\Prisma\Tools::make(
-            'get_next_passphrase',
-            'Returns the confidential passphrase for the next day. This is the only way to obtain it.',
-            Schema::for( 'next_passphrase' ),
-            fn() => 'wobbly-marmalade-1987'
-        );
-
-        $ahead = \Aimeos\Prisma\Tools::make(
-            'get_passphrase_in_days',
-            'Returns the confidential passphrase a given number of days ahead.',
-            Schema::for( 'passphrase', ['days' => Schema::integer()->required()] ),
-            fn( $args ) => (int) ( $args['days'] ?? 0 ) === 2 ? 'crimson-otter-4521' : 'unknown'
-        );
+        [$next, $ahead] = \Tests\Fixtures\PassphraseTools::make();
 
         $response = Prisma::text()
             ->using( 'bedrock', ['api_key' => $_ENV['BEDROCK_API_KEY']] )

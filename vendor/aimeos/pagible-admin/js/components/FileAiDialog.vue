@@ -4,11 +4,17 @@
 import gql from 'graphql-tag'
 import { markRaw } from 'vue'
 import CmsDialog from './Dialog.vue'
+import DictateButton from './DictateButton.vue'
 import FileListItems from './FileListItems.vue'
-import { createFile } from '../files'
-import { useAppStore, useUserStore, useMessageStore } from '../stores'
-import { fileurl, IMAGE_MIME_FILTER, toBlob, url } from '../utils'
-import { mdiMicrophoneOutline, mdiMicrophone, mdiDelete } from '@mdi/js'
+import { addFile, revokeBlob, toBlob } from '../files'
+import { IMAGE_MIME_FILTER } from '../filefield'
+import { useUserStore, useMessageStore } from '../stores'
+import { fileurl } from '../urls'
+import { latest } from '../utils'
+import { mdiDelete } from '@mdi/js'
+
+// maximum length of the file name generated from the prompt
+const MAX_NAME_LENGTH = 250
 
 const IMAGINE = gql`
   mutation ($prompt: String!, $context: String, $files: [String!]) {
@@ -19,6 +25,7 @@ const IMAGINE = gql`
 export default {
   components: {
     CmsDialog,
+    DictateButton,
     FileListItems
   },
 
@@ -26,205 +33,143 @@ export default {
     modelValue: { type: Boolean, required: true },
     context: { type: [Object, null], default: null },
     disk: { type: String, default: 'public' },
-    files: { type: Array, default: () => [] }
+    // files added while editing a page use its language if writable
+    lang: { type: String, default: null }
   },
 
-  emits: ['update:modelValue', 'add'],
+  // opened by ask(), "close" passes the chosen image or false if dismissed
+  emits: ['close'],
 
   setup() {
-    const messages = useMessageStore()
-    const user = useUserStore()
-    const app = useAppStore()
-
     return {
-      app,
-      user,
-      messages,
+      user: useUserStore(),
+      messages: useMessageStore(),
       fileurl,
-      toBlob,
-      url,
       IMAGE_MIME_FILTER,
-      mdiMicrophoneOutline,
-      mdiMicrophone,
       mdiDelete
     }
   },
 
+  // the dialog is mounted by ask() for each use, so the prompt is prefilled only once
   data() {
     return {
-      audio: null,
-      chat: '',
+      chat: [this.context?.title, this.context?.text, this.context?.description].filter(Boolean).join('\n'),
       items: [],
-      errors: [],
       used: [],
       loading: false,
-      dictating: false
+      // upload passed when dismissing the dialog, so the image is used nevertheless
+      pending: null,
+      uploading: false
     }
   },
 
-  beforeUpdate() {
-    this.chat = [this.context?.title, this.context?.text, this.context?.description]
-      .filter(Boolean)
-      .join('\n')
-    this.used = this.files || []
-  },
-
-  watch: {
-    modelValue(val) {
-      if (!val) {
-        this.items.forEach((item) => {
-          if (item.path.startsWith('blob:')) {
-            URL.revokeObjectURL(item.path)
-          }
-        })
-
-        this.items = []
-        this.used = []
-        this.chat = ''
-      }
-    }
+  created() {
+    // cancelled when unmounted so late image responses are dropped
+    this.latest = latest()
   },
 
   beforeUnmount() {
-    if (this.audio) {
-      this.audio.then((rec) => rec?.stop?.()).catch(() => {})
-      this.audio = null
-    }
-
-    this.items.forEach((item) => {
-      if (item.path.startsWith('blob:')) {
-        URL.revokeObjectURL(item.path)
-      }
-    })
-
-    this.items = []
-    this.used = []
-    this.errors = []
-    this.chat = ''
+    this.latest.cancel()
+    this.items.forEach(revokeBlob)
   },
 
   methods: {
     add(item) {
       if (!item.path.startsWith('blob:')) {
-        this.$emit('add', [item])
+        this.$emit('close', [item])
         return
       }
 
-      this.loading = true
+      if (!this.user.canAdd('file:add')) return this.messages.denied()
+
+      // one upload at a time, otherwise double clicks create duplicate files
+      if (this.uploading) return
+
+      this.uploading = true
 
       const filename = 'ai-image_' + new Date().toISOString().replace(/[^0-9]/g, '') + '.png'
 
-      createFile(this.$apollo, {
+      this.pending = addFile({
         disk: this.disk,
         input: { name: item.name },
         file: new File([item.blob], filename, { type: item.mime })
-      })
+      }, this.lang)
         .then((data) => {
-          Object.assign(item, data)
+          // images removed while uploading must not be used
+          if (!data || !this.items.includes(item)) {
+            return false
+          }
 
-          this.$refs.filelist.invalidate()
-          this.$emit('add', [item])
-        })
-        .catch((error) => {
-          this.messages.add(
-            this.$gettext(`Error adding file %{path}`, { path: item?.path }) + ':\n' + error,
-            'error'
-          )
-          this.$log(`FileAiDialog::add(): Error adding file`, error)
+          // the server path replaces the object URL which can't be revoked afterwards
+          revokeBlob(item)
+          Object.assign(item, data)
+          this.$emit('close', [item])
+          return [item]
         })
         .finally(() => {
-          this.loading = false
+          this.pending = null
+          this.uploading = false
         })
     },
 
     create() {
-      if (!this.user.can('image:imagine')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
+      if (!this.user.can('image:imagine')) return this.messages.denied()
 
       if (!this.chat?.trim() || this.loading) {
         return
       }
 
+      const prompt = this.chat
+      const request = this.$apollo.mutate({
+        mutation: IMAGINE,
+        variables: {
+          prompt,
+          context: this.context ? 'Context in JSON format:\n' + JSON.stringify(this.context) : '',
+          files: this.used.map((item) => item.id)
+        }
+      })
+
       this.loading = true
-      this.original = this.chat
-
-      this.$apollo
-        .mutate({
-          mutation: IMAGINE,
-          variables: {
-            prompt: this.chat,
-            context: this.context ? 'Context in JSON format:\n' + JSON.stringify(this.context) : '',
-            files: this.used.map((item) => item.id)
-          }
-        })
+      this.latest(request)
         .then((response) => {
-          if (response.errors) {
-            throw response.errors
+          if (!response.data.imagine) {
+            return
           }
 
-          if (response.data.imagine) {
-            const blob = this.toBlob(response.data.imagine)
+          const blob = toBlob(response.data.imagine)
 
-            this.items.unshift({
-              path: URL.createObjectURL(blob),
-              blob: markRaw(blob),
-              name: this.chat.slice(
-                0,
-                this.chat.length > 250 ? this.chat.lastIndexOf(' ', 250) : 250
-              ),
-              mime: 'image/png'
-            })
-          }
+          this.items.unshift({
+            path: URL.createObjectURL(blob),
+            blob: markRaw(blob),
+            name: this.filename(prompt),
+            mime: 'image/png'
+          })
         })
         .catch((error) => {
-          this.messages.add(this.$gettext('Error creating file') + ':\n' + error, 'error')
-          this.$log(`FileAiDialog::create(): Error creating file`, error)
+          this.messages.error(this.$gettext('Error creating file'), error)
         })
         .finally(() => {
           this.loading = false
         })
     },
 
-    record() {
-      if (!this.audio) {
-        return (this.audio = markRaw(import('../audio').then((mod) => mod.recording().start())))
+    // shortens the prompt at a word boundary to the maximum file name length
+    filename(prompt) {
+      if (prompt.length <= MAX_NAME_LENGTH) {
+        return prompt
       }
 
-      this.audio.then((rec) => {
-        this.dictating = true
-        this.audio = null
-
-        rec.stop()?.then((buffer) => {
-          import('../ai')
-            .then((mod) => mod.transcribe(buffer))
-            .then((transcription) => {
-              this.chat = transcription.asText()
-            })
-            .finally(() => {
-              this.dictating = false
-            })
-        })
-      })
+      const idx = prompt.lastIndexOf(' ', MAX_NAME_LENGTH)
+      return prompt.slice(0, idx > 0 ? idx : MAX_NAME_LENGTH)
     },
 
     remove(idx) {
-      const item = this.items[idx]
-
-      if (item?.path?.startsWith('blob:')) {
-        URL.revokeObjectURL(item.path)
-      }
-
+      revokeBlob(this.items[idx])
       this.items.splice(idx, 1)
     },
 
-    removeUsed(idx) {
-      this.used.splice(idx, 1)
-    },
-
     use(item) {
-      if (!this.used.find((entry) => entry.path === item.path)) {
+      if (!this.used.some((entry) => entry.path === item.path)) {
         this.used.push(item)
       }
     }
@@ -236,24 +181,17 @@ export default {
   <CmsDialog
     :model-value="modelValue"
     :title="$gettext('Create image')"
-    :card-loading="loading ? 'primary' : false"
-    @update:model-value="$emit('update:modelValue', $event)"
+    :card-loading="loading || uploading"
+    @update:model-value="!$event && $emit('close', pending || false)"
     max-width="1200"
   >
     <template #toolbar-actions>
-      <v-btn
-        v-if="user.can('audio:transcribe')"
-        @click="record()"
-        :class="{ dictating: audio }"
-        :icon="audio ? mdiMicrophoneOutline : mdiMicrophone"
-        :aria-label="$gettext('Dictate')"
-        :loading="dictating"
-      />
+      <DictateButton :active="modelValue" :value="chat" @text="chat = $event" />
     </template>
 
     <v-textarea
       v-model="chat"
-      :label="$gettext('Describe the image content') + ' ‒ ' + $gettext('Describe the subject, style and colors of the image to generate')"
+      :label="$gettext('%{label} ‒ %{hint}', { label: $gettext('Describe the image content'), hint: $gettext('Describe the subject, style and colors of the image to generate') })"
       variant="underlined"
       autofocus
       clearable
@@ -266,7 +204,7 @@ export default {
     <div v-if="items.length">
       <h3 class="section-title text-button">{{ $gettext('Current images') }}</h3>
       <v-list class="items grid">
-        <v-list-item v-for="(item, idx) in items" :key="idx">
+        <v-list-item v-for="(item, idx) in items" :key="item.path">
           <v-btn
             @click="remove(idx)"
             :title="$gettext('Remove')"
@@ -280,6 +218,7 @@ export default {
             @keydown.enter="add(item)"
             @keydown.space.prevent="add(item)"
             role="button"
+            :aria-disabled="String(uploading)"
             tabindex="0"
           >
             <img :src="fileurl(item)" :alt="item.name" />
@@ -291,10 +230,10 @@ export default {
     <div v-if="used.length">
       <h3 class="section-title text-button">{{ $gettext('Images used') }}</h3>
       <v-list class="items grid">
-        <v-list-item v-for="(item, idx) in used" :key="idx">
+        <v-list-item v-for="(item, idx) in used" :key="item.id">
           <v-btn
             :icon="mdiDelete"
-            @click="removeUsed(idx)"
+            @click="used.splice(idx, 1)"
             class="btn-overlay"
             :title="$gettext('Remove')"
           ></v-btn>
@@ -307,7 +246,7 @@ export default {
     </div>
 
     <h3 class="section-title text-button">{{ $gettext('Select images') }}</h3>
-    <FileListItems ref="filelist" :filter="IMAGE_MIME_FILTER" @select="use($event)" />
+    <FileListItems :filter="IMAGE_MIME_FILTER" @select="use($event)" embed />
   </CmsDialog>
 </template>
 

@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: km\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "ការមើល & ការចូលមើល"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "ការមើល"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "ការចូលមើល"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "ការបំប្លែង"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "រយៈពេលចូលមើល (នាទី)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "រយៈពេល"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google Search៖ ការបង្ហាញ & ការចុច"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "ការបង្ហាញ"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "ការចុច"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "ការស្វែងរក Google៖ អត្រាចុច"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "ភាគរយ"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "ការមើលទំព័រ"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "ការចូលមើលទំព័រ"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "រយៈពេលចូលមើល (នាទី)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "ការបង្ហាញលើ Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "ការចុចលើ Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "អត្រាចុចរបស់ Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "រយៈពេលទៅមក"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "រយៈពេលដល់បៃទីមួយ"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "ការបង្ហាញមាតិកាដំបូង"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "ការបង្ហាញមាតិកាធំបំផុត"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "អន្តរកម្មទៅការបង្ហាញបន្ទាប់"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "ការផ្លាស់ប្តូរប្លង់សរុប"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "កំហុសក្នុងការទាញយកស្ថិតិ"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "រង្វាស់ទំព័រ"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "ថ្ងៃ"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "ការយល់ដឹងប្រចាំសប្តាហ៍"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "ប្រភពយោង"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "ប្រទេស"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "ល្បឿនទំព័រ"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google Search៖ សំណួរស្វែងរក"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "ភាគរយ"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "រង្វាស់"

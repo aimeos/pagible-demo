@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: he\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "צפיות וביקורים"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "צפיות"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "ביקורים"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "המרות"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "משך הביקורים (בדקות)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "משך"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "חיפוש Google: חשיפות וקליקים"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "חשיפות"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "קליקים"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "חיפוש Google: שיעור הקליקים"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "אחוז"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "צפיות בדף"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "ביקורים בדף"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "משך הביקור (בדקות)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "חשיפות בגוגל"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "קליקים בגוגל"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "שיעור הקליקים ב-Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "זמן הלוך ושוב"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "זמן עד לבייט הראשון"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "הצגת התוכן הראשון"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "הצגת התוכן הגדול ביותר"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "אינטראקציה עד להצגה הבאה"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "שינוי פריסה מצטבר"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "שגיאה באחזור המדדים"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "מדדי דף"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "ימים"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "תובנות שבועיות"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "מקורות הפניה"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "מדינות"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "מהירות הדף"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "חיפוש Google: שאילתות"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "אחוז"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "מדדים"

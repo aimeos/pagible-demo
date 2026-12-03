@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Προβολές και επισκέψεις"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Προβολές"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Επισκέψεις"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Μετατροπές"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Διάρκεια επίσκεψης (λεπτά)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Διάρκεια"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Αναζήτηση Google: Εμφανίσεις και κλικ"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Εμφανίσεις"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Κλικ"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Αναζήτηση Google: Αναλογία κλικ προς εμφανίσεις"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Ποσοστό"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Προβολές σελίδων"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Επισκέψεις σελίδας"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Διάρκεια επίσκεψης (λεπτά)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Εμφανίσεις Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Κλικ Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Αναλογία κλικ προς εμφανίσεις στο Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Χρόνος μετ' επιστροφής"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Χρόνος μέχρι το πρώτο byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Πρώτη απόδοση περιεχομένου"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Απόδοση μεγαλύτερου περιεχομένου"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Αλληλεπίδραση έως την επόμενη απόδοση"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Σωρευτική μετατόπιση διάταξης"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Σφάλμα κατά την ανάκτηση των μετρήσεων"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Μετρήσεις σελίδας"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Ημέρες"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Εβδομαδιαία στατιστικά"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Πηγές παραπομπής"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Χώρες"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Ταχύτητα σελίδας"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Αναζήτηση Google: Ερωτήματα"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Ποσοστό"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Μετρικές"

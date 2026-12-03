@@ -11,6 +11,7 @@ use Aimeos\Cms\Permission;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Model;
 
 
 class User extends Command
@@ -19,14 +20,14 @@ class User extends Command
      * Command name
      */
     protected $signature = 'cms:user
-        {--a|add= : Add permissions for the user by permission names, patterns like "page:*", "*:view", or "*" for all permissions (can be used multiple times)}
+        {--a|add=* : Add roles or permissions for the user by name, patterns like "page:*", "*:view", or "*" for all permissions (can be used multiple times)}
         {--d|disable : Disables the user}
         {--e|enable : Enables the user}
         {--l|list : Lists all permissions of the CMS user}
+        {--langs=* : Restrict writes to these language codes, e.g. "de" (can be used multiple times, replaces the current languages), "*" for all languages or empty for none}
         {--p|password= : Secret password of the account (will ask if user will be created)}
         {--q|--quiet : Do not output any message}
-        {--r|remove= : Remove permissions for the user by permission names, patterns like "page:*", "*:view", or "*" for all permissions (can be used multiple times)}
-        {--role= : Add a named role to the user (e.g. "editor", "publisher", "admin")}
+        {--r|remove=* : Remove assigned roles, permissions or patterns, others are denied by a "!" entry (can be used multiple times)}
         {--roles : Lists all available roles and their permissions}
         {email? : E-Mail of the user}';
 
@@ -50,7 +51,15 @@ class User extends Command
             $this->error( 'E-Mail address is required!' );
             return;
         }
-        $model = config( 'auth.providers.users.model', 'App\\Models\\User' );
+
+        try {
+            $langs = $this->langs();
+        } catch( \InvalidArgumentException $e ) {
+            $this->error( $e->getMessage() );
+            return;
+        }
+
+        $model = $this->model();
         $user = $model::where( 'email', $email )->first();
 
         if( $this->option( 'list' ) ) {
@@ -58,7 +67,8 @@ class User extends Command
             return;
         }
 
-        if( !$user ) {
+        // New users get their password in create(), so it isn't asked and saved again below
+        if( $created = !$user ) {
             $user = $this->create( $email );
             $user->save();
         }
@@ -67,42 +77,17 @@ class User extends Command
         // Permission::set() — a single locked transaction and a single audit entry for
         // the intended end state, instead of one misleading intermediate audit line
         // per flag.
-        $assigned = Permission::assigned( $user );
-        $changed = false;
+        $existing = Permission::assigned( $user );
+        $assigned = $this->assigned( $existing );
 
-        if( $this->option( 'enable' ) ) {
-            $assigned = $this->permissions( '*' );
-            $changed = true;
-        }
-
-        if( $perms = $this->option( 'add' ) ) {
-            $assigned = array_merge( $assigned, $this->permissions( $perms ) );
-            $changed = true;
-        }
-
-        if( is_string( $role = $this->option( 'role' ) ) ) {
-            $assigned = array_merge( $assigned, (array) $role );
-            $changed = true;
-        }
-
-        if( $perms = $this->option( 'remove' ) ) {
-            $assigned = array_diff( $assigned, $this->permissions( $perms ) );
-            $changed = true;
-        }
-
-        if( $this->option( 'disable' ) ) {
-            $assigned = [];
-            $changed = true;
-        }
-
-        if( $changed ) {
-            Permission::set( $user, array_values( array_unique( $assigned ) ) );
+        if( $assigned !== null || $langs !== false ) {
+            Permission::set( $user, $assigned ?? $existing, $langs );
         }
 
         // Only save when the password actually changed; an unconditional save() would
         // re-issue an UPDATE (bumping updated_at / firing saved hooks) even for
         // pure-permission invocations, on top of set()'s own locked write.
-        if( $this->input->hasParameterOption( '--password' ) ) {
+        if( !$created && $this->input->hasParameterOption( '--password' ) ) {
             $user->password = Hash::make( $this->option( 'password' ) ?: $this->secret( 'Password' ) );
             $user->save();
         }
@@ -110,6 +95,79 @@ class User extends Command
         if( !$this->option( 'quiet' ) ) {
             $this->list( $user );
         }
+    }
+
+
+    /**
+     * Returns the permissions and roles resulting from the command options.
+     *
+     * Roles, permissions and patterns are stored as passed and resolved when checking the permissions.
+     * Removing an entry which isn't assigned itself denies it using a "!" entry instead.
+     *
+     * @param array<string> $assigned Currently assigned permissions and roles
+     * @return array<string>|null New permissions and roles or NULL if no option changes them
+     */
+    protected function assigned( array $assigned ) : ?array
+    {
+        $add = array_filter( (array) $this->option( 'add' ), 'is_string' );
+        $remove = array_filter( (array) $this->option( 'remove' ), 'is_string' );
+
+        if( !$this->option( 'enable' ) && !$this->option( 'disable' ) && !$add && !$remove ) {
+            return null;
+        }
+
+        if( $this->option( 'enable' ) ) {
+            $assigned = ['*'];
+        }
+
+        foreach( $add as $entry ) {
+            $assigned = [...array_diff( $assigned, ['!' . $entry] ), $entry];
+        }
+
+        foreach( $remove as $entry )
+        {
+            if( in_array( $entry, $assigned, true ) ) {
+                $assigned = array_diff( $assigned, [$entry] );
+            } elseif( $assigned ) {
+                $assigned[] = '!' . $entry;
+            } else {
+                $this->warn( sprintf( 'Nothing to remove for "%s", the user has no assignments', $entry ) );
+            }
+        }
+
+        if( $this->option( 'disable' ) ) {
+            $assigned = [];
+        }
+
+        return array_values( array_unique( $assigned ) );
+    }
+
+
+    /**
+     * Returns the writable languages resulting from the command options.
+     *
+     * @return array<string>|null|false Language codes, NULL for unrestricted or FALSE if unchanged
+     * @throws \InvalidArgumentException If "*" is combined with language codes
+     */
+    protected function langs() : array|null|false
+    {
+        // not passed: unchanged, "--langs=" (empty): no language, "--langs=*": all languages
+        if( !( $values = (array) $this->option( 'langs' ) ) ) {
+            return false;
+        }
+
+        $langs = array_values( array_unique( array_filter( $values, fn( $lang ) => is_string( $lang ) && $lang !== '' ) ) );
+
+        if( in_array( '*', $langs, true ) )
+        {
+            if( count( $langs ) > 1 ) {
+                throw new \InvalidArgumentException( 'Use either --langs=* or language codes!' );
+            }
+
+            return null;
+        }
+
+        return $langs;
     }
 
 
@@ -122,16 +180,17 @@ class User extends Command
     protected function create( string $email ) : Authenticatable
     {
         $password = $this->option( 'password' ) ?: $this->secret( 'Password' );
-        $model = config( 'auth.providers.users.model', 'App\\Models\\User' );
+        $model = $this->model();
 
-        /** @var Authenticatable $user */
+        /** @var Model&Authenticatable $user */
         $user = new $model;
-        $user->password = Hash::make( $password ); // @phpstan-ignore-line property.notFound
-        $user->cmsperms = []; // @phpstan-ignore-line property.notFound
-        $user->email = $email; // @phpstan-ignore-line property.notFound
-        $user->name = $email; // @phpstan-ignore-line property.notFound
 
-        return $user;
+        return $user->forceFill( [
+            'password' => Hash::make( $password ),
+            'cmsperms' => [],
+            'email' => $email,
+            'name' => $email,
+        ] );
     }
 
 
@@ -147,14 +206,16 @@ class User extends Command
             return;
         }
 
-        $roles = array_filter( $user->cmsperms ?? [], fn( $entry ) => !str_contains( $entry, ':' ) );
-
-        if( $roles ) {
+        if( $roles = Permission::assignedRoles( $user ) ) {
             $this->info( 'roles:' );
             foreach( $roles as $role ) {
                 $this->line( sprintf( '  %1$s', $role ) );
             }
         }
+
+        $langs = Permission::langs( $user );
+        $this->info( 'languages:' );
+        $this->line( sprintf( '  %1$s', $langs === null ? '* (unrestricted)' : ( implode( ', ', $langs ) ?: '- (none)' ) ) );
 
         $groups = collect( Permission::all() )->sort()->groupBy( fn( $name ) => explode( ':', $name )[0] );
 
@@ -162,13 +223,8 @@ class User extends Command
         {
             $this->info( sprintf( '%1$s:', $group ) );
 
-            foreach( $names as $name )
-            {
-                if( Permission::can( $name, $user ) ) {
-                    $this->line( sprintf( '  [x] %1$s', $name ) );
-                } else {
-                    $this->line( sprintf( '  [ ] %1$s', $name ) );
-                }
+            foreach( $names as $name ) {
+                $this->line( sprintf( '  [%1$s] %2$s', Permission::can( $name, $user ) ? 'x' : ' ', $name ) );
             }
         }
     }
@@ -198,35 +254,10 @@ class User extends Command
 
 
     /**
-     * Returns the actions for the given names or patterns.
-     *
-     * @param array<string>|string $action Name(s) or pattern(s) of the requested action(s), e.g. "page:view", "page:*" or "*:view"
-     * @return array<string> List of action names
+     * Returns the class name of the user model.
      */
-    protected function permissions( array|string $action ) : array
+    protected function model() : mixed
     {
-        $list = [];
-        $perms = Permission::all();
-
-        foreach( (array) $action as $name )
-        {
-            if( str_contains( $name, '*' ) )
-            {
-                $pattern = str_replace( '*', '.*', $name );
-
-                foreach( $perms as $perm )
-                {
-                    if( preg_match( sprintf( '#^%1$s$#', $pattern ), $perm ) ) {
-                        $list[] = $perm;
-                    }
-                }
-            }
-            else
-            {
-                $list[] = $name;
-            }
-        }
-
-        return $list;
+        return config( 'auth.providers.users.model', 'App\\Models\\User' );
     }
 }

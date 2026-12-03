@@ -1,7 +1,7 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { required } from '../rules'
+import { fieldBase } from '../field'
 
 /**
  * Configuration:
@@ -11,55 +11,25 @@ import { required } from '../rules'
  * - `required`: boolean, if true, an option must be selected
  */
 export default {
+  extends: fieldBase,
+
   props: {
-    modelValue: { type: [String, Number] },
-    config: { type: Object, default: () => {} },
-    assets: { type: Object, default: () => {} },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
-  },
-
-  emits: ['update:modelValue', 'error'],
-
-  data: () => ({ lastError: null }),
-
-  computed: {
-    hasError() {
-      const val = this.modelValue ?? this.config.default ?? ''
-      return !this.rules.every((rule) => rule(val) === true)
-    },
-
-    rules() {
-      return [required(this.$gettext, this.config.required)]
-    }
-  },
-
-  watch: {
-    modelValue: {
-      immediate: true,
-      handler(val) {
-        const hasError = !this.rules.every((rule) => rule(val ?? this.config.default ?? '') === true)
-        if (hasError !== this.lastError) {
-          this.lastError = hasError
-          this.$emit('error', hasError)
-        }
-      }
-    }
+    modelValue: { type: [String, Number] }
   }
 }
 </script>
 
 <template>
   <v-radio-group
-    :hint="config.hint && $pgettext('fh', config.hint)"
+    :hint="hint"
     :error="hasError"
     :rules="rules"
     :readonly="readonly"
-    :modelValue="modelValue ?? config.default ?? ''"
+    :modelValue="value"
     @update:modelValue="$emit('update:modelValue', $event)"
     hide-details="auto"
     ><v-radio
-      v-for="(option, idx) in config.options || []"
+      v-for="(option, idx) in options"
       :key="idx"
       :label="option.label"
       :value="option.value"

@@ -11,18 +11,10 @@ const stubs = {
   },
 }
 
-const directives = {
-  'observe-visibility': (el, binding) => {
-    if (typeof binding.value === 'function') {
-      binding.value(true)
-    }
-  },
-}
-
 function mountText(props = {}) {
   return cy.mount(TextField, {
     props: { config: {}, ...props },
-    global: { stubs, directives },
+    global: { stubs },
   })
 }
 
@@ -78,5 +70,15 @@ describe('Text (CKEditor)', () => {
     const onError = cy.spy().as('error')
     mountText({ config: { required: true, default: '' }, onError })
     cy.get('@error').should('have.been.calledWith', true)
+  })
+})
+
+describe('Text (CKEditor) translations', () => {
+  it('renders the editor once the translations are loaded or failed to load', () => {
+    mountText({ modelValue: 'text' }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(TextField).vm
+      vm.show(true)
+    })
+    cy.get('.ck-editor-stub').should('exist')
   })
 })

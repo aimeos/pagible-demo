@@ -4,6 +4,7 @@
 import { markRaw } from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { fieldBase } from '../field'
 
 const number = (value) => {
   if (value === null || value === undefined || value === '') return null
@@ -12,9 +13,14 @@ const number = (value) => {
   return Number.isFinite(result) ? result : null
 }
 
-const limitedZoom = (value, fallback = 15) => {
+// zoom levels supported by OpenStreetMap and the level used if none is configured
+const MIN_ZOOM = 1
+const MAX_ZOOM = 19
+const DEFAULT_ZOOM = 15
+
+const limitedZoom = (value, fallback = DEFAULT_ZOOM) => {
   const zoom = number(value)
-  return zoom === null ? fallback : Math.min(19, Math.max(1, Math.round(zoom)))
+  return zoom === null ? fallback : Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(zoom)))
 }
 
 const markerIcon = () => L.divIcon({
@@ -32,18 +38,16 @@ const markerIcon = () => L.divIcon({
  * - `zoom`: int, default OpenStreetMap zoom level (1-19)
  */
 export default {
+  extends: fieldBase,
+
+  // the aria-label is passed to the map instead of the wrapper
+  inheritAttrs: false,
+
   props: {
-    modelValue: { type: Object },
-    config: { type: Object, default: () => ({}) },
-    assets: { type: Object, default: () => ({}) },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
+    modelValue: { type: Object }
   },
 
-  emits: ['update:modelValue', 'error'],
-
   data: () => ({
-    lastError: null,
     map: null,
     marker: null,
     syncing: false
@@ -51,7 +55,8 @@ export default {
 
   computed: {
     current() {
-      const value = this.modelValue ?? this.config.default
+      // the default only applies to new values, a cleared location stays empty
+      const value = this.modelValue === undefined ? this.config.default : this.modelValue
       return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
     },
 
@@ -64,6 +69,19 @@ export default {
     hasPoint() {
       return ![null, undefined, ''].includes(this.current.latitude)
         || ![null, undefined, ''].includes(this.current.longitude)
+    },
+
+    // accessible name of the map including the field label passed by the field row
+    label() {
+      const label = this.$attrs['aria-label']
+
+      if (this.readonly) {
+        return label || this.$gettext('Map location')
+      }
+
+      return label
+        ? this.$gettext('%{label}: Click the map to set the location', { label })
+        : this.$gettext('Click the map to set the location')
     },
 
     latitude() {
@@ -81,11 +99,11 @@ export default {
 
     valid() {
       return this.pointValid
-        && this.zoom !== null && Number.isInteger(this.zoom) && this.zoom >= 1 && this.zoom <= 19
+        && this.zoom !== null && Number.isInteger(this.zoom) && this.zoom >= MIN_ZOOM && this.zoom <= MAX_ZOOM
     },
 
     zoom() {
-      return number(this.current.zoom ?? this.config.zoom ?? 15)
+      return number(this.current.zoom ?? this.config.zoom ?? DEFAULT_ZOOM)
     }
   },
 
@@ -96,14 +114,18 @@ export default {
     this.map = markRaw(L.map(this.$refs.map, {
       center,
       zoom,
-      maxZoom: 19,
+      maxZoom: MAX_ZOOM,
       scrollWheelZoom: false,
-      worldCopyJump: true
+      worldCopyJump: true,
+      zoomControl: false
     }))
+
+    // the default control has English titles
+    L.control.zoom({ zoomInTitle: this.$gettext('Zoom in'), zoomOutTitle: this.$gettext('Zoom out') }).addTo(this.map)
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 19
+      maxZoom: MAX_ZOOM
     }).addTo(this.map)
 
     this.map.on('click', this.select)
@@ -118,6 +140,13 @@ export default {
   },
 
   methods: {
+    // sets the location by keyboard at the center of the map moved with the arrow keys
+    center() {
+      if (this.map) {
+        this.select({ latlng: this.map.getCenter() })
+      }
+    },
+
     clear() {
       if (this.readonly) return
 
@@ -194,16 +223,6 @@ export default {
   },
 
   watch: {
-    hasError: {
-      immediate: true,
-      handler(value) {
-        if (value !== this.lastError) {
-          this.lastError = value
-          this.$emit('error', value)
-        }
-      }
-    },
-
     modelValue: {
       deep: true,
       handler() {
@@ -215,12 +234,15 @@ export default {
 </script>
 
 <template>
-  <div class="map-field" :class="{ invalid: hasError }">
+  <div class="map-field" :class="{ invalid: hasError }" v-bind="{ ...$attrs, 'aria-label': undefined }">
     <div
       ref="map"
       class="map"
-      :aria-label="$gettext(readonly ? 'Map location' : 'Click the map to set the location')"
+      role="application"
+      :aria-label="label"
+      :aria-keyshortcuts="readonly ? undefined : 'Enter'"
       :aria-invalid="hasError"
+      @keydown.enter.self="center()"
     ></div>
     <v-btn
       v-if="!readonly && hasPoint"
@@ -274,6 +296,7 @@ export default {
   position: absolute;
   z-index: 500;
   top: 10px;
+  /* physical side on purpose: Leaflet doesn't mirror its controls, the zoom buttons stay top left */
   right: 10px;
 }
 

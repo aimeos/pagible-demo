@@ -3,6 +3,7 @@
 namespace Aimeos\Prisma\Providers\Video;
 
 use Aimeos\Prisma\Concerns\GeneratesVideo;
+use Aimeos\Prisma\Contracts\Resume;
 use Aimeos\Prisma\Contracts\Video\Describe;
 use Aimeos\Prisma\Contracts\Video\Imagine;
 use Aimeos\Prisma\Exceptions\BadRequestException;
@@ -15,7 +16,7 @@ use Aimeos\Prisma\Responses\TextResponse;
 use Psr\Http\Message\ResponseInterface;
 
 
-class Bedrock extends Base implements Describe, Imagine
+class Bedrock extends Base implements Describe, Imagine, Resume
 {
     use GeneratesVideo;
 
@@ -25,7 +26,7 @@ class Bedrock extends Base implements Describe, Imagine
 
     public function __construct( array $config )
     {
-        parent::__construct( $config );
+        parent::__construct( $config + ['url' => 'https://bedrock-runtime.us-west-2.amazonaws.com'] );
         $this->s3Uri = $this->config( $config, 's3_uri' );
     }
 
@@ -51,17 +52,25 @@ class Bedrock extends Base implements Describe, Imagine
         $response = $this->client()->post( $this->baseUrl . '/async-invoke', [
             'json' => $this->request( $prompt, $media, $options ),
         ] );
-        $this->validateVideoResponse( $response );
+        $this->validate( $response );
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
         $arn = $data['invocationArn'] ?? null;
 
         if( !is_string( $arn ) || $arn === '' ) {
-            $this->videoFailed( is_string( $data['message'] ?? null ) ? $data['message'] : null );
+            $this->videoFailed( $data['message'] ?? null );
         }
 
-        return FileResponse::fromAsync( $this->poll( $arn ), 10 );
+        return $this->resume( $arn );
+    }
+
+
+    public function resume( string $jobId ) : FileResponse
+    {
+        $jobId = $this->jobId( $jobId );
+
+        return $this->asyncResponse( $this->poll( $jobId ), 10, jobId: $jobId );
     }
 
 
@@ -91,8 +100,7 @@ class Bedrock extends Base implements Describe, Imagine
                         'source' => $this->videoSource( $video, $options ),
                     ],
                 ], [
-                    'text' => 'Summarize the content of the file in a few words in plain text format in the language of ISO code "'
-                        . ( $lang ?? 'en' ) . '".',
+                    'text' => $this->summary( $lang ),
                 ]],
             ]],
         ];
@@ -200,14 +208,21 @@ class Bedrock extends Base implements Describe, Imagine
 
 
     /**
-     * Returns the Nova Reel image format identifier.
+     * Builds a Luma Ray keyframe from an image.
      *
-     * @param Image $image Start frame
-     * @return string Image format identifier
+     * @param Image $image Start or end frame
+     * @return array<string, mixed> Keyframe definition
      */
-    protected function imageFormat( Image $image ) : string
+    protected function keyframe( Image $image ) : array
     {
-        return in_array( $image->mimeType(), ['image/jpeg', 'image/jpg'], true ) ? 'jpeg' : 'png';
+        return [
+            'type' => 'image',
+            'source' => [
+                'type' => 'base64',
+                'media_type' => in_array( $image->mimeType(), ['image/jpeg', 'image/jpg'], true ) ? 'image/jpeg' : 'image/png',
+                'data' => $image->base64(),
+            ],
+        ];
     }
 
 
@@ -221,14 +236,15 @@ class Bedrock extends Base implements Describe, Imagine
     {
         return function( FileResponse $result ) use ( $arn ) : bool {
             $response = $this->client()->get( $this->baseUrl . '/async-invoke/' . rawurlencode( $arn ) );
-            $this->validateVideoResponse( $response );
+            $this->validate( $response );
 
             /** @var array<string, mixed> $data */
             $data = $this->fromJson( $response );
+            $result->withMeta( $data );
             $status = $data['status'] ?? null;
 
             if( $status === 'Failed' ) {
-                $this->videoFailed( is_string( $data['failureMessage'] ?? null ) ? $data['failureMessage'] : null );
+                $this->videoFailed( $data['failureMessage'] ?? null );
             }
 
             if( $status !== 'Completed' ) {
@@ -245,14 +261,14 @@ class Bedrock extends Base implements Describe, Imagine
                 $this->videoFailed();
             }
 
-            $result->add( Video::fromUrl( rtrim( $uri, '/' ) . '/output.mp4', 'video/mp4' ) )->withMeta( $data );
+            $result->addUrl( rtrim( $uri, '/' ) . '/output.mp4', Video::class, 'video/mp4' );
             return true;
         };
     }
 
 
     /**
-     * Builds the Bedrock Nova Reel invocation request.
+     * Builds the Bedrock Luma Ray invocation request.
      *
      * @param string $prompt Video prompt
      * @param array<string, mixed> $media Input media by semantic role
@@ -261,35 +277,27 @@ class Bedrock extends Base implements Describe, Imagine
      */
     protected function request( string $prompt, array $media, array $options ) : array
     {
-        $start = $media['start'] ?? null;
-        $duration = is_int( $options['duration'] ?? null ) ? $options['duration'] : 6;
-        $multi = !( $start instanceof Image ) && $duration >= 12 && $duration <= 120 && $duration % 6 === 0;
-        $params = ['text' => $prompt];
+        $input = ['prompt' => $prompt] + $this->sanitize( $this->allowed( $options, ['aspect_ratio', 'resolution'] ), [
+            'aspect_ratio' => ['1:1', '16:9', '9:16', '4:3', '3:4', '21:9', '9:21'],
+            'resolution' => ['540p', '720p'],
+        ] );
 
-        if( $start instanceof Image ) {
-            $params['images'] = [[
-                'format' => $this->imageFormat( $start ),
-                'source' => ['bytes' => $start->base64()],
-            ]];
+        $input['duration'] = is_int( $options['duration'] ?? null ) && $options['duration'] > 5 ? '9s' : '5s';
+
+        if( is_bool( $options['loop'] ?? null ) ) {
+            $input['loop'] = $options['loop'];
         }
 
-        $config = [
-            'durationSeconds' => $multi ? $duration : 6,
-            'fps' => 24,
-            'dimension' => '1280x720',
-        ];
-
-        if( is_int( $options['seed'] ?? null ) ) {
-            $config['seed'] = $options['seed'];
+        foreach( ['start' => 'frame0', 'end' => 'frame1'] as $role => $frame )
+        {
+            if( ( $image = $media[$role] ?? null ) instanceof Image ) {
+                $input['keyframes'][$frame] = $this->keyframe( $image );
+            }
         }
 
         return [
-            'modelId' => $this->modelName( 'amazon.nova-reel-v1:1' ),
-            'modelInput' => [
-                'taskType' => $multi ? 'MULTI_SHOT_AUTOMATED' : 'TEXT_VIDEO',
-                $multi ? 'multiShotAutomatedParams' : 'textToVideoParams' => $params,
-                'videoGenerationConfig' => $config,
-            ],
+            'modelId' => $this->modelName( 'luma.ray-v2:0' ),
+            'modelInput' => $input,
             'outputDataConfig' => [
                 's3OutputDataConfig' => ['s3Uri' => $this->s3Uri],
             ],

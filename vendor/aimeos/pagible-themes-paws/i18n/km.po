@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: km\n"
+
+#. config.clinic
+#: schema.json
+msgctxt "st"
+msgid "paws::clinic"
+msgstr "គ្លីនិកសត្វ"
+
+#. config.clinic.name
+#: schema.json
+msgctxt "fh"
+msgid "Name of the veterinary clinic"
+msgstr "ឈ្មោះគ្លីនិកពេទ្យសត្វ"
+
+#. config.clinic.business-type
+#: schema.json
+msgctxt "fn"
+msgid "Clinic type"
+msgstr "ប្រភេទគ្លីនិក"
+
+#. config.clinic.business-type
+#: schema.json
+msgctxt "op"
+msgid "Veterinary clinic"
+msgstr "គ្លីនិកពេទ្យសត្វ"
+
+#. config.clinic.business-type
+#: schema.json
+msgctxt "op"
+msgid "Animal emergency hospital"
+msgstr "មន្ទីរពេទ្យសត្វសង្គ្រោះបន្ទាន់"
+
+#. config.clinic.business-type
+#: schema.json
+msgctxt "op"
+msgid "Animal shelter"
+msgstr "ជម្រកសត្វ"
+
+#. config.clinic.business-type
+#: schema.json
+msgctxt "op"
+msgid "Other pet service"
+msgstr "សេវាសត្វចិញ្ចឹមផ្សេងទៀត"
+
+#. config.clinic.email
+#: schema.json
+msgctxt "fh"
+msgid "Email address for appointment requests"
+msgstr "អាសយដ្ឋានអ៊ីមែលសម្រាប់សំណើណាត់ជួប"
+
+#. config.clinic.booking
+#: schema.json
+msgctxt "fh"
+msgid "Link to the appointment page or online booking, shown as a button in the header"
+msgstr "តំណទៅទំព័រណាត់ជួប ឬការកក់អនឡាញ ដែលបង្ហាញជាប៊ូតុងនៅក្បាលទំព័រ"
+
+#. config.clinic.languages
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of the languages spoken in the clinic, e.g. English, German, French"
+msgstr "បញ្ជីភាសាដែលនិយាយនៅគ្លីនិក ដោយបំបែកដោយសញ្ញាក្បៀស ឧ. English, German, French"
+
+#. config.clinic.species
+#: schema.json
+msgctxt "fn"
+msgid "Animals treated"
+msgstr "សត្វដែលព្យាបាល"
+
+#. config.clinic.species
+#: schema.json
+msgctxt "fh"
+msgid "Comma separated list of the animals treated, e.g. Dogs, Cats, Rabbits"
+msgstr "បញ្ជីសត្វដែលព្យាបាល ដោយបំបែកដោយសញ្ញាក្បៀស ឧ. ឆ្កែ ឆ្មា ទន្សាយ"
+
+#. config.clinic.new-clients
+#: schema.json
+msgctxt "fn"
+msgid "New clients"
+msgstr "អតិថិជនថ្មី"
+
+#. config.clinic.new-clients
+#: schema.json
+msgctxt "fh"
+msgid "Tell search engines that the clinic welcomes new clients"
+msgstr "ប្រាប់ម៉ាស៊ីនស្វែងរកថាគ្លីនិកស្វាគមន៍អតិថិជនថ្មី"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "paws::theme"
+msgstr "រចនាប័ទ្ម"

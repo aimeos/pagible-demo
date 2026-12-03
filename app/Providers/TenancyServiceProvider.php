@@ -52,19 +52,11 @@ class TenancyServiceProvider extends ServiceProvider
             Events\InitializingTenancy::class => [],
             Events\TenancyInitialized::class => [
                 Listeners\BootstrapTenancy::class,
-                function (Events\TenancyInitialized $event): void {
-                    CmsTenancy::stancl();
-                    app()->forgetInstance(CmsTenancy::class);
-                },
             ],
 
             Events\EndingTenancy::class => [],
             Events\TenancyEnded::class => [
                 Listeners\RevertToCentralContext::class,
-                function (Events\TenancyEnded $event): void {
-                    CmsTenancy::$callback = null;
-                    app()->forgetInstance(CmsTenancy::class);
-                },
             ],
 
             Events\BootstrappingTenancy::class => [],
@@ -89,6 +81,8 @@ class TenancyServiceProvider extends ServiceProvider
 
     public function boot()
     {
+        CmsTenancy::stancl();
+
         $this->bootEvents();
         $this->mapRoutes();
 

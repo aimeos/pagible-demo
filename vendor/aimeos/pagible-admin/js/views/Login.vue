@@ -3,14 +3,21 @@
 <script>
 import router from '../routes'
 import { urllogin } from '../config'
-import { useUserStore, useMessageStore } from '../stores'
-import { browser, loginUrl } from '../utils'
-import { mdiEyeOff, mdiEye, mdiAlertOctagon } from '@mdi/js'
+import { connectionError, loginError, unreachable } from '../graphql'
+import { useMessageStore, useSessionStore, useUserStore } from '../stores'
+import { loginUrl } from '../urls'
+import { browser } from '../utils'
+import { mdiAlertOctagon } from '@mdi/js'
+import PasswordField from '../components/PasswordField.vue'
 
 // Stops redirecting to the single sign-on page if it didn't sign in the user within that time
 const SSO_RETRY = 60000
 
 export default {
+  components: {
+    PasswordField
+  },
+
   props: {
     // Login page of the application if users don't sign in with a password (cms.admin.login)
     urllogin: { type: String, default: urllogin }
@@ -22,23 +29,27 @@ export default {
       password: ''
     },
     autofilled: false,
-    form: null,
     error: null,
     loading: false,
-    login: false,
-    show: false
+    login: false
   }),
 
   setup() {
     const messages = useMessageStore()
+    const session = useSessionStore()
     const user = useUserStore()
 
-    return { user, messages, mdiEyeOff, mdiEye, mdiAlertOctagon }
+    return { session, user, messages, mdiAlertOctagon }
   },
 
-  watch: {
-    'creds.email': function () { this.$refs.form?.validate() },
-    'creds.password': function () { this.$refs.form?.validate() }
+  computed: {
+    // enables the login button without validating the fields on every keystroke
+    valid() {
+      return [
+        ...this.emailRules.map((rule) => rule(this.creds.email)),
+        ...this.passwordRules.map((rule) => rule(this.creds.password))
+      ].every((result) => result === true)
+    }
   },
 
   mounted() {
@@ -46,6 +57,8 @@ export default {
   },
 
   beforeUnmount() {
+    // the session check may finish after the view has been left
+    this.destroyed = true
     this.$el.removeEventListener('animationstart', this.detectAutofill)
   },
 
@@ -62,17 +75,35 @@ export default {
     this.creds.email = config.email ?? ''
     this.creds.password = config.password ?? ''
 
-    this.user
+    this.session
       .isAuthenticated()
+      .catch((error) => {
+        // server errors are shown when signing in, being offline is reported right away
+        if (unreachable(error)) {
+          this.error = connectionError()
+          return null
+        }
+        return false
+      })
       .then((result) => {
-        if (!result) {
-          throw result
+        if (this.destroyed) {
+          return
         }
 
-        router.replace(this.next())
-      })
-      .catch((err) => {
-        if (this.urllogin) {
+        if (result) {
+          const url = this.next()
+
+          if (url) {
+            return router.replace(url)
+          }
+
+          // signed in without any permitted view, single sign-on wouldn't change that
+          this.login = true
+          return
+        }
+
+        // the single sign-on page can't be reached while offline either
+        if (this.urllogin && result !== null) {
           return this.sso(true)
         }
 
@@ -88,6 +119,10 @@ export default {
     },
 
     cmslogin() {
+      if (this.loading) {
+        return false
+      }
+
       if (this.autofilled) {
         this.$el.querySelectorAll('input').forEach((input) => {
           if (input.matches('[autocomplete="username"]')) {
@@ -106,17 +141,23 @@ export default {
       this.error = null
       this.loading = true
 
-      this.user
+      this.session
         .login(this.creds.email, this.creds.password)
         .then((user) => {
           if (Object.values(user.permission || {}).some((perm) => perm === true)) {
-            router.replace(this.next())
+            const url = this.next()
+
+            if (url) {
+              router.replace(url)
+            }
           } else {
+            // don't keep a session without CMS access
+            this.session.logout().catch(() => {})
             this.error = this.$gettext('Not a CMS editor')
           }
         })
         .catch((error) => {
-          this.error = error.message
+          this.error = loginError(error)
         })
         .finally(() => {
           this.loading = false
@@ -156,26 +197,23 @@ export default {
         // storage not available, e.g. in private mode
       }
 
-      const back = new URL(router.resolve(this.user.intended() || '/').href, window.location.origin)
+      const back = new URL(router.resolve(this.session.intended() || '/').href, window.location.origin)
       browser.assign(loginUrl(this.urllogin, back.href))
     },
 
     next() {
       const url =
-        this.user.intended() ||
+        this.session.intended() ||
         router.getRoutes().find((route) => {
-          return this.user.can(route.name)
+          // navigation panels without route parameters, checked like in the route guard
+          return route.meta.nav && this.user.can(route.meta.permission || route.name)
         })?.path
 
       if (!url) {
         this.messages.add(this.$gettext('Access denied'), 'error')
       }
 
-      return url || '/'
-    },
-
-    toggleShow() {
-      this.show = !this.show
+      return url || null
     }
   }
 }
@@ -183,10 +221,8 @@ export default {
 
 <template>
   <v-form
-    ref="form"
     class="login"
     :class="{ show: login }"
-    v-model="form"
     @submit.prevent="urllogin ? sso() : cmslogin()"
   >
     <v-card :loading="loading" :elevation="2" :class="{ error: error }">
@@ -203,32 +239,18 @@ export default {
             validate-on="blur"
             autofocus
           />
-          <v-text-field
+          <PasswordField
             v-model="creds.password"
-            :type="show ? `text` : `password`"
-            :label="$gettext('Password')"
             :rules="passwordRules"
             :placeholder="autofilled ? '********' : undefined"
             :persistent-placeholder="autofilled"
-            autocomplete="current-password"
-            variant="underlined"
-          >
-            <template v-slot:append-inner>
-              <v-btn
-                @click="toggleShow"
-                :aria-label="show ? $gettext('Hide password') : $gettext('Show password')"
-                :icon="show ? mdiEyeOff : mdiEye"
-                density="compact"
-                variant="text"
-              />
-            </template>
-          </v-text-field>
+          />
         </template>
         <v-alert v-show="error" color="surface" border="start" border-color="error">
           <template v-slot:prepend>
             <v-icon color="error" :icon="mdiAlertOctagon" />
           </template>
-          {{ $gettext('Error') + ': ' + error }}
+          {{ $gettext('Error: %{msg}', { msg: error ?? '' }) }}
         </v-alert>
       </v-card-text>
 
@@ -236,7 +258,7 @@ export default {
         <v-btn v-if="urllogin" type="submit" variant="tonal">
           {{ $gettext('Sign in') }}
         </v-btn>
-        <v-btn v-else type="submit" variant="tonal" :disabled="form != true && !autofilled">
+        <v-btn v-else type="submit" variant="tonal" :disabled="!valid && !autofilled" :loading="loading">
           {{ $gettext('Login') }}
         </v-btn>
       </v-card-actions>
@@ -245,6 +267,7 @@ export default {
 </template>
 
 <style>
+/* unscoped: detectAutofill() checks the unhashed "autofill-detect" keyframe name and most rules style Vuetify internals */
 .login {
   display: flex;
   align-items: center;
@@ -303,7 +326,8 @@ export default {
 /*
  * WCAG 2.2 AAA (7:1) for text on the colored card: the light card uses the darker primary
  * shade with its foreground color, labels and input text are fully opaque and the error
- * color of the fields is the foreground color of the card as no theme color contrasts enough
+ * color of the fields is the foreground color of the card as no theme color contrasts enough.
+ * It's also set on .v-field because Vuetify adds the theme class there too, resetting the color
  */
 .login .v-card.v-theme--light {
   background: rgb(var(--v-theme-primary-darken-1, var(--v-theme-primary)));
@@ -315,11 +339,13 @@ export default {
   opacity: 1;
 }
 
-.login .v-card.v-theme--light .v-input {
+.login .v-card.v-theme--light .v-input,
+.login .v-card.v-theme--light .v-field {
   --v-theme-error: var(--v-theme-on-primary-darken-1, var(--v-theme-on-primary));
 }
 
-.login .v-card.v-theme--dark .v-input {
+.login .v-card.v-theme--dark .v-input,
+.login .v-card.v-theme--dark .v-field {
   --v-theme-error: var(--v-theme-on-primary);
 }
 

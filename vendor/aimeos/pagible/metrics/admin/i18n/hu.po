@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Megtekintések és látogatások"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Megtekintések"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Látogatások"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konverziók"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Látogatások időtartama (percben)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Időtartam"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google-keresés: megjelenések és kattintások"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Megjelenések"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Kattintások"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google-keresés: átkattintási arány"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Százalékos arány"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Oldalmegtekintések"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Oldallátogatások"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Látogatás időtartama (perc)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google-megjelenések"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google-kattintások"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google átkattintási arány"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Körülfordulási idő"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Idő az első bájtig"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "First Contentful Paint"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Largest Contentful Paint"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaction to Next Paint"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Halmozott elrendezésváltás"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Hiba a statisztikák lekérésekor"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Oldalmérőszámok"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Napok"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Heti betekintés"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Hivatkozó források"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Országok"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Oldalsebesség"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google-keresés: lekérdezések"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Százalék"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Mérőszámok"

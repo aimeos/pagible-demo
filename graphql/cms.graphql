@@ -34,6 +34,9 @@ type CmsUser {
     "CMS named roles assigned to the user"
     roles: [String!]! @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@roles")
 
+    "Languages the user may write, NULL if unrestricted"
+    langs: [String!] @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@langs")
+
     "CMS user preferences"
     settings: JSON @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@settings")
 }
@@ -55,6 +58,11 @@ type CmsUserData {
     permissions: [String!]!
       @cmsPermission(action: "user:permission")
       @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@assigned")
+
+    "Languages the user may write, NULL if unrestricted"
+    langs: [String!]
+      @cmsPermission(action: "user:permission")
+      @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@langs")
 }
 
 "Available CMS roles and permissions"
@@ -91,14 +99,22 @@ extend type Query {
     @throttle(name: "cms-graphql")
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@catalog")
 
-  "Get page by ID"
-  page(id: ID! @eq): Page
+  "Get page by ID in the given language or in its source language if no language is passed"
+  page(id: ID!, lang: String @rules(apply: ["nullable", "cms_lang"]), trashed: Trashed): Page
     @guard @cmsPermission(action: "page:view") @throttle(name: "cms-graphql")
-    @softDeletes
-    @find
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Query@page")
 
-  "Get the available pages"
-  pages(filter: PageFilter, sort: _ @orderBy(columns: ["id", "latest_id", "name", "title", "editor", "_lft"]), publish: Publish, trashed: Trashed): [Page!]
+  "Get the number of pages in each translation state of the languages, all configured languages if omitted"
+  pageTranslationStates(
+    langs: [String!] @rules(apply: ["cms_lang"]) @rulesForArray(apply: ["max:100"])
+    "Counts up to a minute old are acceptable, e.g. for frequent refreshes"
+    cached: Boolean = false
+  ): [PageTranslations!]!
+    @guard @cmsPermission(action: "page:view") @throttle(name: "cms-graphql")
+    @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Query@translationStates")
+
+  "Get the available pages, with 'lang' each page in that language or in its source language if it has no variant in that language. With 'lang' and filters for language specific fields, 'publish' or a search term, 'total' and 'lastPage' only include the next page"
+  pages(filter: PageFilter, sort: _ @orderBy(columns: ["id", "latest_id", "name", "title", "editor", "_lft"]), publish: Publish, trashed: Trashed, lang: String @rules(apply: ["nullable", "string", "cms_lang"])): [Page!]
     @paginate(resolver: "\\Aimeos\\Cms\\GraphQL\\Query@pages", defaultCount: 100)
     @guard @cmsPermission(action: "page:view") @throttle(name: "cms-graphql")
 
@@ -157,8 +173,8 @@ extend type Mutation {
     @throttle(name: "cms-graphql")
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@setAccess")
 
-  "Replace raw CMS roles and permissions assigned to a user (super-admin capability)"
-  setUserPermissions(id: ID!, permissions: [String!]! @rulesForArray(apply: ["max:250"])): [String!]!
+  "Replace raw CMS roles and permissions assigned to a user (super-admin capability); 'langs' replaces the writable languages if passed (requires an unrestricted user), NULL for unrestricted"
+  setUserPermissions(id: ID!, permissions: [String!]! @rulesForArray(apply: ["max:250"]), langs: [String!] @rulesForArray(apply: ["nullable", "max:100"])): [String!]!
     @guard @cmsPermission(action: "user:permission")
     @throttle(name: "cms-graphql")
     @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\UserResolver@setPermissions")
@@ -167,40 +183,64 @@ extend type Mutation {
   clearCache(ids: [ID!]! @rulesForArray(apply: ["max:1000"])): Int!
     @guard @cmsPermission(action: "cache:clear") @throttle(name: "cms-graphql")
 
-  "Add a new page below the page referenced by 'parent' and before the page referenced by 'ref' (or append if NULL)"
+  "Add a new page below the page referenced by 'parent' and before the page referenced by 'ref' (or append if NULL); 'lang' of the input is the source language and defaults to the application locale"
   addPage(input: PageInput!, parent: ID, ref: ID): Page
     @guard @cmsPermission(action: "page:add") @throttle(name: "cms-graphql")
+
+  "Add a language variant to the page as untranslated copy of the latest source draft"
+  addPageVariant(id: ID!, lang: String! @rules(apply: ["required", "cms_lang"])): Page
+    @guard @cmsPermission(action: "variant:add") @throttle(name: "cms-graphql")
+
+  "Mark the page variants in the language as up to date with their source without changing their content"
+  ignoreChanges(id: [ID!]! @rulesForArray(apply: ["max:1000"]), lang: String! @rules(apply: ["required", "cms_lang"])): [Page!]!
+    @guard @cmsPermission(action: "page:save") @throttle(name: "cms-graphql")
+
+  "Copy the page and its sub-pages with all language variants below the page referenced by 'parent' and before the page referenced by 'ref' (or append if NULL)"
+  copyPage(id: ID!, parent: ID, ref: ID): Page
+    @guard @cmsPermission(action: "page:add") @throttle(name: "cms-copy")
 
   "Move the page below the page referenced by 'parent' and before the page referenced by 'ref' (or append if NULL)"
   movePage(id: ID!, parent: ID, ref: ID): Page
     @guard @cmsPermission(action: "page:move") @throttle(name: "cms-graphql")
 
-  "Update the values of an existing page"
-  savePage(id: ID!, input: PageInput!, latestId: ID): Page
+  "Update the values of an existing page in the given language or in its source language if no language is passed"
+  savePage(id: ID!, input: PageInput!, latestId: ID, lang: String @rules(apply: ["nullable", "cms_lang"]), restore: Boolean): Page
     @guard @cmsPermission(action: "page:save") @throttle(name: "cms-graphql")
 
   "Immediately replace the frontend access rules for pages; NULL makes them public and an empty list requires authentication"
   setPageAccess(id: [ID!]! @rulesForArray(apply: ["max:1000"]), access: [String!] @rulesForArray(apply: ["nullable", "max:250"]), descendants: Boolean = false): Int!
     @guard @cmsPermission(action: "page:access") @throttle(name: "cms-graphql")
 
-  "Apply the same values to several existing pages at once, optionally including all sub-pages; returns the ids saved"
-  bulkPage(id: [ID!]! @rulesForArray(apply: ["max:1000"]), input: PageInput!, descendants: Boolean = false): BulkResult!
+  "Apply the same values to several existing pages at once, optionally including all sub-pages; with 'lang' to their variants in that language, otherwise to their source variants; returns the ids saved"
+  bulkPage(id: [ID!]! @rulesForArray(apply: ["max:1000"]), input: PageInput!, descendants: Boolean = false, lang: String @rules(apply: ["nullable", "string", "cms_lang"])): BulkResult!
     @guard @cmsPermission(action: "page:save") @throttle(name: "cms-graphql")
 
-  "Delete an existing page"
+  "Delete existing pages in all languages"
   dropPage(id: [ID!]! @rulesForArray(apply: ["max:1000"])): [Page]!
     @guard @cmsPermission(action: "page:drop") @throttle(name: "cms-graphql")
 
-  "Restore an existing page"
+  "Delete the variants of existing pages in the given language"
+  dropPageVariant(id: [ID!]! @rulesForArray(apply: ["max:1000"]), lang: String! @rules(apply: ["required", "cms_lang"])): [Page]!
+    @guard @cmsPermission(action: "variant:drop") @throttle(name: "cms-graphql")
+
+  "Restore existing pages in all languages"
   keepPage(id: [ID!]! @rulesForArray(apply: ["max:1000"])): [Page]!
     @guard @cmsPermission(action: "page:keep") @throttle(name: "cms-graphql")
 
-  "Purge an existing page"
+  "Restore the variants of existing pages in the given language"
+  keepPageVariant(id: [ID!]! @rulesForArray(apply: ["max:1000"]), lang: String! @rules(apply: ["required", "cms_lang"])): [Page]!
+    @guard @cmsPermission(action: "variant:keep") @throttle(name: "cms-graphql")
+
+  "Purge existing pages in all languages"
   purgePage(id: [ID!]! @rulesForArray(apply: ["max:1000"])): [Page]!
     @guard @cmsPermission(action: "page:purge") @throttle(name: "cms-graphql")
 
-  "Publish page data"
-  pubPage(id: [ID!]! @rulesForArray(apply: ["max:1000"]), at: DateTime): [Page]!
+  "Purge the variants of existing pages in the given language"
+  purgePageVariant(id: [ID!]! @rulesForArray(apply: ["max:1000"]), lang: String! @rules(apply: ["required", "cms_lang"])): [Page]!
+    @guard @cmsPermission(action: "variant:purge") @throttle(name: "cms-graphql")
+
+  "Publish page data in the given language or in the source language if no language is passed"
+  pubPage(id: [ID!]! @rulesForArray(apply: ["max:1000"]), at: DateTime, lang: String @rules(apply: ["nullable", "string", "cms_lang"])): [Page]!
     @guard @cmsPermission(action: "page:publish") @throttle(name: "cms-graphql")
 
 
@@ -241,7 +281,7 @@ extend type Mutation {
   relocateFile(id: [ID!]! @rulesForArray(apply: ["max:100"]), disk: FileDisk!): [File!]!
     @guard @cmsPermission(action: "file:relocate") @throttle(name: "cms-graphql")
 
-  "Update an existing file"
+  "Update an existing file, an uploaded file replaces its content"
   saveFile(id: ID!, input: FileInput!, file: Upload, preview: RemoveableUpload, latestId: ID): File
     @guard @cmsPermission(action: "file:save") @throttle(name: "cms-graphql")
 
@@ -264,9 +304,6 @@ extend type Mutation {
   "Publish file data"
   pubFile(id: [ID!]! @rulesForArray(apply: ["max:1000"]), at: DateTime): [File]!
     @guard @cmsPermission(action: "file:publish") @throttle(name: "cms-graphql")
-
-  "Get page metrics for the last X days"
-  metrics(url: String!, days: Int, lang: String): Stats @guard @cmsPermission(action: "page:metrics") @throttle(name: "cms-graphql")
 }
 
 type BulkResult {
@@ -281,72 +318,6 @@ type BulkResult {
 
   "Number of attempted items that could not be saved"
   failed: Int!
-}
-
-type Stats {
-  "List of errors occurred"
-  errors: [String!]
-
-  "Number of page views by day"
-  views: [StatsNumber!]
-
-  "Number of page visits by day"
-  visits: [StatsNumber!]
-
-  "Number of conversions on page by day"
-  conversions: [StatsNumber!]
-
-  "Average page visit duration in seconds by day"
-  durations: [StatsNumber!]
-
-  "Number of page visits by countries"
-  countries: [StatsNumber!]
-
-  "Number of page visits by referring website"
-  referrers: [StatsNumber!]
-
-  "Page Speed related values for the page"
-  pagespeed: [StatsNumber!]
-
-  "Number of Google search impressions"
-  impressions: [StatsNumber!]
-
-  "Number of Google search clicks"
-  clicks: [StatsNumber!]
-
-  "Google search click through rate by day"
-  ctrs: [StatsNumber!]
-
-  "List of search queries"
-  queries: [StatsQuery!]
-}
-
-type StatsNumber {
-  "Date in ISO format (YYYY-MM-DD) or string"
-  key: String!
-
-  "Number of page views or visits"
-  value: Float
-
-  "List of individual rows"
-  rows: [StatsNumber!]
-}
-
-type StatsQuery {
-  "Query string"
-  key: String!
-
-  "Number of page impressions in Google Search results"
-  impressions: Int
-
-  "Number of page clicks in  Google Search results"
-  clicks: Int
-
-  "Click through rate in  Google Search (between 0 and 1)"
-  ctr: Float
-
-  "Position in Google Search results"
-  position: Float
 }
 
 type Page {
@@ -364,14 +335,24 @@ type Page {
     @withCount(relation: "access")
     @method(name: "restricted")
 
-  "Translation ID of all pages with the same content in different languages"
-  related_id: ID
 
   "ID of the parent page or NULL if it's a root page"
   parent_id: ID
 
-  "ISO language code, e.g. 'en', 'en-GB' or empty for default language"
+  "ISO language code of the page variant, e.g. 'en', 'en-GB' or 'zh-Hant'"
   lang: String!
+
+  "ISO language code of the source variant the other variants are translated from"
+  source: String!
+
+  "Whether the source changed since the variant was last updated"
+  stale: Boolean!
+
+  "Date/time value when the page variant was deleted or NULL if it's available"
+  variant_deleted_at: String
+
+  "Language variants of the page and missing languages from the configured locales, only the given language if 'lang' is passed"
+  variants(lang: String @rules(apply: ["nullable", "string", "cms_lang"])): [PageLanguage!]! @field(resolver: "\\Aimeos\\Cms\\GraphQL\\Resolvers\\VariantResolver")
 
   "Unique URL segment of the page"
   path: String
@@ -452,12 +433,45 @@ type Page {
   changed: JSON
 }
 
+"Number of pages in each translation state of a language"
+type PageTranslations {
+  "Language code"
+  lang: String!
+
+  "Variants which need an update because their source changed"
+  stale: Int!
+
+  "Pages without a variant in the language"
+  missing: Int!
+
+  "Variants whose latest draft was made by AI and isn't reviewed yet"
+  ai: Int!
+}
+
+type PageLanguage {
+  "Unique ID of the page variant or NULL if the language is missing"
+  id: ID
+
+  "ISO language code of the variant"
+  lang: String!
+
+  "Whether the variant is the source variant of the page"
+  source: Boolean!
+
+  "State of the variant: current, stale, trashed or missing"
+  state: String!
+
+  "Whether the latest version of the variant is published"
+  published: Boolean!
+}
+
 input PageFilter {
   "Unique page IDs"
   id: [ID!] @rulesForArray(apply: ["nullable", "max:1000"])
 
-  "Translation ID of all pages with the same content in different languages"
-  related_id: ID
+  "Translation state in the language passed by 'lang': 'stale' (needs update), 'missing' (no variant) or 'ai' (latest draft made by AI)"
+  translation: String @rules(apply: ["nullable", "in:stale,missing,ai"])
+
 
   "ID of the parent page or NULL if it's a root page"
   parent_id: ID
@@ -512,11 +526,12 @@ input PageFilter {
 }
 
 input PageInput {
-  "Translation ID of all pages with the same content in different languages"
-  related_id: ID
 
-  "ISO language code, e.g. 'en', 'en-GB' or empty for default language"
+  "ISO language code, e.g. 'en', 'en-GB' or 'zh-Hant'"
   lang: String
+
+  "ISO language code of the variant that becomes the source variant of the page"
+  source: String
 
   "Unique URL segment of the page"
   path: String

@@ -2,27 +2,31 @@
 
 namespace Aimeos\Cms;
 
-use Aimeos\Cms\Events\Added;
+use Aimeos\Cms\Events\Channel;
 use Aimeos\Cms\Events\Bulk;
-use Aimeos\Cms\Events\Dropped;
-use Aimeos\Cms\Events\Moved;
-use Aimeos\Cms\Events\Published;
-use Aimeos\Cms\Events\Purged;
-use Aimeos\Cms\Events\Restored;
-use Aimeos\Cms\Events\Saved;
-use Aimeos\Cms\Listeners\BulkListener;
-use Aimeos\Cms\Listeners\ContentListener;
-use Aimeos\Cms\Models\Version;
-use Illuminate\Cache\RateLimiting\Limit;
+use Aimeos\Cms\Events\PermissionChanged;
+use Aimeos\Cms\Listeners\LogListener;
+use Aimeos\Cms\Models\Element;
+use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageVariant;
+use Aimeos\Cms\Query\SearchQuery;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Broadcast;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider as Provider;
+use Aimeos\Cms\Commands\InstallCore;
+use Aimeos\Cms\Commands\Previews;
+use Aimeos\Cms\Commands\Publish;
+use Aimeos\Cms\Commands\User;
+use Aimeos\Cms\Contracts\SearchesFields;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
+use Laravel\Scout\Builder;
 
 class CoreServiceProvider extends Provider
 {
-    protected bool $defer = false;
-
     public function boot(): void
     {
         $basedir = dirname( __DIR__ );
@@ -33,14 +37,23 @@ class CoreServiceProvider extends Provider
             $basedir . '/config/cms.php' => config_path( 'cms.php' ),
         ], 'cms-config' );
 
+        // valid language codes and the ones from "cms.locales" (or any valid one if none are configured)
+        Validator::extend( 'cms_lang', fn( $attribute, $value ) => is_string( $value ) && Utils::isValidLang( $value ),
+            'The :attribute must be a valid language code.' );
+        Validator::extend( 'cms_locale', fn( $attribute, $value ) => is_string( $value ) && Utils::isLocale( $value ),
+            'The :attribute must be a configured language.' );
+
         Watch::registerChannel();
         $this->broadcast();
         $this->watch();
-        $this->flush();
-        $this->rateLimiter();
+        Utils::limit( 'cms-asset', 300 );
+        Utils::limit( 'cms-broadcast', 120 );
+        // copies of whole subtrees are expensive, shared by the GraphQL API and MCP
+        Utils::limit( 'cms-copy', 10 );
         $this->userCasts();
         $this->schedule();
         $this->console();
+        $this->gate();
         $this->scout();
     }
 
@@ -49,31 +62,16 @@ class CoreServiceProvider extends Provider
         $cfgdir = dirname( __DIR__ ) . '/config';
         $this->mergeConfigFrom( $cfgdir . '/cms.php', 'cms' );
 
-        $this->app->scoped( \Aimeos\Cms\Tenancy::class, function() {
-            $callback = \Aimeos\Cms\Tenancy::$callback;
-            return new \Aimeos\Cms\Tenancy( $callback ? $callback() : '' );
-        } );
+        $this->app->scoped( Tenancy::class, fn() => new Tenancy( ( $tenant = Hooks::get()->tenant ) ? $tenant() : '' ) );
 
-        $this->app->scoped( \Aimeos\Cms\Access::class );
-    }
+        $this->app->scoped( Access::class );
 
-
-    /**
-     * Flushes Permission state after each queued job and each Octane request,
-     * so long-running workers never honor stale in-memory permission caches.
-     */
-    protected function flush() : void
-    {
-        \Illuminate\Support\Facades\Queue::after( fn() => \Aimeos\Cms\Permission::flush() );
-        \Illuminate\Support\Facades\Queue::failing( fn() => \Aimeos\Cms\Permission::flush() );
-
-        if( class_exists( \Laravel\Octane\Events\RequestTerminated::class ) ) {
-            \Illuminate\Support\Facades\Event::listen(
-                \Laravel\Octane\Events\RequestTerminated::class,
-                fn() => \Aimeos\Cms\Permission::flush(),
-            );
+        // instances behind the facades in Aimeos\Cms\Facades, applications can bind their own subclasses
+        foreach( [Resource\Pages::class, Resource\Elements::class, Resource\Files::class, Resource\Variants::class] as $class ) {
+            $this->app->singletonIf( $class );
         }
     }
+
 
     protected function broadcast() : void
     {
@@ -81,17 +79,17 @@ class CoreServiceProvider extends Provider
             return;
         }
 
-        Broadcast::routes( ['middleware' => config( 'cms.broadcast-middleware', ['web', 'auth'] )] );
+        Broadcast::routes( ['middleware' => config( 'cms.broadcast-middleware' )] );
 
         foreach( ['page', 'element', 'file'] as $type )
         {
             // Single-tenant only: the tenant-less channel is authorized solely when no tenancy is
-            // configured at all. Requiring Tenancy::$callback === null fails closed - in a
+            // configured at all. Requiring !Tenancy::configured() fails closed - in a
             // multi-tenant deployment whose /broadcasting/auth route lacks the tenancy-init
             // middleware, Tenancy::value() would be '' and would otherwise open this channel to
             // every tenant.
             Broadcast::channel( Channel::type( '', $type ), fn( $user ) =>
-                Tenancy::value() === '' && Tenancy::$callback === null && Permission::can( "{$type}:view", $user )
+                Tenancy::value() === '' && !Tenancy::configured() && Permission::can( "{$type}:view", $user )
             );
 
             // Multi-tenant: the channel's tenant segment must match the request's tenant; the
@@ -104,34 +102,21 @@ class CoreServiceProvider extends Provider
 
 
     /**
-     * Subscribes the content audit listener to the per-action events when watch logging is enabled.
+     * Subscribes the log listener to the per-action content events when watch logging is enabled.
      *
      * Gated on "cms.watch.channel" so nothing listens when logging is off, which keeps
      * Broadcasts::announce() short-circuiting (no event built, no latest version loaded).
      */
     protected function watch() : void
     {
-        $listener = ContentListener::class;
-
-        Watch::listen( [
-            Added::class => $listener,
-            Saved::class => $listener,
-            Published::class => $listener,
-            Dropped::class => $listener,
-            Restored::class => $listener,
-            Purged::class => $listener,
-            Moved::class => $listener,
-            Bulk::class => BulkListener::class,
-        ] );
+        $actions = array_filter( Action::cases(), fn( Action $action ) => $action->single() );
+        Watch::listen( [...array_map( fn( Action $action ) => $action->event(), $actions ), Bulk::class] );
 
         // Permission grants are security-relevant and must always be audited, so this
         // listener is registered unconditionally — NOT through the watch-channel-gated
-        // Watch::listen() above. The listener itself falls back to the default log
-        // channel when no cms.watch.channel is configured.
-        \Illuminate\Support\Facades\Event::listen(
-            \Aimeos\Cms\Events\PermissionChanged::class,
-            [\Aimeos\Cms\Listeners\PermissionLogListener::class, 'handle'],
-        );
+        // Watch::listen() above. Warnings fall back to the default log channel when
+        // no cms.watch.channel is configured.
+        Event::listen( PermissionChanged::class, [LogListener::class, 'handle'] );
     }
 
 
@@ -140,27 +125,34 @@ class CoreServiceProvider extends Provider
         if( $this->app->runningInConsole() )
         {
             $this->commands( [
-                \Aimeos\Cms\Commands\BenchmarkCore::class,
-                \Aimeos\Cms\Commands\InstallCore::class,
-                \Aimeos\Cms\Commands\Previews::class,
-                \Aimeos\Cms\Commands\Publish::class,
-                \Aimeos\Cms\Commands\User::class,
+                InstallCore::class,
+                Previews::class,
+                Publish::class,
+                User::class,
             ] );
         }
     }
 
+    protected function gate() : void
+    {
+        // CMS actions like "page:publish" work with can(), @can, authorize() and "can:" middleware,
+        // returning NULL for other abilities keeps the gates and policies of the application
+        Gate::before( function( Authenticatable $user, string $ability ) {
+            return Permission::has( $ability ) ? Permission::can( $ability, $user ) : null;
+        } );
+    }
+
     protected function scout() : void
     {
-        if( !\Laravel\Scout\Builder::hasMacro( 'searchFields' ) )
+        if( !Builder::hasMacro( 'searchFields' ) )
         {
-            \Laravel\Scout\Builder::macro( 'searchFields', function( string ...$fields ) {
+            Builder::macro( 'searchFields', function( string ...$fields ) {
                 match( config( 'scout.driver' ) ) {
-                    'collection' => $this->callback = fn( $query, $builder ) => Scout::collection( $query, $builder, $fields ),
+                    'collection' => $this->callback = fn( $query, $builder ) => SearchQuery::collection( $query, $builder, $fields ),
                     'algolia' => $this->options( ['restrictSearchableAttributes' => $fields] ),
                     'typesense' => $this->options( ['query_by' => implode( ',', $fields )] ),
                     'meilisearch' => $this->options( ['attributesToSearchOn' => $fields] ),
-                    'cms' => $this->where( 'latest', in_array( 'draft', $fields ) ),
-                    default => null,
+                    default => ( $engine = $this->engine() ) instanceof SearchesFields ? $engine->searchFields( $this, $fields ) : null,
                 };
                 return $this;
             } );
@@ -182,6 +174,13 @@ class CoreServiceProvider extends Provider
                 $model->mergeCasts( $casts );
             } );
 
+            // the database default of the uncast "cmslangs" column (unrestricted) for actors created in the same request
+            $userClass::created( function( $model ) {
+                if( !array_key_exists( 'cmslangs', $model->getAttributes() ) ) {
+                    $model->forceFill( ['cmslangs' => null] )->syncOriginalAttribute( 'cmslangs' );
+                }
+            } );
+
             $userClass::saving( function( $model ) use ( $casts ) {
                 $model->mergeCasts( $casts );
 
@@ -198,19 +197,7 @@ class CoreServiceProvider extends Provider
         $this->app->afterResolving( Schedule::class, function( Schedule $schedule ) {
             $schedule->command( 'cms:publish' )->everyThirtyMinutes()
                 ->withoutOverlapping()->onOneServer();
-            $schedule->command( 'model:prune', ['--model' => Version::TYPES] )->daily();
+            $schedule->command( 'model:prune', ['--model' => [Page::class, PageVariant::class, Element::class, File::class]] )->daily();
         } );
-    }
-
-
-    protected function rateLimiter(): void
-    {
-        RateLimiter::for( 'cms-asset', fn( $request ) =>
-            Limit::perMinute( 300 )->by( $request->user()?->getAuthIdentifier() ?: $request->ip() )
-        );
-
-        RateLimiter::for( 'cms-broadcast', fn( $request ) =>
-            Limit::perMinute( 120 )->by( $request->user()?->getAuthIdentifier() ?: $request->ip() )
-        );
     }
 }

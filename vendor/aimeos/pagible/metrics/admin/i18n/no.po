@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: no\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Visninger og besøk"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Visninger"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Besøk"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konverteringer"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Besøkenes varighet (minutter)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Varighet"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google Søk: Eksponeringer og klikk"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Eksponeringer"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klikk"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google Søk: Klikkfrekvens"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Prosentandel"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Sidevisninger"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Besøk på siden"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Varighet av besøket (minutter)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google-eksponeringer"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google-klikk"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Klikkfrekvens på Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Round-trip-tid"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Tid til første byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Første innholdsvisning"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Største innholdsvisning"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaksjon til neste visning"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulativ layoutforskyvning"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Feil ved henting av statistikk"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Sidestatistikk"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dager"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Ukentlig innsikt"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Henvisningskilder"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Land"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Sidehastighet"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google Søk: Søkeord"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Prosent"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Måledata"

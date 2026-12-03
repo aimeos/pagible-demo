@@ -6,7 +6,7 @@ use Aimeos\Prisma\Contracts\Image\Imagine;
 use Aimeos\Prisma\Contracts\Image\Vectorize;
 use Aimeos\Prisma\Exceptions\PrismaException;
 use Aimeos\Prisma\Files\Image;
-use Aimeos\Prisma\Providers\Base;
+use Aimeos\Prisma\Providers\Alibaba as Base;
 use Aimeos\Prisma\Responses\FileResponse;
 use Aimeos\Prisma\Responses\VectorResponse;
 use Psr\Http\Message\ResponseInterface;
@@ -14,18 +14,6 @@ use Psr\Http\Message\ResponseInterface;
 
 class Alibaba extends Base implements Imagine, Vectorize
 {
-    public function __construct( array $config )
-    {
-        if( !isset( $config['api_key'] ) ) {
-            throw new PrismaException( 'No API key' );
-        }
-
-        $this->header( 'Authorization', 'Bearer ' . $this->config( $config, 'api_key' ) );
-        $this->header( 'Content-Type', 'application/json' );
-        $this->baseUrl( $this->config( $config, 'url', 'https://dashscope-intl.aliyuncs.com' ) );
-    }
-
-
     public function imagine( string $prompt, array $images = [], array $options = [] ) : FileResponse
     {
         $model = $this->modelName( 'wan2.7-image-pro' );
@@ -57,7 +45,7 @@ class Alibaba extends Base implements Imagine, Vectorize
         $content = [['text' => $prompt]];
 
         foreach( $images as $image ) {
-            $content[] = ['image' => $image->url() ?: 'data:' . ( $image->mimeType() ?? 'image/png' ) . ';base64,' . $image->base64()];
+            $content[] = ['image' => $image->uri()];
         }
 
         $request = [
@@ -87,7 +75,7 @@ class Alibaba extends Base implements Imagine, Vectorize
         $contents = [];
 
         foreach( $images as $image ) {
-            $contents[] = ['image' => $image->url() ?: 'data:' . ( $image->mimeType() ?? 'image/png' ) . ';base64,' . $image->base64()];
+            $contents[] = ['image' => $image->uri()];
         }
 
         $request = [
@@ -135,7 +123,7 @@ class Alibaba extends Base implements Imagine, Vectorize
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
-        $files = [];
+        $files = $this->fileResponse();
 
         /** @var array<string, mixed> $output */
         $output = $data['output'] ?? [];
@@ -149,33 +137,20 @@ class Alibaba extends Base implements Imagine, Vectorize
             /** @var array<int, array<string, mixed>> $content */
             $content = $message['content'] ?? [];
 
-            $files = array_merge( $files, array_filter(
-                array_map( function( $part ) {
-                    /** @var string $image */
-                    $image = $part['image'] ?? '';
-                    return !empty( $image ) ? Image::fromUrl( $image ) : null;
-                }, $content )
-            ) );
+            foreach( $content as $part )
+            {
+                if( is_string( $part['image'] ?? null ) && $part['image'] !== '' ) {
+                    $files->addUrl( $part['image'], Image::class );
+                }
+            }
         }
 
-        if( empty( $files ) ) {
+        if( $files->empty() ) {
             throw new PrismaException( 'No image data found in response' );
         }
 
         unset( $data['output'] );
 
-        return FileResponse::fromFiles( $files )->withMeta( $data );
-    }
-
-
-    protected function validate( ResponseInterface $response ) : void
-    {
-        if( $response->getStatusCode() === 200 ) {
-            return;
-        }
-
-        $error = $this->fromJson( $response )['message'] ?? $response->getReasonPhrase();
-
-        $this->throw( $response->getStatusCode(), is_string( $error ) ? $error : '' );
+        return $files->withMeta( $data );
     }
 }

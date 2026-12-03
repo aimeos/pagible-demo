@@ -5,16 +5,13 @@ namespace Aimeos\Cms;
 use Aimeos\Cms\Events\CmsContact;
 use Aimeos\Cms\Events\CmsSearch;
 use Aimeos\Cms\Events\PageInvalidated;
-use Aimeos\Cms\Listeners\ContactLogListener;
-use Aimeos\Cms\Listeners\SearchLogListener;
 use Aimeos\Cms\Schema;
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider as Provider;
+use Illuminate\Translation\Translator;
 
 class ThemeServiceProvider extends Provider
 {
@@ -23,13 +20,20 @@ class ThemeServiceProvider extends Provider
         $basedir = dirname( __DIR__ );
 
         $this->loadBladeDirectives();
-        $this->rateLimiter();
+        Utils::limit( 'cms-contact', 2, false );
+        Utils::limit( 'cms-search', 60, false );
+        Utils::limit( 'cms-sitemap', 10, false );
         Schema::source( fn() => Theme::discover() );
         Schema::register( $basedir, 'cms' );
 
         View::addNamespace( 'cms', $basedir . '/views' );
 
+        $this->loadMigrationsFrom( $basedir . '/database/migrations' );
         $this->loadJsonTranslationsFrom( $basedir . '/lang' );
+
+        if( class_exists( Plugin::class ) ) {
+            Plugin::i18n( 'cms', '/vendor/cms/theme/i18n/{locale}.json' );
+        }
 
         $this->publishes( [$basedir . '/public' => public_path( 'vendor/cms/theme' )], 'cms-theme' );
         $this->publishes( [$basedir . '/config/cms/theme.php' => config_path( 'cms/theme.php' )], 'cms-config' );
@@ -53,10 +57,7 @@ class ThemeServiceProvider extends Provider
 
     protected function watch() : void
     {
-        Watch::listen( [
-            CmsSearch::class => SearchLogListener::class,
-            CmsContact::class => ContactLogListener::class,
-        ], 'cms.theme.watch' );
+        Watch::listen( [CmsSearch::class, CmsContact::class], 'cms.theme.watch' );
     }
 
     protected function console() : void
@@ -64,7 +65,7 @@ class ThemeServiceProvider extends Provider
         if( $this->app->runningInConsole() )
         {
             $this->commands( [
-                \Aimeos\Cms\Commands\BenchmarkTheme::class,
+                \Aimeos\Cms\Commands\CheckSchema::class,
                 \Aimeos\Cms\Commands\Demo::class,
                 \Aimeos\Cms\Commands\InstallTheme::class,
             ] );
@@ -74,31 +75,41 @@ class ThemeServiceProvider extends Provider
     public function register()
     {
         $this->mergeConfigFrom( dirname( __DIR__ ) . '/config/cms/theme.php', 'cms.theme' );
-    }
 
-    protected function rateLimiter(): void
-    {
-        RateLimiter::for( 'cms-contact', fn( $request ) =>
-            Limit::perMinute( 2 )->by( $request->ip() )
-        );
-
-        RateLimiter::for( 'cms-search', fn( $request ) =>
-            Limit::perMinute( 60 )->by( $request->ip() )
-        );
-
-        RateLimiter::for( 'cms-sitemap', fn( $request ) =>
-            Limit::perMinute( 10 )->by( $request->ip() )
-        );
+        // Page languages are BCP 47 tags ("pt-BR") but Laravel's plural rules expect "pt_BR"
+        $this->app->extend( 'translator', function( Translator $translator ) {
+            $translator->setSelector( new MessageSelector() );
+            return $translator;
+        } );
     }
 
     protected function loadBladeDirectives(): void
     {
+        Blade::directive( 'element', function( $expression ) {
+            return "<?php echo \\Aimeos\\Cms\\Theme::element( \\Illuminate\\Support\\Arr::except( get_defined_vars(), ['__data', '__path'] ), $expression ); ?>";
+        } );
+
         Blade::directive( 'localDate', function( $expression ) {
+            // Style names and the default use ICU, other formats are Carbon isoFormat() patterns
             return "<?php
                 \$__args = [$expression];
-                echo \\Carbon\\Carbon::parse(\$__args[0] ?? 'now')
-                    ->locale(app()->getLocale())
-                    ->isoFormat(\$__args[1] ?? 'D MMMM');
+
+                try {
+                    \$__date = \\Carbon\\Carbon::parse(\$__args[0] ?? 'now');
+                    \$__locale = app()->getLocale();
+                    \$__styles = ['short' => \\IntlDateFormatter::SHORT, 'medium' => \\IntlDateFormatter::MEDIUM, 'long' => \\IntlDateFormatter::LONG, 'full' => \\IntlDateFormatter::FULL];
+
+                    if( isset(\$__args[1]) && !isset(\$__styles[\$__args[1]]) ) {
+                        // Carbon uses Latin script for Serbian but the theme translations are Cyrillic
+                        echo e(\$__date->locale(strtolower(\$__locale) === 'sr' ? 'sr_Cyrl' : \$__locale)->isoFormat(\$__args[1]));
+                    } else {
+                        echo e((new \\IntlDateFormatter(\$__locale, \$__styles[\$__args[1] ?? ''] ?? \\IntlDateFormatter::NONE, \\IntlDateFormatter::NONE, \$__date->getTimezone(), null,
+                            isset(\$__args[1]) ? null : (new \\IntlDatePatternGenerator(\$__locale))->getBestPattern('dMMMM')))->format(\$__date));
+                    }
+                } catch( \\Carbon\\Exceptions\\InvalidFormatException \$e ) {
+                    // Element data isn't validated against the field type, so show unparsable values as they are
+                    echo e((string) \$__args[0]);
+                }
             ?>";
         } );
 

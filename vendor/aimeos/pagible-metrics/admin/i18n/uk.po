@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Перегляди та відвідування"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Перегляди"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Відвідування"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Конверсії"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Тривалість відвідувань (хвилини)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Тривалість"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Пошук Google: покази та кліки"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Покази"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Кліки"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Пошук Google: показник кліків"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Відсоток"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Перегляди сторінок"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Відвідування сторінок"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Тривалість відвідування (хвилини)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Покази Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Кліки в Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Показник кліків у Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Час приймання-передавання (RTT)"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Час до першого байта"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Перше відображення вмісту"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Відображення найбільшого вмісту"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Взаємодія до наступного відображення"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Сукупне зміщення макета"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Помилка під час отримання статистики"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Метрики сторінки"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Дні"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Щотижневі інсайти"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Джерела переходів"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Країни"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Швидкість сторінки"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Пошук Google: запити"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Відсоток"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Метрики"

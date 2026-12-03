@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "solar::business"
+msgstr "商家"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "solar::theme"
+msgstr "主题"

@@ -4,7 +4,7 @@
         @php($article = $element->data)
         @php($fileId = $article->file?->id ?? collect((array) ($element->files ?? []))->first())
         @if($file = cms(cms($item, 'files'), $fileId))
-            @include('cms::pic', ['file' => $file])
+            <x-cms::image :page="$page" :file="$file" />
         @endif
         <div class="content">
             @if($date ?? true)
@@ -13,7 +13,7 @@
                         <span class="date-day">@localDate($item->created_at, 'D')</span>
                         <span class="date-month">@localDate($item->created_at, 'MMM')</span>
                     @else
-                        @localDate($item->created_at, 'D. MMM. YYYY')
+                        @localDate($item->created_at, 'long')
                     @endif
                 </div>
             @endif

@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: lv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : "
+"2);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Skatījumi un apmeklējumi"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Skatījumi"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Apmeklējumi"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Reklāmguvumi"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Apmeklējuma ilgums (minūtēs)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Ilgums"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google meklēšana: parādījumi un klikšķi"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Parādījumi"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klikšķi"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google meklēšana: vidējais klikšķu skaits"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Procentuālā daļa"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Lapas skatījumi"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Lapas apmeklējumi"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Apmeklējuma ilgums (minūtes)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google parādījumi"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google klikšķi"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google vidējais klikšķu skaits"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Pieprasījuma un atbildes laiks"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Laiks līdz pirmajam baitam"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Pirmā satura atveide"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Lielākā satura atveide"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Mijiedarbība līdz nākamajai atveidei"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulatīvā izkārtojuma maiņa"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Kļūda, iegūstot statistiku"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Lapas metrikas"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dienas"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Iknedēļas ieskats"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Novirzīšanas avoti"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Valstis"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Lapas ātrums"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google meklēšana: vaicājumi"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Procenti"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metrikas"

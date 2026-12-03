@@ -7,73 +7,93 @@
 
 namespace Aimeos\Cms;
 
-use Aimeos\Cms\Events\PageInvalidated;
+use Aimeos\Cms\Translation\Sync;
+use Aimeos\Cms\Exceptions\PermissionException;
+use Aimeos\Cms\Events\Event;
 use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
+use Aimeos\Cms\Query\PageQuery;
 use Aimeos\Cms\Models\Version;
+use Aimeos\Cms\Resource\Support\Langs;
+use Aimeos\Cms\Resource\Support\PageRows;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 
 /**
  * Holds bounded shared state while publishing related CMS models.
+ *
+ * @phpstan-import-type Projection from Event
  */
 final class Publication
 {
+
+    /**
+     * Version columns loaded together with the models.
+     */
+    private const LATEST_COLUMNS = [
+        'id',
+        'tenant_id',
+        'versionable_id',
+        'versionable_type',
+        'published',
+        'publish_at',
+        'lang',
+        'data',
+        'aux',
+        'editor',
+        'created_at',
+    ];
+
     /** @var array<string, Element> */
     private array $elements = [];
 
-    /** @var array<class-string<Base>, array<string, Base>> */
+    /** @var array<class-string<Base>, array<string, Base>> Models by version key, pages per variant */
     private array $models = [];
 
-    /** @var array<class-string<Base>, array<string, array{version_id: string, path?: string, domain?: string}>> */
+    /** @var array<class-string<Base>, array<string, Projection>> */
     private array $projected = [];
 
-    /**
-     * @var array<string, array{
-     *     files: array<string>,
-     *     elements: array<string>,
-     *     active_files: bool|null,
-     *     active_elements: bool|null
-     * }>
-     */
-    private array $refs = [];
+    private PublishReferences $references;
+
+    /** @var array<class-string<Base>, array<string, bool>> Whether the models were new and unused by published content */
+    private array $unreferenced = [];
 
     /** @var array<string, Version> */
     private array $versions = [];
 
-    private int $work = 0;
 
 
     /**
-     * Applies a prepared version and records its publication effects.
+     * Initializes the publication state.
+     */
+    public function __construct()
+    {
+        $this->references = new PublishReferences();
+    }
+
+
+    /**
+     * Prepares and applies a version and records its publication effects.
      */
     public function apply( Base $model, Version $version ) : void
     {
-        if( $version->published ) {
+        // versions inserted as published still need to be applied to their models
+        if( $version->published && !$version->publishing ) {
             return;
         }
 
-        $previous = $model instanceof Page
-            ? [(string) $model->domain, (string) $model->path]
-            : null;
-
-        $model->stage( $version );
-        $model->save();
-
-        if( !$version->published ) {
-            $version->published = true;
-            $version->save();
+        // a failed publication can only roll back the version inserted as published within its transaction
+        if( $version->publishing && !$version->getConnection()->transactionLevel() ) {
+            throw new \LogicException( 'CMS version inserted as published must be published within a transaction.' );
         }
 
-        $this->track( $model, $version );
-
-        if( $previous && $model instanceof Page ) {
-            self::invalidate( $model, ...$previous );
-        }
+        $this->prepare( collect( [$version] ) );
+        $this->applyAll( [[$model, $version]] );
+        $this->publishVersions();
     }
 
 
@@ -83,17 +103,19 @@ final class Publication
     public function flush( ?string $editor = null ) : void
     {
         // Pages show the published content of shared elements and files
-        Resource::invalidateRefs(
-            array_map( strval( ... ), array_keys( $this->models[Element::class] ?? [] ) ),
-            array_map( strval( ... ), array_keys( $this->models[File::class] ?? [] ) ),
-        );
+        Invalidation::refs( $this->referenced( Element::class ), $this->referenced( File::class ) );
 
-        foreach( $this->models as $model => $items ) {
-            Scout::index( $model, array_keys( $items ), collect( array_values( $items ) ) );
-        }
+        // translations whose source changed need an update, new pages have no translations yet
+        $pages = array_diff_key( $this->models[PageView::class] ?? [], array_filter( $this->unreferenced[PageView::class] ?? [] ) );
+        Sync::markStale( PageRows::views( $pages ) );
 
-        foreach( $this->models as $model => $items ) {
-            Base::announceMany( collect( array_values( $items ) ), 'published', $editor ?? '', [
+        foreach( $this->models as $model => $items )
+        {
+            $list = array_values( $items );
+
+            // only the published variants of pages change
+            Scout::index( $model, array_map( fn( Base $item ) => (string) $item->getScoutKey(), $list ), keys: true );
+            Base::announceMany( collect( $list ), Action::Published, $editor ?? '', [
                 'published' => true,
                 'publish_at' => null,
             ], projected: $this->projected[$model] ?? [] );
@@ -102,6 +124,7 @@ final class Publication
         $this->elements = [];
         $this->models = [];
         $this->projected = [];
+        $this->unreferenced = [];
     }
 
 
@@ -117,6 +140,13 @@ final class Publication
         foreach( $publication->projected as $model => $items ) {
             $this->projected[$model] = ( $this->projected[$model] ?? [] ) + $items;
         }
+
+        foreach( $publication->unreferenced as $model => $items )
+        {
+            foreach( $items as $id => $flag ) {
+                $this->unreferenced[$model][$id] = $flag && ( $this->unreferenced[$model][$id] ?? true );
+            }
+        }
     }
 
 
@@ -126,19 +156,18 @@ final class Publication
     public function one( Base $model, Version $version ) : void
     {
         if( !$version->exists
-            || (string) $version->versionable_id !== (string) $model->getKey()
+            || (string) $version->versionable_id !== (string) $model->getVersionKey()
             || (string) $version->versionable_type !== (string) $model->getMorphClass()
         ) {
             throw new \LogicException( 'CMS version does not belong to the model.' );
         }
 
-        if( $version->published ) {
+        if( $version->published && !$version->publishing ) {
             return;
         }
 
-        Utils::storageLock( Tenancy::value(), fn() =>
+        File::locked( fn() =>
             Scout::mute( Version::TYPES, function() use ( $model, $version ) {
-                $this->prepare( collect( [$version] ) );
                 $this->apply( $model, $version );
             } ),
         );
@@ -155,111 +184,74 @@ final class Publication
     public function prepare( Collection $versions, ?Authenticatable $user = null ) : void
     {
         $this->elements = [];
-        $this->refs = [];
 
-        $owners = $this->references( $versions );
+        $refs = $this->references;
+        $refs->reset();
+        $owners = $refs->load( $versions );
 
-        $this->filter( $owners, 'files', $this->publishFiles( $this->related( $owners, 'files' ), $user ) );
-        $this->filter( $owners, 'elements', $this->publishElements( $this->related( $owners, 'elements' ), $user ) );
-        $this->sync( $owners );
+        $refs->filter( $owners, 'files', $this->publishFiles( $refs->related( $owners, 'files' ), $user ) );
+        $refs->filter( $owners, 'elements', $this->publishElements( $refs->related( $owners, 'elements' ), $user ) );
+        $refs->sync( $owners );
     }
 
 
     /**
      * Publishes or schedules the latest versions of the given models.
      *
-     * @param class-string<Base> $model
+     * @template T of Base
+     * @param class-string<T> $model
      * @param array<string> $ids
      * @param Authenticatable|null $user Authenticated user for editor tracking
      * @param string|null $at Publication date or null to publish immediately
-     * @return Collection<int, Base>
+     * @param string|null $lang Language of the page variants or null for the source variants
+     * @return Collection<int, T>
+     * @internal Use the publish() and publishMany() methods of the resource classes instead
      */
-    public static function publish( string $model, array $ids, ?Authenticatable $user = null, ?string $at = null ) : Collection
+    public static function publish( string $model, array $ids, ?Authenticatable $user = null, ?string $at = null,
+        ?string $lang = null ) : Collection
     {
         Validation::publishAt( $at );
 
-        $action = match( $model ) {
-            Element::class => 'element:publish',
-            File::class => 'file:publish',
-            Page::class => 'page:publish',
-            default => throw new \InvalidArgumentException( 'Invalid CMS model: ' . $model ),
-        };
-
-        if( $user && !Permission::can( $action, $user ) ) {
-            throw new Exception( 'Insufficient permissions' );
+        if( !in_array( $model, Version::TYPES, true ) ) {
+            throw new \InvalidArgumentException( 'Invalid CMS model: ' . $model );
         }
 
-        $ids = array_values( array_unique( $ids ) );
-        $model::checkBulk( count( $ids ) );
+        Permission::check( $model::PERM . ':publish', $user );
+        Permission::checkLang( $lang, $user, $lang !== null );
+
+        $ids = $model::bulkIds( $ids );
         $editor = Utils::editor( $user );
         $publication = new self();
 
-        $publish = fn() => Utils::transaction(
-            function() use ( $at, $editor, $ids, $model, $publication, $user ) {
+        $publish = fn() => DB::transaction( function() use ( $at, $editor, $ids, $lang, $model, $publication, $user ) {
+            $items = $pending = collect();
 
-                /** @var Collection<int, Base> $items */
-                $items = collect();
-                /** @var Collection<int, Base> $pending */
-                $pending = collect();
+            foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
+            {
+                $loaded = self::items( $model, $chunk, (bool) $at, $lang );
 
-                foreach( array_chunk( $ids, 50 ) as $chunk )
-                {
-                    $loaded = self::items( $model, $chunk, (bool) $at );
-                    $unpublished = $loaded->filter(
-                        fn( Base $item ) => $item->latest && !$item->latest->published,
-                    )->values();
+                // checked before publishing the chunk, publication is all or nothing
+                Langs::authorize( $loaded, $user );
 
-                    if( !$unpublished->isEmpty() )
-                    {
-                        $pairs = $unpublished->map( function( Base $item ) {
-                            if( !( $version = $item->latest ) ) {
-                                throw new \LogicException( 'Unpublished model has no latest version.' );
-                            }
+                $pending = $pending->concat( $publication->publishItems( $loaded, $user, $at, $editor ) );
+                $items = $items->concat( $loaded );
+            }
 
-                            return [$item, $version];
-                        } );
-                        $versions = $pairs->map( fn( array $pair ) : Version => $pair[1] )->values();
+            return [$items, $pending];
+        } );
 
-                        if( !$at ) {
-                            $publication->prepare( $versions, $user );
-                            $publication->applyAll( $pairs->all() );
-                            $publication->publishVersions();
-                        } else {
-                            if( $user ) {
-                                $publication->authorize( $versions, $user );
-                            }
-
-                            $publication->schedule( $unpublished, $at, $editor );
-                        }
-                    }
-
-                    foreach( $loaded as $item )
-                    {
-                        $items->push( $item );
-                    }
-
-                    foreach( $unpublished as $item ) {
-                        $pending->push( $item );
-                    }
-                }
-
-                return [$items, $pending];
-            },
-        );
-
-        [$items, $pending] = Utils::storageLock( Tenancy::value(),
-            fn() => $at ? $publish() : Scout::mute( Version::TYPES, $publish ),
-        );
+        [$items, $pending] = File::locked( fn() => $at ? $publish() : Scout::mute( Version::TYPES, $publish ) );
 
         if( !$at ) {
             $publication->flush( $editor );
         } else {
-            Base::announceMany( $pending, 'published', $editor, [
+            Base::announceMany( $pending, Action::Published, $editor, [
                 'published' => false,
                 'publish_at' => $at,
             ] );
         }
 
+        /** @var Collection<int, T> $items */
         return $items;
     }
 
@@ -272,67 +264,104 @@ final class Publication
     private function applyAll( array $items ) : void
     {
         $groups = [];
+        $langs = [];
+        $paths = [];
+        $sources = [];
 
         foreach( $items as [$model, $version] )
         {
-            $id = $model->id;
-            $versionId = $version->id;
-
-            if( $id === null || $versionId === null ) {
-                throw new \LogicException( 'Prepared publication contains an unsaved model.' );
+            // the previous URL of a page is invalidated if it changed
+            if( $model instanceof PageView ) {
+                $paths[(string) $model->domain][] = (string) $model->path;
             }
-
-            $previous = $model instanceof Page
-                ? [(string) $model->domain, (string) $model->path]
-                : null;
 
             $model->stage( $version );
             $columns = array_keys( $model->getDirty() );
-            $updated = $model->getUpdatedAtColumn();
 
-            if( $columns && $model->usesTimestamps() && $updated !== null )
+            if( $model instanceof PageView && in_array( 'lang', $columns, true ) )
             {
-                $model->setUpdatedAt( $model->freshTimestamp() );
-                $columns[] = $updated;
-            }
-
-            $columns = array_values( array_unique( $columns ) );
-            sort( $columns, SORT_STRING );
-
-            if( $columns )
-            {
-                $attributes = $model->getAttributes();
-                $key = $model::class . '|' . implode( '|', $columns );
-                $row = ['id' => $id];
-
-                foreach( $columns as $column ) {
-                    $row[$column] = $attributes[$column] ?? null;
+                // the source language follows the language of the source variant
+                if( $model->getRawOriginal( 'lang' ) === $model->getRawOriginal( 'source' ) ) {
+                    $sources[] = $model;
                 }
 
-                $groups[$key]['table'] = $model->getTable();
-                $groups[$key]['columns'] = $columns;
+                // the other variants are listed for the languages of the old and new fallback chains
+                $langs[(string) $model->id][] = (string) $model->getRawOriginal( 'lang' );
+                $langs[(string) $model->id][] = (string) $model->lang;
+            }
+
+            if( $update = self::dirtyRow( $model, $columns ) )
+            {
+                [$table, $cols, $row] = $update;
+                $key = $model::class . '|' . implode( '|', $cols );
+
+                $groups[$key]['table'] = $table;
+                $groups[$key]['columns'] = $cols;
                 $groups[$key]['rows'][] = $row;
             }
 
-            if( !$version->published ) {
-                $version->published = true;
-                $this->versions[$versionId] = $version;
-            }
+            $version->published = true;
+            $this->versions[(string) $version->id] = $version;
 
             $this->track( $model, $version );
 
-            if( $previous && $model instanceof Page ) {
-                self::invalidate( $model, ...$previous );
+            // current route of the page
+            if( $model instanceof PageView ) {
+                $paths[(string) $model->domain][] = (string) $model->path;
             }
         }
 
+        Invalidation::routes( $paths );
+
         foreach( $groups as $group ) {
-            self::updateRows( $group['table'], $group['rows'], $group['columns'] );
+            DB::updateRows( $group['table'], $group['rows'], $group['columns'] );
+        }
+
+        foreach( $sources as $page )
+        {
+            Page::withTrashed()->whereKey( $page->id )->toBase()->update( ['source' => $page->lang] );
+            $page->setAttribute( 'source', $page->lang );
+        }
+
+        if( $langs ) {
+            Scout::variants( array_map( strval( ... ), array_keys( $langs ) ), array_unique( array_merge( ...array_values( $langs ) ) ) );
         }
 
         foreach( $items as [$model, $_] ) {
             $model->syncChanges()->syncOriginal();
         }
+    }
+
+
+    /**
+     * Returns the update row for the dirty columns of a staged model.
+     *
+     * @param array<string> $columns Dirty columns
+     * @return array{0: string, 1: array<string>, 2: array<string, mixed>}|null Table, columns and row or NULL if unchanged
+     */
+    private static function dirtyRow( Base $model, array $columns ) : ?array
+    {
+        if( !$columns ) {
+            return null;
+        }
+
+        if( $model->usesTimestamps() && ( $updated = $model->getUpdatedAtColumn() ) !== null )
+        {
+            $model->setUpdatedAt( $model->freshTimestamp() );
+            $columns[] = $updated;
+        }
+
+        $columns = array_unique( $columns );
+        sort( $columns, SORT_STRING );
+
+        $attributes = $model->getAttributes();
+        $row = ['id' => (string) $model->id];
+
+        foreach( $columns as $column ) {
+            $row[$column] = $attributes[$column] ?? null;
+        }
+
+        return $model->publishedRow( $row, $columns );
     }
 
 
@@ -345,69 +374,51 @@ final class Publication
     {
         $canElements = Permission::can( 'element:publish', $user );
         $canFiles = Permission::can( 'file:publish', $user );
+        $restricted = Permission::langs( $user ) !== null;
 
-        if( $canElements && $canFiles ) {
+        if( $canElements && $canFiles && !$restricted ) {
             return;
         }
 
-        $this->refs = [];
-        $owners = $this->references( $versions );
-        $elements = $this->related( $owners, 'elements' );
-        $files = $this->related( $owners, 'files' );
+        $this->references->reset();
+        $owners = $this->references->load( $versions );
+        $elements = $this->references->related( $owners, 'elements' );
+        $files = $this->references->related( $owners, 'files' );
 
         if( ( $elements && ( !$canElements || !$canFiles ) )
             || ( $files && !$canFiles ) ) {
-            throw new Exception( 'Insufficient permissions' );
+            throw new PermissionException( 'Insufficient permissions' );
         }
-    }
 
-
-    /**
-     * Removes unavailable related IDs from active references.
-     *
-     * @param array<string, array{type: string, id: string}> $owners
-     * @param 'files'|'elements' $type
-     * @param array<string, bool|Element> $existing Existing-ID map
-     */
-    private function filter( array $owners, string $type, array $existing ) : void
-    {
-        foreach( $owners as $versionId => $_ )
+        // the drafts of the dependencies must be in the writable languages too, including the files of elements
+        if( $restricted )
         {
-            $this->refs[$versionId][$type] = array_values( array_filter(
-                $this->refs[$versionId][$type],
-                fn( $id ) => isset( $existing[$id] ),
-            ) );
+            $owners = $this->references->load( $this->authorizeDrafts( Element::class, $elements, $user ) );
+            $this->authorizeDrafts( File::class, [...$files, ...$this->references->related( $owners, 'files' )], $user );
         }
     }
 
 
     /**
-     * Returns whether a portable pivot-presence projection is known to contain rows.
+     * Checks the languages of the items with unpublished latest versions and returns these versions.
+     *
+     * @param class-string<Element>|class-string<File> $model Model class of the items
+     * @param array<string> $ids Item IDs
+     * @param Authenticatable $user Authenticated user
+     * @return Collection<int, Version> Unpublished latest versions
+     * @throws PermissionException If the language of an item with an unpublished version isn't writable
      */
-    private function flag( Version $version, string $name ) : ?bool
+    private function authorizeDrafts( string $model, array $ids, Authenticatable $user ) : Collection
     {
-        if( !array_key_exists( $name, $version->getAttributes() ) ) {
-            return null;
+        $versions = collect();
+
+        foreach( self::unpublished( $model, $ids, true ) as [, $pending] )
+        {
+            Langs::authorize( array_column( $pending, 0 ), $user );
+            $versions = $versions->concat( array_column( $pending, 1 ) );
         }
 
-        return $version->getAttribute( $name ) !== null;
-    }
-
-
-    /**
-     * Invalidates the previous and current route of one changed page.
-     */
-    private static function invalidate( Page $page, string $domain, string $path ) : void
-    {
-        $currentDomain = (string) $page->domain;
-        $currentPath = (string) $page->path;
-
-        if( $domain === $currentDomain ) {
-            PageInvalidated::dispatch( $domain, $path === $currentPath ? [$path] : [$path, $currentPath] );
-        } else {
-            PageInvalidated::dispatch( $domain, [$path] );
-            PageInvalidated::dispatch( $currentDomain, [$currentPath] );
-        }
+        return $versions;
     }
 
 
@@ -416,119 +427,51 @@ final class Publication
      *
      * @param class-string<Base> $model
      * @param array<string> $ids
+     * @param string|null $lang Language of the page variants or null for the source variants
      * @return Collection<int, Base>
      */
-    private static function items( string $model, array $ids, bool $compact = false ) : Collection
+    private static function items( string $model, array $ids, bool $compact = false, ?string $lang = null ) : Collection
     {
         $instance = new $model();
         $table = $instance->getTable();
-        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
-        $columns = [
-            'id',
-            'tenant_id',
-            'versionable_id',
-            'versionable_type',
-            'published',
-            'publish_at',
-            'lang',
-            'data',
-            'aux',
-            'editor',
-            'created_at',
-        ];
+        $query = $instance->newQuery();
 
-        $query = $instance->newQuery()
-            ->select( $compact ? ["{$table}.id", "{$table}.latest_id"] : ["{$table}.*"] )
+        if( $lang !== null && $query instanceof PageQuery ) {
+            $query->language( $lang );
+        }
+
+        $columns = ["{$table}.id", "{$table}.latest_id", "{$table}.lang"];
+
+        // scheduled page variants are reindexed by their search key
+        if( $instance instanceof PageView ) {
+            $columns[] = "{$table}.variant_id";
+        }
+
+        $query->select( $compact ? $columns : ["{$table}.*"] )
             ->leftJoin( 'cms_versions AS cms_latest', function( $join ) use ( $table ) {
                 $join->on( "{$table}.latest_id", '=', 'cms_latest.id' )
                     ->where( 'cms_latest.tenant_id', Tenancy::value() );
             } )
             ->whereIn( "{$table}.id", $ids );
 
-        foreach( $columns as $column ) {
+        foreach( self::LATEST_COLUMNS as $column ) {
             $query->addSelect( "cms_latest.{$column} AS pub_{$column}" );
         }
 
-        if( !$compact && $model === Page::class )
+        if( !$compact && $instance instanceof PageView )
         {
-            $query->addSelect( [
-                'access_count' => $db->table( 'cms_page_access' )
-                    ->selectRaw( 'count(*)' )
-                    ->whereColumn( 'page_id', "{$table}.id" )
-                    ->where( 'tenant_id', Tenancy::value() ),
-                'pub_active_files' => $db->table( 'cms_page_file' )
-                    ->select( 'page_id' )
-                    ->whereColumn( 'page_id', "{$table}.id" )
-                    ->limit( 1 ),
-                'pub_active_elements' => $db->table( 'cms_page_element' )
-                    ->select( 'page_id' )
-                    ->whereColumn( 'page_id', "{$table}.id" )
-                    ->limit( 1 ),
-            ] );
-        }
-        elseif( !$compact && $model === Element::class )
-        {
-            $query->addSelect( [
-                'pub_active_files' => $db->table( 'cms_element_file' )
-                    ->select( 'element_id' )
-                    ->whereColumn( 'element_id', "{$table}.id" )
-                    ->limit( 1 ),
-            ] );
+            $query->addSelect( ['access_count' => DB::connection()->table( 'cms_page_access' )
+                ->selectRaw( 'count(*)' )
+                ->whereColumn( 'page_id', "{$table}.id" )
+                ->where( 'tenant_id', Tenancy::value() )] );
         }
 
-        if( $model !== File::class )
-        {
-            $query->addSelect( [
-                'pub_target_files' => $db->table( 'cms_version_file' )
-                    ->select( 'version_id' )
-                    ->whereColumn( 'version_id', 'cms_latest.id' )
-                    ->limit( 1 ),
-            ] );
-        }
-
-        if( $model === Page::class )
-        {
-            $query->addSelect( [
-                'pub_target_elements' => $db->table( 'cms_version_element' )
-                    ->select( 'version_id' )
-                    ->whereColumn( 'version_id', 'cms_latest.id' )
-                    ->limit( 1 ),
-            ] );
-        }
+        $query->addSelect( PublishReferences::projections( $instance, $compact, 'cms_latest.id' ) );
 
         $items = $query->get();
 
-        foreach( $items as $item )
-        {
-            $attributes = [];
-
-            foreach( $columns as $column )
-            {
-                $attributes[$column] = $item->getAttribute( "pub_{$column}" );
-                $item->offsetUnset( "pub_{$column}" );
-            }
-
-            if( $attributes['id'] === null )
-            {
-                $item->setRelation( 'latest', null );
-                continue;
-            }
-
-            /** @var Version $version */
-            $version = ( new Version() )->newFromBuilder( $attributes, $item->getConnectionName() );
-
-            foreach( ['active_files', 'active_elements', 'target_files', 'target_elements'] as $name )
-            {
-                $attribute = "pub_{$name}";
-
-                if( array_key_exists( $attribute, $item->getAttributes() ) )
-                {
-                    $version->setAttribute( $name, $item->getAttribute( $attribute ) );
-                    $item->offsetUnset( $attribute );
-                }
-            }
-
-            $item->setRelation( 'latest', $version );
+        foreach( $items as $item ) {
+            $item->setRelation( 'latest', self::latest( $item ) );
         }
 
         return $items;
@@ -536,28 +479,38 @@ final class Publication
 
 
     /**
-     * Loads version pivot IDs into the active reference maps.
+     * Moves the joined latest version columns of the item into a version model.
      *
-     * @param array<string, array{type: string, id: string}> $owners
-     * @param 'files'|'elements' $target
+     * @return Version|null Latest version or NULL if the item has none
      */
-    private function load( string $table, string $related, array $owners, string $target ) : void
+    private static function latest( Base $item ) : ?Version
     {
-        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
+        $attributes = [];
 
-        foreach( array_chunk( array_keys( $owners ), 50 ) as $ids )
+        foreach( self::LATEST_COLUMNS as $column )
         {
-            foreach( $db->table( $table )->select( 'version_id', $related )->whereIn( 'version_id', $ids )->cursor() as $row )
-            {
-                /** @var string $versionId */
-                $versionId = $row->version_id;
-                /** @var string $relatedId */
-                $relatedId = $row->{$related};
+            $attributes[$column] = $item->getAttribute( "pub_{$column}" );
+            $item->offsetUnset( "pub_{$column}" );
+        }
 
-                Page::checkBulk( ++$this->work );
-                $this->refs[$versionId][$target][] = $relatedId;
+        if( $attributes['id'] === null ) {
+            return null;
+        }
+
+        $version = ( new Version() )->newFromBuilder( $attributes, $item->getConnectionName() );
+
+        foreach( PublishReferences::FLAGS as $name )
+        {
+            $attribute = "pub_{$name}";
+
+            if( array_key_exists( $attribute, $item->getAttributes() ) )
+            {
+                $version->setAttribute( $name, $item->getAttribute( $attribute ) );
+                $item->offsetUnset( $attribute );
             }
         }
+
+        return $version;
     }
 
 
@@ -569,46 +522,17 @@ final class Publication
      */
     private function publishElements( array $ids, ?Authenticatable $user = null ) : array
     {
-        $existing = [];
+        $existing = $this->publishRelated( Element::class, $ids, $user, function( array $items ) use ( $user ) {
 
-        foreach( array_chunk( array_values( array_unique( $ids ) ), 50 ) as $chunk )
-        {
-            $loaded = self::items( Element::class, $chunk );
-            $items = [];
-
-            foreach( $loaded as $element )
-            {
-                if( !$element instanceof Element ) {
-                    throw new \LogicException( 'Invalid CMS element result.' );
-                }
-
-                if( ( $id = $element->id ) === null ) {
-                    throw new \LogicException( 'Stored CMS element has no ID.' );
-                }
-
-                $existing[$id] = $element;
-                $this->elements[$id] = $element;
-
-                if( ( $version = $element->latest ) && !$version->published ) {
-                    $items[] = [$element, $version];
-                }
-            }
-
-            if( $items && $user && !Permission::can( 'element:publish', $user ) ) {
-                throw new Exception( 'Insufficient permissions' );
-            }
-
-            $owners = $this->references( collect( array_column( $items, 1 ) ) );
-            $files = $this->publishFiles( $this->related( $owners, 'files' ), $user );
-            $this->filter( $owners, 'files', $files );
-            $this->sync( $owners );
+            $refs = $this->references;
+            $owners = $refs->load( collect( array_column( $items, 1 ) ) );
+            $refs->filter( $owners, 'files', $this->publishFiles( $refs->related( $owners, 'files' ), $user ) );
+            $refs->sync( $owners );
             $this->applyAll( $items );
+            $refs->forget( $owners );
+        } );
 
-            foreach( array_keys( $owners ) as $versionId ) {
-                unset( $this->refs[$versionId] );
-            }
-        }
-
+        $this->elements = array_replace( $this->elements, $existing );
         return $existing;
     }
 
@@ -617,38 +541,109 @@ final class Publication
      * Publishes referenced files in bounded, deduplicated chunks.
      *
      * @param array<string> $ids
-     * @return array<string, bool> Existing-ID map
+     * @return array<string, File> Existing files by ID
      */
     private function publishFiles( array $ids, ?Authenticatable $user = null ) : array
     {
+        return $this->publishRelated( File::class, $ids, $user, fn( array $items ) => $this->applyAll( $items ) );
+    }
+
+
+    /**
+     * Publishes the unpublished latest versions of the referenced items in bounded, deduplicated chunks.
+     *
+     * @template T of Element|File
+     * @param class-string<T> $model Model class of the items
+     * @param array<string> $ids
+     * @param \Closure(array<int, array{T, Version}>) : void $apply Applies the unpublished items of a chunk
+     * @return array<string, T> Existing items by ID
+     */
+    private function publishRelated( string $model, array $ids, ?Authenticatable $user, \Closure $apply ) : array
+    {
         $existing = [];
 
-        foreach( array_chunk( array_values( array_unique( $ids ) ), 50 ) as $chunk )
+        foreach( self::unpublished( $model, $ids ) as [$loaded, $items] )
         {
-            $items = [];
-            $loaded = self::items( File::class, $chunk );
+            $existing += $loaded->keyBy( fn( $item ) => (string) $item->id )->all();
 
-            foreach( $loaded as $file )
+            // calls without user passed the entry check inside Permission::system() or are model calls like Base::publish()
+            if( $user )
             {
-                if( ( $id = $file->id ) === null ) {
-                    throw new \LogicException( 'Stored CMS file has no ID.' );
-                }
-
-                $existing[$id] = true;
-
-                if( $file->latest && !$file->latest->published ) {
-                    $items[] = [$file, $file->latest];
-                }
+                Langs::authorize( array_column( $items, 0 ), $user );
+                Permission::check( $model::PERM . ':publish', $user, (bool) $items );
             }
 
-            if( $items && $user && !Permission::can( 'file:publish', $user ) ) {
-                throw new Exception( 'Insufficient permissions' );
-            }
-
-            $this->applyAll( $items );
+            $apply( $items );
         }
 
         return $existing;
+    }
+
+
+    /**
+     * Loads the items in bounded, deduplicated chunks with their latest versions.
+     *
+     * @template T of Element|File
+     * @param class-string<T> $model Model class of the items
+     * @param array<string> $ids Item IDs
+     * @param bool $compact TRUE to load only the columns required for checks
+     * @return \Generator<int, array{Collection<int, T>, array<int, array{T, Version}>}> Loaded items and the items with unpublished latest versions per chunk
+     */
+    private static function unpublished( string $model, array $ids, bool $compact = false ) : \Generator
+    {
+        foreach( array_chunk( array_values( array_unique( $ids ) ), Base::CHUNK ) as $chunk )
+        {
+            $loaded = self::items( $model, $chunk, $compact )->whereInstanceOf( $model );
+            $items = [];
+
+            foreach( $loaded as $item )
+            {
+                if( ( $version = $item->latest ) && !$version->published ) {
+                    $items[] = [$item, $version];
+                }
+            }
+
+            yield [$loaded, $items];
+        }
+    }
+
+
+    /**
+     * Publishes or schedules the unpublished latest versions of the loaded items.
+     *
+     * @param Collection<int, Base> $items Items with the "latest" relation loaded
+     * @param Authenticatable|null $user Authenticated user or NULL for system calls
+     * @param string|null $at Date/time to publish at or NULL to publish immediately
+     * @param string $editor Name of the editing user
+     * @return Collection<int, Base> Items whose latest versions were unpublished
+     */
+    private function publishItems( Collection $items, ?Authenticatable $user, ?string $at, string $editor ) : Collection
+    {
+        $unpublished = $items->filter( fn( Base $item ) => $item->latest && !$item->latest->published )->values();
+
+        if( $unpublished->isEmpty() ) {
+            return $unpublished;
+        }
+
+        $versions = $unpublished->pluck( 'latest' );
+
+        if( $at )
+        {
+            if( $user ) {
+                $this->authorize( $versions, $user );
+            }
+
+            $this->schedule( $unpublished, $at, $editor );
+            return $unpublished;
+        }
+
+        $this->prepare( $versions, $user );
+        $this->applyAll( $unpublished->map( fn( Base $item ) => [
+            $item, $item->latest ?? throw new \LogicException( 'Unpublished model has no latest version.' )
+        ] )->all() );
+        $this->publishVersions();
+
+        return $unpublished;
     }
 
 
@@ -657,92 +652,20 @@ final class Publication
      */
     private function publishVersions() : void
     {
-        foreach( array_chunk( array_keys( $this->versions ), 500 ) as $ids ) {
-            Version::whereIn( 'id', $ids )->update( ['published' => true] );
+        // versions inserted as published are already stored that way
+        $ids = array_keys( array_filter( $this->versions, fn( Version $version ) => !$version->publishing ) );
+
+        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
+            Version::whereIn( 'id', $chunk )->update( ['published' => true] );
         }
 
-        foreach( $this->versions as $version ) {
+        foreach( $this->versions as $version )
+        {
+            $version->publishing = false;
             $version->syncChanges()->syncOriginal();
         }
 
         $this->versions = [];
-    }
-
-
-    /**
-     * Loads scalar references for a bounded collection of versions.
-     *
-     * @param Collection<int, Version> $versions
-     * @return array<string, array{type: string, id: string}>
-     */
-    private function references( Collection $versions ) : array
-    {
-        $elementOwners = [];
-        $fileOwners = [];
-        $owners = [];
-
-        foreach( $versions as $version )
-        {
-            /** @var class-string<Base> $type */
-            $type = $version->versionable_type;
-
-            if( $type === File::class ) {
-                continue;
-            }
-
-            /** @var string $id */
-            $id = $version->versionable_id;
-            $versionId = $version->id;
-
-            if( $versionId === null ) {
-                throw new \LogicException( 'Stored CMS version has no ID.' );
-            }
-
-            $owners[$versionId] = ['type' => $type, 'id' => $id];
-
-            $this->refs[$versionId] = [
-                'files' => [],
-                'elements' => [],
-                'active_files' => $this->flag( $version, 'active_files' ),
-                'active_elements' => $this->flag( $version, 'active_elements' ),
-            ];
-
-            if( $this->flag( $version, 'target_files' ) !== false ) {
-                $fileOwners[$versionId] = $owners[$versionId];
-            }
-
-            if( $type === Page::class && $this->flag( $version, 'target_elements' ) !== false ) {
-                $elementOwners[$versionId] = $owners[$versionId];
-            }
-        }
-
-        $this->load( 'cms_version_file', 'file_id', $fileOwners, 'files' );
-
-        $this->load( 'cms_version_element', 'element_id', $elementOwners, 'elements' );
-
-        return $owners;
-    }
-
-
-    /**
-     * Flattens one active reference type for the given owners.
-     *
-     * @param array<string, array{type: string, id: string}> $owners
-     * @param 'files'|'elements' $type
-     * @return array<string>
-     */
-    private function related( array $owners, string $type ) : array
-    {
-        $result = [];
-
-        foreach( $owners as $versionId => $_ )
-        {
-            foreach( $this->refs[$versionId][$type] as $id ) {
-                $result[] = $id;
-            }
-        }
-
-        return $result;
     }
 
 
@@ -754,14 +677,14 @@ final class Publication
     private function schedule( Collection $items, string $at, string $editor ) : void
     {
         $rows = [];
+        $keys = [];
         $versions = [];
 
+        // only unpublished latest versions are passed by publishItems()
         foreach( $items as $item )
         {
-            if( !( $version = $item->latest ) || $version->published ) {
-                continue;
-            }
-
+            /** @var Version $version */
+            $version = $item->latest;
             $data = $version->data;
             $data->scheduled = 1;
             $version->data = $data;
@@ -776,113 +699,41 @@ final class Publication
                 'publish_at' => $attributes['publish_at'],
             ];
             $versions[] = $version;
+            $keys[$item::class][] = (string) $item->getScoutKey();
         }
 
-        self::updateRows( ( new Version() )->getTable(), $rows, ['data', 'editor', 'publish_at'] );
+        DB::updateRows( ( new Version() )->getTable(), $rows, ['data', 'editor', 'publish_at'] );
 
         foreach( $versions as $version ) {
             $version->syncChanges()->syncOriginal();
         }
+
+        // the search index contains the scheduled state of the drafts
+        foreach( $keys as $model => $list ) {
+            Scout::index( $model, $list, keys: true );
+        }
     }
 
 
     /**
-     * Synchronizes active page and element pivots.
+     * Returns the IDs of the published models of the given class which may be used by published content.
      *
-     * @param array<string, array{type: string, id: string}> $owners
+     * @param class-string<Base> $model Model class
+     * @return array<string> Model IDs
      */
-    private function sync( array $owners ) : void
+    private function referenced( string $model ) : array
     {
-        $pages = [];
-        $elements = [];
+        $ids = [];
 
-        foreach( $owners as $versionId => $owner )
+        foreach( array_keys( $this->models[$model] ?? [] ) as $id )
         {
-            if( $owner['type'] === Page::class ) {
-                $pages[$owner['id']] = $this->refs[$versionId];
-            } else {
-                $elements[$owner['id']] = $this->refs[$versionId];
+            // new models can't be used by published content yet
+            if( !( $this->unreferenced[$model][$id] ?? false ) ) {
+                $ids[] = (string) $id;
             }
         }
 
-        $this->syncPivot( 'cms_page_file', 'page_id', 'file_id', $pages, 'files' );
-        $this->syncPivot( 'cms_page_element', 'page_id', 'element_id', $pages, 'elements' );
-        $this->syncPivot( 'cms_element_file', 'element_id', 'file_id', $elements, 'files' );
-    }
-
-
-    /**
-     * Replaces pivots only for owners whose target references changed.
-     *
-     * @param array<string, array{
-     *     files: array<string>,
-     *     elements: array<string>,
-     *     active_files: bool|null,
-     *     active_elements: bool|null
-     * }> $groups
-     * @param 'files'|'elements' $key
-     */
-    private function syncPivot( string $table, string $owner, string $related, array $groups, string $key ) : void
-    {
-        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
-        $active = "active_{$key}";
-        $groups = array_filter(
-            $groups,
-            fn( $sets ) => $sets[$key] || ( $sets[$active] ?? null ) !== false,
-        );
-
-        foreach( array_chunk( $groups, 50, true ) as $chunk )
-        {
-            $current = array_fill_keys( array_keys( $chunk ), [] );
-
-            foreach( $db->table( $table )->select( $owner, $related )->whereIn( $owner, array_keys( $chunk ) )->cursor() as $row )
-            {
-                /** @var string $ownerId */
-                $ownerId = $row->{$owner};
-                /** @var string $relatedId */
-                $relatedId = $row->{$related};
-
-                $current[$ownerId][$relatedId] = true;
-            }
-
-            $replace = [];
-
-            foreach( $chunk as $id => $sets )
-            {
-                $target = array_fill_keys( $sets[$key], true );
-
-                $existing = $current[$id];
-
-                if( count( $target ) !== count( $existing ) || array_diff_key( $target, $existing ) ) {
-                    $replace[$id] = $target;
-                }
-            }
-
-            if( !$replace ) {
-                continue;
-            }
-
-            $db->table( $table )->whereIn( $owner, array_keys( $replace ) )->delete();
-            $rows = [];
-
-            foreach( $replace as $id => $refs )
-            {
-                foreach( array_keys( $refs ) as $ref )
-                {
-                    $rows[] = [$owner => $id, $related => $ref];
-
-                    if( count( $rows ) === 500 )
-                    {
-                        $db->table( $table )->insert( $rows );
-                        $rows = [];
-                    }
-                }
-            }
-
-            if( $rows ) {
-                $db->table( $table )->insert( $rows );
-            }
-        }
+        return $ids;
     }
 
 
@@ -891,86 +742,23 @@ final class Publication
      */
     private function track( Base $model, Version $version ) : void
     {
-        $id = $model->id;
-
-        if( $id === null ) {
-            throw new \LogicException( 'Published CMS model has no ID.' );
-        }
-
-        if( ( $versionId = $version->id ) === null ) {
-            throw new \LogicException( 'Published CMS version has no ID.' );
-        }
-
+        // pages are published per variant, several variants of a page can be published together
+        $id = (string) ( $model->getVersionKey() ?? $model->id );
+        $versionId = (string) $version->id;
         $projection = ['version_id' => $versionId];
 
-        if( $model instanceof Page )
+        if( $model instanceof PageView )
         {
-            $projection += [
-                'path' => (string) ( $version->data->path ?? $model->path ),
-                'domain' => (string) ( $version->data->domain ?? $model->domain ),
-            ];
+            $projection += $model->route( $version ) + ['lang' => (string) ( $version->data->lang ?? $model->lang )];
 
-            $elements = [];
-
-            foreach( $this->refs[$versionId]['elements'] ?? [] as $elementId ) {
-                if( isset( $this->elements[$elementId] ) ) {
-                    $elements[] = $this->elements[$elementId];
-                }
-            }
-
-            $items = ( new Element() )->newCollection( $elements );
+            $elements = array_map( fn( $elementId ) => $this->elements[$elementId] ?? null, $this->references->elements( $versionId ) );
+            $items = ( new Element() )->newCollection( array_values( array_filter( $elements ) ) );
             $model->setRelation( 'elements', $items );
             $version->setRelation( 'elements', $items );
         }
 
         $this->models[$model::class][$id] = $model;
         $this->projected[$model::class][$id] = $projection;
-    }
-
-
-    /**
-     * Updates different row values in parameter-safe CASE batches.
-     *
-     * @param array<int, array<string, mixed>> $rows
-     * @param array<string> $columns
-     */
-    private static function updateRows( string $table, array $rows, array $columns ) : void
-    {
-        if( !$rows || !$columns ) {
-            return;
-        }
-
-        $db = DB::connection( config( 'cms.db', 'sqlite' ) );
-        $grammar = $db->getQueryGrammar();
-        $id = $grammar->wrap( 'id' );
-        $size = max( 1, intdiv( 2000, count( $columns ) * 2 + 1 ) );
-
-        foreach( array_chunk( $rows, $size ) as $chunk )
-        {
-            $bindings = [];
-            $sets = [];
-
-            foreach( $columns as $column )
-            {
-                $name = $grammar->wrap( $column );
-                $case = 'CASE ' . $id;
-
-                foreach( $chunk as $row ) {
-                    $case .= ' WHEN ? THEN ?';
-                    $bindings[] = $row['id'];
-                    $bindings[] = $row[$column];
-                }
-
-                $sets[] = $name . ' = ' . $case . ' ELSE ' . $name . ' END';
-            }
-
-            $bindings = [...$bindings, ...array_column( $chunk, 'id' )];
-            $placeholders = implode( ', ', array_fill( 0, count( $chunk ), '?' ) );
-            $sql = 'UPDATE ' . $grammar->wrapTable( $table )
-                . ' SET ' . implode( ', ', $sets )
-                . ' WHERE ' . $id . ' IN (' . $placeholders . ')';
-
-            $db->update( $sql, $bindings );
-        }
+        $this->unreferenced[$model::class][$id] = $version->unreferenced && ( $this->unreferenced[$model::class][$id] ?? true );
     }
 }

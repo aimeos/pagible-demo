@@ -7,8 +7,8 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 
@@ -19,7 +19,7 @@ use Aimeos\Cms\Validation;
 class TasteDemo extends AbstractDemo
 {
     /** @var array<string, string> Meta descriptions keyed by page path */
-    private const DESCRIPTIONS = [
+    protected const DESCRIPTIONS = [
         'kitchen' => 'Meet the cooks and suppliers behind Sumi, a modern neighborhood noodle bar built around slow broth, live fire and seasonal produce.',
         'menu' => "Explore Sumi's noodle bowls, grilled small plates, sake and highballs on Kastanienallee in Prenzlauer Berg, with vegetarian and allergen notes.",
         'visit' => "Find Sumi at Kastanienallee 48 in Berlin's Prenzlauer Berg, check Tuesday–Sunday opening hours, and send a table or group dining request.",
@@ -30,7 +30,7 @@ class TasteDemo extends AbstractDemo
      *
      * @var array<string, array{0: string, 1: string, 2: array{en: string, de: string}}>
      */
-    private const PHOTOS = [
+    protected const PHOTOS = [
         'broth' => ['photo-1731460202531-bf8389d565f7', 'Citrus shio ramen', [
             'en' => 'Overhead view of a clear noodle broth with egg, sliced meat, vegetables and sesame',
             'de' => 'Draufsicht auf eine klare Nudelsuppe mit Ei, Fleischscheiben, Gemüse und Sesam',
@@ -80,10 +80,10 @@ class TasteDemo extends AbstractDemo
     /**
      * Creates the story page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addKitchen( Page $home ) : static
+    protected function addKitchen( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -97,10 +97,10 @@ class TasteDemo extends AbstractDemo
                 'title' => 'The work behind the bowl',
                 'subtitle' => 'Our kitchen',
                 'text' => 'Broth starts before the room opens. Noodles are portioned for each service, vegetables meet the grill to order, and every garnish has a reason to be there.',
-                'url' => '/menu',
-                'button' => 'See the menu',
-                'url-alternative' => '/visit',
-                'button-alternative' => 'Visit Sumi',
+                'buttons' => [
+                    ['label' => 'See the menu', 'url' => '/menu'],
+                    ['label' => 'Visit Sumi', 'url' => '/visit'],
+                ],
                 'files' => [['id' => $this->img( 'fire' ), 'type' => 'file']],
             ]],
             ['id' => Utils::uid(), 'type' => 'image-text', 'group' => 'main', 'data' => [
@@ -134,10 +134,10 @@ class TasteDemo extends AbstractDemo
     /**
      * Creates the menu page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addMenu( Page $home ) : static
+    protected function addMenu( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -151,10 +151,10 @@ class TasteDemo extends AbstractDemo
                 'title' => 'Choose the bowl that fits tonight',
                 'subtitle' => 'Noodles · plates · drinks',
                 'text' => 'Three long-cooked broths, one seasonal bowl, a handful of plates for the table, and cold drinks mixed to cut through the warmth.',
-                'url' => '#bowls',
-                'button' => 'See the bowls',
-                'url-alternative' => '/visit',
-                'button-alternative' => 'Plan your visit',
+                'buttons' => [
+                    ['label' => 'See the bowls', 'url' => '#bowls'],
+                    ['label' => 'Plan your visit', 'url' => '/visit'],
+                ],
                 'files' => [['id' => $this->img( 'plates' ), 'type' => 'file']],
             ]],
             ['id' => 'bowls', 'type' => 'pricing', 'group' => 'main', 'data' => [
@@ -199,10 +199,10 @@ class TasteDemo extends AbstractDemo
     /**
      * Creates the visit page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addVisit( Page $home ) : static
+    protected function addVisit( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -216,10 +216,10 @@ class TasteDemo extends AbstractDemo
                 'title' => 'Your seat is closer than you think',
                 'subtitle' => 'Visit Sumi',
                 'text' => "Find us at Kastanienallee 48 in Prenzlauer Berg. Walk in for counter seats or send a table request for groups of four or more. The kitchen serves the full menu until thirty minutes before closing.",
-                'url' => '#table-request',
-                'button' => 'Request a table',
-                'url-alternative' => '/menu',
-                'button-alternative' => 'Read the menu',
+                'buttons' => [
+                    ['label' => 'Request a table', 'url' => '#table-request'],
+                    ['label' => 'Read the menu', 'url' => '/menu'],
+                ],
                 'files' => [['id' => $this->img( 'counter' ), 'type' => 'file']],
             ]],
             ['id' => Utils::uid(), 'type' => 'table', 'group' => 'main', 'data' => [
@@ -302,40 +302,12 @@ class TasteDemo extends AbstractDemo
      */
     protected function element() : string
     {
-        if( !isset( $this->element ) )
-        {
-            $cards = [
-                ['title' => 'Sumi', 'text' => "A Prenzlauer Berg noodle bar built around broth, live fire and a good seat at the counter."],
-                ['title' => 'Eat', 'text' => "- [Noodle and drinks menu](/menu)\n- [How the kitchen works](/kitchen)\n- [Dietary notes](/menu#dietary-notes)"],
-                ['title' => 'Visit', 'text' => "- [Opening hours and location](/visit)\n- [Send a table request](/visit#table-request)\n- +49 30 555 01 48"],
-                ['title' => 'Address', 'text' => "Kastanienallee 48\n10435 Berlin · Prenzlauer Berg\n\nTuesday–Sunday from 12:00"],
-            ];
-
-            $element = Element::forceCreate( [
-                'lang' => 'en',
-                'type' => 'cards',
-                'name' => 'Sumi footer',
-                'data' => ['type' => 'cards', 'data' => ['title' => 'Come hungry', 'cards' => $cards]],
-                'editor' => 'demo',
-            ] );
-
-            $version = $element->versions()->forceCreate( [
-                'lang' => 'en',
-                'data' => [
-                    'lang' => 'en',
-                    'type' => 'cards',
-                    'name' => 'Sumi footer',
-                    'data' => ['title' => 'Come hungry', 'cards' => $cards],
-                ],
-                'editor' => 'demo',
-            ] );
-
-            $element->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-            $element->publish( $version );
-            $this->element = (string) $element->refresh()->id;
-        }
-
-        return $this->element;
+        return $this->element ??= $this->saveElement( 'cards', 'Sumi footer', ['title' => 'Come hungry', 'cards' => [
+            ['title' => 'Sumi', 'text' => "A Prenzlauer Berg noodle bar built around broth, live fire and a good seat at the counter."],
+            ['title' => 'Eat', 'text' => "- [Noodle and drinks menu](/menu)\n- [How the kitchen works](/kitchen)\n- [Dietary notes](/menu#dietary-notes)"],
+            ['title' => 'Visit', 'text' => "- [Opening hours and location](/visit)\n- [Send a table request](/visit#table-request)\n- +49 30 555 01 48"],
+            ['title' => 'Address', 'text' => "Kastanienallee 48\n10435 Berlin · Prenzlauer Berg\n\nTuesday–Sunday from 12:00"],
+        ]] );
     }
 
 
@@ -353,9 +325,9 @@ class TasteDemo extends AbstractDemo
     /**
      * Creates the Sumi home page and returns it.
      *
-     * @return Page Home page
+     * @return PageView Home page
      */
-    protected function home() : Page
+    protected function home() : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -363,16 +335,7 @@ class TasteDemo extends AbstractDemo
 
         $config = [
             'website' => Validation::entry( 'website', ['title' => 'Sumi Noodle Bar'], 'config' ),
-            'logo' => [
-                'type' => 'logo',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-            'logo-alternative' => [
-                'type' => 'logo-alternative',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
+        ] + $this->logos( $logoId ) + [
             'taste::restaurant' => [
                 'type' => 'taste::restaurant',
                 'files' => [],
@@ -408,10 +371,10 @@ class TasteDemo extends AbstractDemo
                 'title' => 'Broth, fire, and a seat at the counter',
                 'subtitle' => 'Walk in with 1–3 guests · Tue–Sun from 12:00',
                 'text' => 'Slow broth and springy ramen, grilled small plates and cold drinks in Prenzlauer Berg, from lunch through late counter seats.',
-                'url' => '/menu',
-                'button' => 'See the menu',
-                'url-alternative' => '/visit#table-request',
-                'button-alternative' => 'Group table requests',
+                'buttons' => [
+                    ['label' => 'See the menu', 'url' => '/menu'],
+                    ['label' => 'Group table requests', 'url' => '/visit#table-request'],
+                ],
                 'files' => [['id' => $this->img( 'miso' ), 'type' => 'file']],
             ]],
             ['id' => 'menu-highlights', 'type' => 'pricing', 'group' => 'main', 'data' => [
@@ -465,7 +428,10 @@ class TasteDemo extends AbstractDemo
             ], 'meta' ),
         ];
 
-        $page = Page::forceCreate( [
+        $node = new Page( ['source' => 'en'] );
+        $node->save();
+
+        $page = $node->variants()->create( [
             'lang' => 'en',
             'name' => 'Home',
             'title' => 'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
@@ -478,71 +444,21 @@ class TasteDemo extends AbstractDemo
             'config' => $config,
             'meta' => $meta,
             'content' => $content,
-        ] );
+        ] )->view;
 
-        $version = $page->versions()->forceCreate( [
+        $data = [
             'lang' => 'en',
-            'data' => [
-                'lang' => 'en',
-                'name' => 'Home',
-                'title' => 'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
-                'path' => '',
-                'tag' => 'root',
-                'domain' => '',
-                'theme' => $this->theme,
-                'status' => 1,
-                'cache' => 5,
-            ],
-            'aux' => ['config' => $config, 'meta' => $meta, 'content' => $content],
-            'editor' => 'demo',
-        ] );
+            'name' => 'Home',
+            'title' => 'Sumi Noodle Bar | Prenzlauer Berg, Berlin',
+            'path' => '',
+            'tag' => 'root',
+            'domain' => '',
+            'theme' => $this->theme,
+            'status' => 1,
+            'cache' => 5,
+        ];
 
-        $version->files()->attach( array_unique( array_merge( [$fileId], $this->ids( $config ), $this->ids( $content ), $this->ids( $meta ) ) ) );
-        $version->elements()->attach( $elementId );
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
-    }
-
-
-    /**
-     * Returns file IDs referenced anywhere in the given data.
-     *
-     * @param mixed $value Content or metadata
-     * @return array<int, string> File IDs
-     */
-    protected function ids( mixed $value ) : array
-    {
-        $ids = [];
-
-        if( is_array( $value ) )
-        {
-            if( ( $value['type'] ?? null ) === 'file' && is_string( $value['id'] ?? null )
-                && !isset( $value['data'] ) && !isset( $value['group'] )
-            ) {
-                $ids[] = $value['id'];
-            }
-
-            foreach( $value as $item ) {
-                $ids = array_merge( $ids, $this->ids( $item ) );
-            }
-        }
-
-        return $ids;
-    }
-
-
-    /**
-     * Returns the file ID for a curated demo photo.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function img( string $key ) : string
-    {
-        [$photo, $name, $desc] = self::PHOTOS[$key];
-        return $this->image( $photo, $name, $desc );
+        return $this->publishPage( $page, $data, ['config' => $config, 'meta' => $meta, 'content' => $content], $elementId, [$fileId] );
     }
 
 
@@ -585,54 +501,19 @@ SVG;
      *
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
-     * @param Page $parent Parent page
-     * @return Page Created page
+     * @param PageView $parent Parent page
+     * @return PageView Created page
      */
-    protected function page( array $data, array $content, Page $parent ) : Page
+    protected function page( array $data, array $content, PageView $parent ) : PageView
     {
         $elementId = $this->element();
-        $contentIds = $this->ids( $content );
-        $fileId = $contentIds[0] ?? $this->file();
-        $description = self::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
-        $meta = [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => $description,
-                'keywords' => 'Sumi, Berlin noodle bar, restaurant, ramen, food, drinks, Japanese kitchen',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => $data['title'] ?? '',
-                'description' => $description,
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
+        $fileId = $this->ids( $content )[0] ?? $this->file();
+
+        $footer = [
+            ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $content[] = ['id' => Utils::uid(), 'type' => 'reference', 'refid' => $elementId, 'group' => 'footer'];
-
-        $page = Page::forceCreate( $data + [
-            'theme' => $this->theme,
-            'editor' => 'demo',
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-        $page->appendToNode( $parent )->save();
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => $data['lang'] ?? 'en',
-            'data' => array_diff_key( $data, ['content' => 1, 'meta' => 1, 'id' => 1] ) + [
-                'domain' => '',
-                'theme' => $this->theme,
-            ],
-            'aux' => ['meta' => $meta, 'content' => $content],
-            'editor' => 'demo',
-        ] );
-
-        $version->elements()->attach( $elementId );
-        $version->files()->attach( array_unique( array_merge( [$fileId], $contentIds, $this->ids( $meta ) ) ) );
-
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
+        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'Sumi, Berlin noodle bar, restaurant, ramen, food, drinks, Japanese kitchen' );
     }
 
 

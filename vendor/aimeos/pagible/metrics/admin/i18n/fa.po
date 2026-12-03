@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "بازدیدها و ویزیت‌ها"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "بازدیدها"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "ویزیت‌ها"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "تبدیل‌ها"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "مدت ویزیت‌ها (دقیقه)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "مدت"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "جستجوی Google: نمایش‌ها و کلیک‌ها"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "نمایش‌ها"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "کلیک‌ها"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "جستجوی گوگل: نرخ کلیک"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "درصد"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "بازدیدهای صفحه"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "ویزیت‌های صفحه"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "مدت ویزیت (دقیقه)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "نمایش‌های Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "کلیک‌های Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "نرخ کلیک گوگل"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "زمان رفت‌وبرگشت"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "زمان تا نخستین بایت"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "نخستین نمایش محتوا"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "بزرگ‌ترین نمایش محتوا"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "تعامل تا نمایش بعدی"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "جابه‌جایی تجمعی چیدمان"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "خطا در دریافت آمار"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "معیارهای صفحه"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "روز"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "بینش‌های هفتگی"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "ارجاع‌دهنده‌ها"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "کشورها"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "سرعت صفحه"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "جستجوی Google: عبارت‌ها"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "درصد"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "معیارها"

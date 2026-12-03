@@ -1,0 +1,2180 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: pt-BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Error transcribing file"
+msgstr "Erro ao transcrever o arquivo"
+
+msgid "Error translating texts"
+msgstr "Erro ao traduzir os textos"
+
+msgid "Prompt is required for generating text"
+msgstr "O prompt é obrigatório para gerar texto"
+
+msgid "Error generating text"
+msgstr "Erro ao gerar o texto"
+
+msgid "Error switching language"
+msgstr "Erro ao trocar o idioma"
+
+msgid "The chat assistant is not available."
+msgstr "O assistente de chat não está disponível."
+
+msgid "A response is already being generated. Please wait for it to finish."
+msgstr "Uma resposta já está sendo gerada. Aguarde até que ela seja concluída."
+
+msgid "Too many requests. Please wait a moment and try again."
+msgstr "Muitas solicitações. Aguarde um momento e tente novamente."
+
+msgid "Open commands"
+msgstr "Abrir comandos"
+
+msgid "Confirm dialog"
+msgstr "Confirmar diálogo"
+
+msgid "Save changes"
+msgstr "Salvar alterações"
+
+msgid "Open publish menu"
+msgstr "Abrir menu de publicação"
+
+msgid "New page, file or element"
+msgstr "Nova página, arquivo ou elemento"
+
+msgid "Search in list"
+msgstr "Pesquisar na lista"
+
+msgid "Previous tab"
+msgstr "Aba anterior"
+
+msgid "Next tab"
+msgstr "Próxima aba"
+
+msgid "Show or hide side panel"
+msgstr "Mostrar ou ocultar painel lateral"
+
+msgid "Back to list view"
+msgstr "Voltar para a visualização em lista"
+
+msgid "Show keyboard shortcuts"
+msgstr "Mostrar atalhos de teclado"
+
+msgid "Select focused page, file or element"
+msgstr "Selecionar página, arquivo ou elemento em foco"
+
+msgid "Delete focused page, file or element"
+msgstr "Excluir página, arquivo ou elemento em foco"
+
+msgid "Copy page"
+msgstr "Copiar página"
+
+msgid "Cut page"
+msgstr "Recortar página"
+
+msgid "Paste page"
+msgstr "Colar página"
+
+msgid "Pages"
+msgstr "Páginas"
+
+msgid "Go to pages"
+msgstr "Ir para páginas"
+
+msgid "Media"
+msgstr "Mídia"
+
+msgid "Go to media"
+msgstr "Ir para mídia"
+
+msgid "Shared elements"
+msgstr "Elementos compartilhados"
+
+msgid "Go to shared elements"
+msgstr "Ir para elementos compartilhados"
+
+msgid "Users"
+msgstr "Usuários"
+
+msgid "Go to users"
+msgstr "Ir para usuários"
+
+msgid "All languages"
+msgstr "Todos os idiomas"
+
+msgid "Selected languages"
+msgstr "Idiomas selecionados"
+
+msgid "No languages"
+msgstr "Nenhum idioma"
+
+msgid "Access roles updated"
+msgstr "Funções de acesso atualizadas"
+
+msgid "Backend roles updated"
+msgstr "Funções do backend atualizadas"
+
+msgid "Error updating access roles"
+msgstr "Erro ao atualizar as funções de acesso"
+
+msgid "Error updating CMS permissions"
+msgstr "Erro ao atualizar as permissões do CMS"
+
+msgid "User created"
+msgstr "Usuário criado"
+
+msgid "Error creating user"
+msgstr "Erro ao criar o usuário"
+
+msgid "Error fetching access roles"
+msgstr "Erro ao buscar as funções de acesso"
+
+msgid "Error fetching user access roles"
+msgstr "Erro ao buscar as funções de acesso do usuário"
+
+msgid "Create user"
+msgstr "Criar usuário"
+
+msgid "Email address"
+msgstr "Endereço de e-mail"
+
+msgid "Search user by email"
+msgstr "Pesquisar usuário por e-mail"
+
+msgid "Search"
+msgstr "Pesquisar"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Account"
+msgstr "Conta"
+
+msgid "Assigned frontend roles"
+msgstr "Funções de frontend atribuídas"
+
+msgid "Roles granting access to restricted pages"
+msgstr "Funções que concedem acesso a páginas restritas"
+
+msgid "Assigned backend roles"
+msgstr "Funções de backend atribuídas"
+
+msgid "Custom"
+msgstr "Personalizada"
+
+msgid "Available roles"
+msgstr "Funções disponíveis"
+
+msgid "Roles defining what the user can do in the admin panel"
+msgstr ""
+"Funções que definem o que o usuário pode fazer no painel administrativo"
+
+msgid "Writable languages"
+msgstr "Idiomas editáveis"
+
+msgid "Languages of the pages, elements and files the user can change"
+msgstr "Idiomas das páginas, elementos e arquivos que o usuário pode alterar"
+
+msgid "No entries found"
+msgstr "Nenhum registro encontrado"
+
+msgid "Actions"
+msgstr "Ações"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "What shall I do for you?"
+msgstr "O que posso fazer por você?"
+
+msgid "Press Enter to open the chat"
+msgstr "Pressione Enter para abrir o chat"
+
+msgid "Hide help"
+msgstr "Ocultar ajuda"
+
+msgid "Show help"
+msgstr "Mostrar ajuda"
+
+msgid "Send"
+msgstr "Enviar"
+
+msgid "Dictate"
+msgstr "Ditar"
+
+msgid "Help"
+msgstr "Ajuda"
+
+msgid "Used elements"
+msgstr "Elementos usados"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Reset"
+msgstr "Redefinir"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "MIME"
+msgstr "MIME"
+
+msgid "editor"
+msgstr "Editor"
+
+msgid "created"
+msgstr "Criado"
+
+msgid "updated"
+msgstr "Atualizado"
+
+msgid "deleted"
+msgstr "Excluído"
+
+msgid "Meta data"
+msgstr "Metadados"
+
+msgid "Fields"
+msgstr "Campos"
+
+msgid "Meta tags"
+msgstr "Meta tags"
+
+msgid "Configuration"
+msgstr "Configuração"
+
+msgid "Content"
+msgstr "Conteúdo"
+
+msgid "Conflicts from %{editor}"
+msgstr "Conflitos de %{editor}"
+
+msgid "%{count} / %{total}"
+msgstr "%{count} / %{total}"
+
+msgid "Revert"
+msgstr "Reverter"
+
+msgid "Changes"
+msgstr "Alterações"
+
+msgid "Removed"
+msgstr "Removido"
+
+msgid "Added"
+msgstr "Adicionado"
+
+msgid "Use theirs"
+msgstr "Usar a versão deles"
+
+msgid "Keep mine"
+msgstr "Manter a minha"
+
+msgid "Merge both"
+msgstr "Mesclar ambas"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "A resposta foi interrompida e pode estar incompleta."
+
+msgid "Sorry, something went wrong."
+msgstr "Desculpe, algo deu errado."
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "AI Assistant"
+msgstr "Assistente de IA"
+
+msgid "New chat"
+msgstr "Novo chat"
+
+msgid "Thinking ..."
+msgstr "Pensando ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Send a message ..."
+msgstr "Envie uma mensagem ..."
+
+msgid "Chat message"
+msgstr "Mensagem do chat"
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "Go to"
+msgstr "Ir para"
+
+msgid "New"
+msgstr "Novo"
+
+msgid "Commands"
+msgstr "Comandos"
+
+msgid "Type a command or search pages, files and elements"
+msgstr "Digite um comando ou pesquise páginas, arquivos e elementos"
+
+msgid "Command or search term"
+msgstr "Comando ou termo de pesquisa"
+
+msgid "then"
+msgstr "depois"
+
+msgid "Search failed, please try again"
+msgstr "A pesquisa falhou, tente novamente"
+
+msgid "No results"
+msgstr "Nenhum resultado"
+
+msgid "Purge"
+msgstr "Excluir permanentemente"
+
+msgid "The following entry will be permanently deleted and cannot be restored:"
+msgid_plural ""
+"The following %{num} entries will be permanently deleted and cannot be "
+"restored:"
+msgstr[0] ""
+"O seguinte registro será excluído permanentemente e não poderá ser "
+"restaurado:"
+msgstr[1] ""
+"Os seguintes %{num} registros serão excluídos permanentemente e não poderão "
+"ser restaurados:"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "View history"
+msgstr "Ver histórico"
+
+msgid "View merge changes"
+msgstr "Ver alterações da mesclagem"
+
+msgid "Publish"
+msgstr "Publicar"
+
+msgid "Publish & Close"
+msgstr "Publicar e fechar"
+
+msgid "Schedule"
+msgstr "Agendar"
+
+msgid "Schedule & Close"
+msgstr "Agendar e fechar"
+
+msgid "Toggle side menu"
+msgstr "Alternar menu lateral"
+
+msgid "yes"
+msgstr "Sim"
+
+msgid "no"
+msgstr "Não"
+
+msgid "Error fetching references"
+msgstr "Erro ao buscar as referências"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Restricted"
+msgstr "Restrito"
+
+msgid "Elements"
+msgstr "Elementos"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Versions"
+msgstr "Versões"
+
+msgid "Published"
+msgstr "Publicado"
+
+msgid "Edit properties"
+msgstr "Editar propriedades"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "Aplicar as propriedades selecionadas a %{num} registro."
+msgstr[1] "Aplicar as propriedades selecionadas a %{num} registros."
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Language of the content"
+msgstr "Idioma do conteúdo"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Name to find the shared element in the element list"
+msgstr "Nome para encontrar o elemento compartilhado na lista de elementos"
+
+msgid "Language of the element content, choose none if used in all languages"
+msgstr ""
+"Idioma do conteúdo do elemento, escolha nenhum se for usado em todos os "
+"idiomas"
+
+msgid "Error adding shared element"
+msgstr "Erro ao adicionar o elemento compartilhado"
+
+msgid "Error trashing shared element"
+msgstr "Erro ao mover o elemento compartilhado para a lixeira"
+
+msgid "Error restoring shared element"
+msgstr "Erro ao restaurar o elemento compartilhado"
+
+msgid "Error publishing shared element"
+msgstr "Erro ao publicar o elemento compartilhado"
+
+msgid "Error purging shared element"
+msgstr "Erro ao excluir permanentemente o elemento compartilhado"
+
+msgid "Error saving shared element"
+msgstr "Erro ao salvar o elemento compartilhado"
+
+msgid "Error fetching shared elements"
+msgstr "Erro ao buscar os elementos compartilhados"
+
+msgid "Toggle selection"
+msgstr "Alternar seleção"
+
+msgid "Add element"
+msgstr "Adicionar elemento"
+
+msgid "Reload elements"
+msgstr "Recarregar elementos"
+
+msgid "Translate"
+msgstr "Traduzir"
+
+msgid "Generate text"
+msgstr "Gerar texto"
+
+msgid "Updated by other editor"
+msgstr "Atualizado por outro editor"
+
+msgid "Overwritten"
+msgstr "Sobrescrito"
+
+msgid "Mobile"
+msgstr "Celular"
+
+msgid "Tablet"
+msgstr "Tablet"
+
+msgid "Computer"
+msgstr "Computador"
+
+msgid "Full width"
+msgstr "Largura total"
+
+msgid "Content Element"
+msgstr "Elemento de conteúdo"
+
+msgid "Add element before"
+msgstr "Adicionar elemento antes"
+
+msgid "Add element after"
+msgstr "Adicionar elemento depois"
+
+msgid "Remove element"
+msgstr "Remover elemento"
+
+msgid "Responsive preview"
+msgstr "Visualização responsiva"
+
+msgid "Change to"
+msgstr "Alterar para"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Error adding file %{path}"
+msgstr "Erro ao adicionar o arquivo %{path}"
+
+msgid "Error creating file"
+msgstr "Erro ao criar o arquivo"
+
+msgid "Create image"
+msgstr "Criar imagem"
+
+msgid "Describe the image content"
+msgstr "Descreva o conteúdo da imagem"
+
+msgid "Describe the subject, style and colors of the image to generate"
+msgstr "Descreva o tema, o estilo e as cores da imagem a ser gerada"
+
+msgid "New image"
+msgstr "Nova imagem"
+
+msgid "Current images"
+msgstr "Imagens atuais"
+
+msgid "Images used"
+msgstr "Imagens usadas"
+
+msgid "Select images"
+msgstr "Selecionar imagens"
+
+msgid "Error copying to clipboard"
+msgstr "Erro ao copiar para a área de transferência"
+
+msgid "Copied to clipboard"
+msgstr "Copiado para a área de transferência"
+
+msgid "Error describing file"
+msgstr "Erro ao descrever o arquivo"
+
+msgid "Error saving file"
+msgstr "Erro ao salvar o arquivo"
+
+msgid "Transcription is only available for audio and video files"
+msgstr "A transcrição está disponível apenas para arquivos de áudio e vídeo"
+
+msgid "Name to find the file in the media list"
+msgstr "Nome para encontrar o arquivo na lista de mídia"
+
+msgid "Language of the file content, choose none if used in all languages"
+msgstr ""
+"Idioma do conteúdo do arquivo, escolha nenhum se for usado em todos os "
+"idiomas"
+
+msgid "Copy URL"
+msgstr "Copiar URL"
+
+msgid "Descriptions"
+msgstr "Descrições"
+
+msgid "Translate text"
+msgstr "Traduzir texto"
+
+msgid "Generate description"
+msgstr "Gerar descrição"
+
+msgid "Description (%{lang})"
+msgstr "Descrição (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Texto alternativo para leitores de tela e mecanismos de busca, também usado "
+"como legenda"
+
+msgid "Transcriptions"
+msgstr "Transcrições"
+
+msgid "Transcribe file content"
+msgstr "Transcrever o conteúdo do arquivo"
+
+msgid "Transcription (%{lang})"
+msgstr "Transcrição (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "Texto falado no formato WebVTT, exibido como legendas e transcrição"
+
+msgid "Original ratio"
+msgstr "Proporção original"
+
+msgid "No ratio"
+msgstr "Sem proporção"
+
+msgid "Square"
+msgstr "Quadrado"
+
+msgid "Error downloading image"
+msgstr "Erro ao baixar a imagem"
+
+msgid "Error editing image"
+msgstr "Erro ao editar a imagem"
+
+msgid "Select area"
+msgstr "Selecionar área"
+
+msgid "Crop selected area"
+msgstr "Cortar a área selecionada"
+
+msgid "Erase selected area"
+msgstr "Apagar a área selecionada"
+
+msgid "Edit image"
+msgstr "Editar imagem"
+
+msgid "Describe the changes"
+msgstr "Descreva as alterações"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr ""
+"Descreva o que deve ser alterado na imagem, por exemplo, deixar o céu azul"
+
+msgid "Remove background"
+msgstr "Remover fundo"
+
+msgid "Expand image"
+msgstr "Expandir imagem"
+
+msgid "Upscale image"
+msgstr "Aumentar resolução da imagem"
+
+msgid "Scale %{factor}"
+msgstr "Escala %{factor}"
+
+msgid "Rotate counter-clockwise"
+msgstr "Girar no sentido anti-horário"
+
+msgid "Rotate clockwise"
+msgstr "Girar no sentido horário"
+
+msgid "Flip horizontally"
+msgstr "Espelhar horizontalmente"
+
+msgid "Flip vertically"
+msgstr "Espelhar verticalmente"
+
+msgid "Convert to monochrome"
+msgstr "Converter para preto e branco"
+
+msgid "Download"
+msgstr "Baixar"
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "Previous edit"
+msgstr "Edição anterior"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "No video element found"
+msgstr "Nenhum elemento de vídeo encontrado"
+
+msgid "Video not loaded yet"
+msgstr "O vídeo ainda não foi carregado"
+
+msgid "Error saving video cover"
+msgstr "Erro ao salvar a capa do vídeo"
+
+msgid "Remove cover image"
+msgstr "Remover imagem de capa"
+
+msgid "Remove the cover image of this video?"
+msgstr "Remover a imagem de capa deste vídeo?"
+
+msgid "Error removing video cover"
+msgstr "Erro ao remover a capa do vídeo"
+
+msgid "No file selected"
+msgstr "Nenhum arquivo selecionado"
+
+msgid "Error uploading video cover"
+msgstr "Erro ao enviar a capa do vídeo"
+
+msgid "Use as cover image"
+msgstr "Usar como imagem de capa"
+
+msgid "Upload cover image"
+msgstr "Enviar imagem de capa"
+
+msgid "Error trashing file"
+msgstr "Erro ao mover o arquivo para a lixeira"
+
+msgid "Error restoring file"
+msgstr "Erro ao restaurar o arquivo"
+
+msgid "Error publishing file"
+msgstr "Erro ao publicar o arquivo"
+
+msgid "Error purging file"
+msgstr "Erro ao excluir permanentemente o arquivo"
+
+msgid "Error fetching files"
+msgstr "Erro ao buscar os arquivos"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Descrições de %{num} arquivo traduzidas"
+msgstr[1] "Descrições de %{num} arquivos traduzidas"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Erro ao traduzir as descrições após %{done} de %{total} arquivos"
+
+msgid "Error translating descriptions"
+msgstr "Erro ao traduzir as descrições"
+
+msgid "No missing descriptions to translate"
+msgstr "Nenhuma descrição ausente para traduzir"
+
+msgid "Translate descriptions"
+msgstr "Traduzir descrições"
+
+msgid "Reload files"
+msgstr "Recarregar arquivos"
+
+msgid "Grid view"
+msgstr "Visualização em grade"
+
+msgid "Protect access"
+msgstr "Proteger acesso"
+
+msgid "Only visitors allowed to view the page using the file can download it"
+msgstr ""
+"Somente visitantes autorizados a ver a página que usa o arquivo podem baixá-"
+"lo"
+
+msgid "Add files"
+msgstr "Adicionar arquivos"
+
+msgid "At least one URL is longer than 255 characters"
+msgstr "Pelo menos uma URL tem mais de 255 caracteres"
+
+msgid "At least one file is not of type \"%{mime}*\""
+msgstr "Pelo menos um arquivo não é do tipo \"%{mime}*\""
+
+msgid "The file is not of type \"%{mime}*\""
+msgstr "O arquivo não é do tipo \"%{mime}*\""
+
+msgid "Add files from URLs"
+msgstr "Adicionar arquivos a partir de URLs"
+
+msgid "Add file"
+msgstr "Adicionar arquivo"
+
+msgid "Enter one URL per line"
+msgstr "Insira uma URL por linha"
+
+msgid "URLs"
+msgstr "URLs"
+
+msgid "Files are downloaded from these URLs and added to the media list"
+msgstr "Os arquivos são baixados dessas URLs e adicionados à lista de mídia"
+
+msgid "Enter URL"
+msgstr "Inserir URL"
+
+msgid "The file is downloaded from this URL and added to the media list"
+msgstr "O arquivo é baixado desta URL e adicionado à lista de mídia"
+
+msgid "Size"
+msgstr "Tamanho"
+
+msgid "Shared element"
+msgstr "Elemento compartilhado"
+
+msgid "Content block"
+msgstr "Bloco de conteúdo"
+
+msgid "Group: %{group} · Position %{num}"
+msgstr "Grupo: %{group} · Posição %{num}"
+
+msgid "Moved from position %{from} to %{to}"
+msgstr "Movido da posição %{from} para %{to}"
+
+msgid "%{num} field changed"
+msgid_plural "%{num} fields changed"
+msgstr[0] "%{num} campo alterado"
+msgstr[1] "%{num} campos alterados"
+
+msgid "%{selected} of %{total} selected"
+msgstr "%{selected} de %{total} selecionados"
+
+msgid "Unknown date"
+msgstr "Data desconhecida"
+
+msgid "Block position"
+msgstr "Posição do bloco"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "%{num} block added"
+msgid_plural "%{num} blocks added"
+msgstr[0] "%{num} bloco adicionado"
+msgstr[1] "%{num} blocos adicionados"
+
+msgid "%{num} block removed"
+msgid_plural "%{num} blocks removed"
+msgstr[0] "%{num} bloco removido"
+msgstr[1] "%{num} blocos removidos"
+
+msgid "%{num} block changed"
+msgid_plural "%{num} blocks changed"
+msgstr[0] "%{num} bloco alterado"
+msgstr[1] "%{num} blocos alterados"
+
+msgid "%{num} block moved"
+msgid_plural "%{num} blocks moved"
+msgstr[0] "%{num} bloco movido"
+msgstr[1] "%{num} blocos movidos"
+
+msgid "%{num} file changed"
+msgid_plural "%{num} files changed"
+msgstr[0] "%{num} arquivo alterado"
+msgstr[1] "%{num} arquivos alterados"
+
+msgid "No changes"
+msgstr "Nenhuma alteração"
+
+msgid "History"
+msgstr "Histórico"
+
+msgid "Loading"
+msgstr "Carregando"
+
+msgid "Error fetching versions"
+msgstr "Erro ao buscar as versões"
+
+msgid "Retry"
+msgstr "Tentar novamente"
+
+msgid "Current changes"
+msgstr "Alterações atuais"
+
+msgid "Scheduled for %{date}"
+msgstr "Agendado para %{date}"
+
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+msgid "Block added"
+msgstr "Bloco adicionado"
+
+msgid "Block removed"
+msgstr "Bloco removido"
+
+msgid "Keep current position"
+msgstr "Manter a posição atual"
+
+msgid "Keep current value"
+msgstr "Manter o valor atual"
+
+msgid "Previous version: Latest saved version"
+msgstr "Versão anterior: última versão salva"
+
+msgid "Previous version: %{date}"
+msgstr "Versão anterior: %{date}"
+
+msgid "%{selected} of %{total} selected for reverting"
+msgstr "%{selected} de %{total} selecionados para reverter"
+
+msgid "Revert selected changes"
+msgstr "Reverter as alterações selecionadas"
+
+msgid "Restore previous version"
+msgstr "Restaurar a versão anterior"
+
+msgid "Previous value"
+msgstr "Valor anterior"
+
+msgid "New value"
+msgstr "Novo valor"
+
+msgid "Enlarge %{name}"
+msgstr "Ampliar %{name}"
+
+msgid "Loading preview"
+msgstr "Carregando visualização"
+
+msgid "Preview unavailable"
+msgstr "Visualização indisponível"
+
+msgid "Image preview"
+msgstr "Visualização da imagem"
+
+msgid "Close preview"
+msgstr "Fechar visualização"
+
+msgid "Table preview"
+msgstr "Visualização da tabela"
+
+msgid "%{num} row omitted"
+msgid_plural "%{num} rows omitted"
+msgstr[0] "%{num} linha omitida"
+msgstr[1] "%{num} linhas omitidas"
+
+msgid "Close navigation"
+msgstr "Fechar navegação"
+
+msgid "Open navigation"
+msgstr "Abrir navegação"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Updated by another user"
+msgstr "Atualizado por outro usuário"
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Search for"
+msgstr "Pesquisar por"
+
+msgctxt "editor person"
+msgid "Editor"
+msgstr "Editor"
+
+msgid "Latest"
+msgstr "Mais recentes"
+
+msgid "Latest edit"
+msgstr "Última edição"
+
+msgid "Oldest"
+msgstr "Mais antigos"
+
+msgid "Oldest edit"
+msgstr "Edição mais antiga"
+
+msgid "Position"
+msgstr "Posição"
+
+msgid "Tree"
+msgstr "Árvore"
+
+msgid "Usage"
+msgstr "Uso"
+
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgid "No entries yet"
+msgstr "Nenhum registro ainda"
+
+msgid "Panels"
+msgstr "Painéis"
+
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgid "Error changing page access"
+msgstr "Erro ao alterar o acesso à página"
+
+msgid "Access changes take effect immediately after cache expiry"
+msgstr ""
+"As alterações de acesso entram em vigor imediatamente após a expiração do "
+"cache"
+
+msgid "Visibility"
+msgstr "Visibilidade"
+
+msgid ""
+"Public pages are visible to everyone, others only to logged in users or "
+"users with the selected roles"
+msgstr ""
+"Páginas públicas são visíveis para todos, as demais apenas para usuários "
+"conectados ou usuários com as funções selecionadas"
+
+msgid "Public"
+msgstr "Público"
+
+msgid "Authenticated users"
+msgstr "Usuários autenticados"
+
+msgid "Access"
+msgstr "Acesso"
+
+msgid "Only visitors with one of these roles can view the page"
+msgstr "Somente visitantes com uma destas funções podem ver a página"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Alterações em massa de páginas são limitadas a %{count} páginas"
+
+msgid "Apply recursively"
+msgstr "Aplicar recursivamente"
+
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Aplicar as propriedades selecionadas a %{num} página."
+msgstr[1] "Aplicar as propriedades selecionadas a %{num} páginas."
+
+msgid "Change status"
+msgstr "Alterar status"
+
+msgid "Status"
+msgstr "Status"
+
+msgid ""
+"Disabled pages are offline, hidden pages are online but not shown in the "
+"navigation"
+msgstr ""
+"Páginas desativadas ficam offline, páginas ocultas ficam online, mas não são "
+"exibidas na navegação"
+
+msgid "Change cache time"
+msgstr "Alterar tempo de cache"
+
+msgid "Cache time"
+msgstr "Tempo de cache"
+
+msgid "How long the generated page is cached before it is created again"
+msgstr ""
+"Por quanto tempo a página gerada fica em cache antes de ser criada novamente"
+
+msgid "Change source language"
+msgstr "Alterar o idioma de origem"
+
+msgid "Source language"
+msgstr "Língua de origem"
+
+msgid "Language of the source page content"
+msgstr "Idioma do conteúdo da página de origem"
+
+msgid "Change theme"
+msgstr "Alterar tema"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Design used to display the page"
+msgstr "Design usado para exibir a página"
+
+msgid "Change page type"
+msgstr "Alterar tipo de página"
+
+msgid "Page type"
+msgstr "Tipo de página"
+
+msgid "Template of the theme which defines the page layout"
+msgstr "Modelo do tema que define o layout da página"
+
+msgid "Change tag"
+msgstr "Alterar tag"
+
+msgid "Page tag"
+msgstr "Tag da página"
+
+msgid "Internal identifier to find the page in templates, e.g. blog"
+msgstr ""
+"Identificador interno para encontrar a página nos modelos, por exemplo, blog"
+
+msgid "Change domain"
+msgstr "Alterar domínio"
+
+msgid "Domain"
+msgstr "Domínio"
+
+msgid "Domain the page is available at, e.g. example.com"
+msgstr "Domínio em que a página está disponível, por exemplo, example.com"
+
+msgctxt "page status"
+msgid "Enable"
+msgstr "Ativar"
+
+msgctxt "page status"
+msgid "Disable"
+msgstr "Desativar"
+
+msgid "Clear cache"
+msgstr "Limpar cache"
+
+msgid "Ignore changes"
+msgstr "Ignorar alterações"
+
+msgid "Delete this language"
+msgstr "Excluir este idioma"
+
+msgid "Restore this language"
+msgstr "Restaurar este idioma"
+
+msgid "Purge language"
+msgstr "Excluir idioma permanentemente"
+
+msgid "Content element not found"
+msgstr "Elemento de conteúdo não encontrado"
+
+msgid "Not available for this content element"
+msgstr "Não disponível para este elemento de conteúdo"
+
+msgid "Error splitting text"
+msgstr "Erro ao dividir o texto"
+
+msgid "Describe the task you want to perform"
+msgstr "Descreva a tarefa que você deseja realizar"
+
+msgid "Refining ..."
+msgstr "Refinando ..."
+
+msgid "Refine content based on prompt"
+msgstr "Refinar o conteúdo com base no prompt"
+
+msgid "AI can add or improve content based on your input"
+msgstr "A IA pode adicionar ou melhorar conteúdo com base no que você informar"
+
+msgid "It can take a long time depending on the task and content size"
+msgstr ""
+"Pode levar bastante tempo, dependendo da tarefa e do tamanho do conteúdo"
+
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Recortar"
+
+msgid "Paste"
+msgstr "Colar"
+
+msgid "Merge"
+msgstr "Mesclar"
+
+msgid "Move element"
+msgstr "Mover elemento"
+
+msgid "Paste before"
+msgstr "Colar antes"
+
+msgid "Paste after"
+msgstr "Colar depois"
+
+msgid "Insert before"
+msgstr "Inserir antes"
+
+msgid "Insert after"
+msgstr "Inserir depois"
+
+msgid "Make shared"
+msgstr "Compartilhar"
+
+msgid "Replace with local copy"
+msgstr "Substituir por uma cópia local"
+
+msgctxt "text element"
+msgid "Split"
+msgstr "Dividir"
+
+msgid "Double-click to edit"
+msgstr "Clique duas vezes para editar"
+
+msgid "Preview mode"
+msgstr "Modo de visualização"
+
+msgid "Not CMS content"
+msgstr "Não é conteúdo do CMS"
+
+msgid "Detail"
+msgstr "Detalhes"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "Config"
+msgstr "Configuração"
+
+msgid "Path must not start with a slash (/)"
+msgstr "O caminho não pode começar com uma barra (/)"
+
+msgid "URL is not valid"
+msgstr "A URL não é válida"
+
+msgid "Field is required"
+msgstr "O campo é obrigatório"
+
+msgid "The path is already in use by another page"
+msgstr "O caminho já está sendo usado por outra página"
+
+msgid "Language of the page content"
+msgstr "Idioma do conteúdo da página"
+
+msgid "Page title"
+msgstr "Título da página"
+
+msgid "Shown in the browser tab and search results"
+msgstr "Exibido na aba do navegador e nos resultados de pesquisa"
+
+msgid "Page name"
+msgstr "Nome da página"
+
+msgid "Short name shown in the navigation menus"
+msgstr "Nome curto exibido nos menus de navegação"
+
+msgid "URL path"
+msgstr "Caminho da URL"
+
+msgid "Part of the page URL after the domain, e.g. about-us"
+msgstr "Parte da URL da página após o domínio, por exemplo, about-us"
+
+msgid "Redirect URL"
+msgstr "URL de redirecionamento"
+
+msgid "Visitors are forwarded to this URL instead of seeing the page"
+msgstr "Os visitantes são encaminhados para esta URL em vez de ver a página"
+
+msgid "The element has already been added"
+msgstr "O elemento já foi adicionado"
+
+msgid "Remove content element"
+msgstr "Remover elemento de conteúdo"
+
+msgid "Needs update"
+msgstr "Precisa de atualização"
+
+msgid "Missing"
+msgstr "Ausente"
+
+msgid "AI draft"
+msgstr "Rascunho de IA"
+
+msgid "Up to date"
+msgstr "Atualizado"
+
+msgid "Error fetching translation states"
+msgstr "Erro ao buscar os estados de tradução"
+
+msgid "Error adding root page"
+msgstr "Erro ao adicionar a página raiz"
+
+msgid "Error translating page"
+msgstr "Erro ao traduzir a página"
+
+msgid "Error adding language"
+msgstr "Erro ao adicionar o idioma"
+
+msgid "Error fetching pages"
+msgstr "Erro ao buscar as páginas"
+
+msgid "Error searching pages"
+msgstr "Erro ao pesquisar as páginas"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} minuto"
+msgstr[1] "%{num} minutos"
+
+msgid "Translating into %{langs}"
+msgstr "Traduzindo para %{langs}"
+
+msgid "Add page"
+msgstr "Adicionar página"
+
+msgid "Reload page tree"
+msgstr "Recarregar árvore de páginas"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Traduzindo %{done} de %{total}"
+
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr "Use as setas para navegar. Alt mais as setas para reordenar."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Movida para a posição %{position} de %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Desaninhada para o nível %{level}, posição %{position} de %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Aninhada no nível %{level}, posição %{position} de %{total}"
+
+msgid "Toggle child nodes"
+msgstr "Expandir/recolher nós filhos"
+
+msgid "Hidden in navigation"
+msgstr "Oculto na navegação"
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Aplicar as configurações de acesso a %{num} página."
+msgstr[1] "Aplicar as configurações de acesso a %{num} páginas."
+
+msgid "Password"
+msgstr "Senha"
+
+msgid "Hide password"
+msgstr "Ocultar senha"
+
+msgid "Show password"
+msgstr "Mostrar senha"
+
+msgid "You are not signed in yet"
+msgstr "Você ainda não está conectado"
+
+msgid "Session expired"
+msgstr "Sessão expirada"
+
+msgid "Logout"
+msgstr "Sair"
+
+msgid ""
+"Please sign in again in the new tab and return here to continue. Your "
+"unsaved changes are kept."
+msgstr ""
+"Entre novamente na nova aba e volte aqui para continuar. Suas alterações não "
+"salvas serão mantidas."
+
+msgid "Please sign in again to continue. Your unsaved changes are kept."
+msgstr ""
+"Entre novamente para continuar. Suas alterações não salvas serão mantidas."
+
+msgid "Sign in"
+msgstr "Entrar"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Content elements"
+msgstr "Elementos de conteúdo"
+
+msgid "New elements"
+msgstr "Novos elementos"
+
+msgid "Only elements in %{lang}"
+msgstr "Somente elementos em %{lang}"
+
+msgid "Uncategorized"
+msgstr "Sem categoria"
+
+msgid "Error fetching content elements"
+msgstr "Erro ao buscar os elementos de conteúdo"
+
+msgid "General"
+msgstr "Geral"
+
+msgid "Close dialog or menu"
+msgstr "Fechar diálogo ou menu"
+
+msgid "Move between commands and results"
+msgstr "Alternar entre comandos e resultados"
+
+msgid "Run command or open result"
+msgstr "Executar comando ou abrir resultado"
+
+msgid "Close command palette"
+msgstr "Fechar paleta de comandos"
+
+msgid "Lists"
+msgstr "Listas"
+
+msgid "Edit views"
+msgstr "Telas de edição"
+
+msgid "Page content"
+msgstr "Conteúdo da página"
+
+msgid "Move content element up or down"
+msgstr "Mover elemento de conteúdo para cima ou para baixo"
+
+msgid "Page tree"
+msgstr "Árvore de páginas"
+
+msgid "Move between pages"
+msgstr "Navegar entre páginas"
+
+msgid "Expand page"
+msgstr "Expandir página"
+
+msgid "Add subpage to focused page"
+msgstr "Adicionar subpágina à página em foco"
+
+msgid "Reorder or re-nest page"
+msgstr "Reordenar ou reaninhar página"
+
+msgid "AI chat"
+msgstr "Chat com IA"
+
+msgid "Send message"
+msgstr "Enviar mensagem"
+
+msgid "New line"
+msgstr "Nova linha"
+
+msgid "Recall previous messages"
+msgstr "Recuperar mensagens anteriores"
+
+msgid "Translate into"
+msgstr "Traduzir para"
+
+msgid "Languages"
+msgstr "Idiomas"
+
+msgid ""
+"Nothing to translate, the pages are up to date or already being translated"
+msgstr ""
+"Nada para traduzir, as páginas estão atualizadas ou já estão sendo traduzidas"
+
+msgid "%{num} page selected."
+msgid_plural "%{num} pages selected."
+msgstr[0] "%{num} página selecionada."
+msgstr[1] "%{num} páginas selecionadas."
+
+msgid ""
+"Only missing and outdated translations are created. Pages in their source "
+"language and up to date translations are skipped. The translations run in "
+"the background and are saved as drafts for review."
+msgstr ""
+"Somente as traduções ausentes e desatualizadas são criadas. As páginas em "
+"seu idioma de origem e as traduções atualizadas são ignoradas. As traduções "
+"são executadas em segundo plano e salvas como rascunhos para revisão."
+
+msgid "Unsaved changes"
+msgstr "Alterações não salvas"
+
+msgid "You have unsaved changes that will be lost if you leave."
+msgstr "Você tem alterações não salvas que serão perdidas se sair."
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Save & leave"
+msgstr "Salvar e sair"
+
+msgid "Failed to load user"
+msgstr "Falha ao carregar o usuário"
+
+msgid "Logout failed"
+msgstr "Falha ao sair"
+
+msgid "Toggle light/dark mode"
+msgstr "Alternar modo claro/escuro"
+
+msgid "Switch language"
+msgstr "Mudar idioma"
+
+msgid "User menu"
+msgstr "Menu do usuário"
+
+msgid "Elements changed during the refinement were kept unchanged"
+msgstr ""
+"Os elementos alterados durante o refinamento foram mantidos sem alterações"
+
+msgid "Error refining content"
+msgstr "Erro ao refinar o conteúdo"
+
+msgid "Element not found"
+msgstr "Elemento não encontrado"
+
+msgid "Element is already shared"
+msgstr "O elemento já está compartilhado"
+
+msgid "Unable to make element shared"
+msgstr "Não foi possível compartilhar o elemento"
+
+msgid "Element is not shared"
+msgstr "O elemento não está compartilhado"
+
+msgid "Element published successfully"
+msgstr "Elemento publicado com sucesso"
+
+msgid "Element scheduled for publishing at %{date}"
+msgstr "Elemento agendado para publicação em %{date}"
+
+msgid "Error publishing element"
+msgstr "Erro ao publicar o elemento"
+
+msgid "File published successfully"
+msgstr "Arquivo publicado com sucesso"
+
+msgid "File scheduled for publishing at %{date}"
+msgstr "Arquivo agendado para publicação em %{date}"
+
+msgid "Page published successfully"
+msgstr "Página publicada com sucesso"
+
+msgid "Page scheduled for publishing at %{date}"
+msgstr "Página agendada para publicação em %{date}"
+
+msgid "Error publishing page"
+msgstr "Erro ao publicar a página"
+
+msgid "Not published, please review the changes and publish again"
+msgstr "Não publicado, revise as alterações e publique novamente"
+
+msgid "No data available"
+msgstr "Nenhum dado disponível"
+
+msgid "No version data available"
+msgstr "Nenhum dado de versão disponível"
+
+msgid "There are invalid fields, please resolve the errors first"
+msgstr "Há campos inválidos, corrija os erros primeiro"
+
+msgid "Error recording audio"
+msgstr "Erro ao gravar áudio"
+
+msgid "Value must be a hex color code"
+msgstr "O valor deve ser um código de cor hexadecimal"
+
+msgid "File is required"
+msgstr "O arquivo é obrigatório"
+
+msgid "Add file from URL"
+msgstr "Adicionar arquivo a partir de URL"
+
+msgid "Create file"
+msgstr "Criar arquivo"
+
+msgid "Upload file"
+msgstr "Enviar arquivo"
+
+msgid "Drop file here to upload"
+msgstr "Solte o arquivo aqui para enviá-lo"
+
+msgid "name"
+msgstr "Nome"
+
+msgid "description"
+msgstr "Descrição"
+
+msgid "Drop files here"
+msgstr "Solte os arquivos aqui"
+
+msgid "Map location"
+msgstr "Localização no mapa"
+
+msgid "Click the map to set the location"
+msgstr "Clique no mapa para definir a localização"
+
+msgid "Clear location"
+msgstr "Limpar localização"
+
+msgid "Value has invalid format"
+msgstr "O valor tem um formato inválido"
+
+msgid "Move column"
+msgstr "Mover coluna"
+
+msgid "Column actions"
+msgstr "Ações da coluna"
+
+msgid "Move row"
+msgstr "Mover linha"
+
+msgid "Row %{row}, column %{col}"
+msgstr "Linha %{row}, coluna %{col}"
+
+msgid "Row actions"
+msgstr "Ações da linha"
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "Sponsored"
+msgstr "Patrocinado"
+
+msgid "Nofollow"
+msgstr "Nofollow"
+
+msgid "Not a valid URL"
+msgstr "URL inválida"
+
+msgid "Invalid URL schema configuration"
+msgstr "Configuração de esquema de URL inválida"
+
+msgid "No pages found"
+msgstr "Nenhuma página encontrada"
+
+msgid "Link attribute"
+msgstr "Atributo do link"
+
+msgid "Unsupported file type"
+msgstr "Tipo de arquivo não suportado"
+
+msgid "Connection failed, please try again"
+msgstr "Falha na conexão, tente novamente"
+
+msgid "Login failed"
+msgstr "Falha no login"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Número de pixels adicionados neste lado da imagem"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Superior"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Esquerda"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Direita"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Inferior"
+
+msgid "Error erasing image part"
+msgstr "Erro ao apagar parte da imagem"
+
+msgid "Error editing image part"
+msgstr "Erro ao editar parte da imagem"
+
+msgid "Error removing background"
+msgstr "Erro ao remover o fundo"
+
+msgid "Error uncropping image"
+msgstr "Erro ao expandir a imagem"
+
+msgid "Error upscaling image"
+msgstr "Erro ao aumentar a resolução da imagem"
+
+msgid "Moved to trash"
+msgid_plural "%{num} entries moved to trash"
+msgstr[0] "Movido para a lixeira"
+msgstr[1] "%{num} registros movidos para a lixeira"
+
+msgid "publish"
+msgstr "Publicação"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Scheduled"
+msgstr "Agendados"
+
+msgid "Drafts"
+msgstr "Rascunhos"
+
+msgid "trashed"
+msgstr "Lixeira"
+
+msgid "Available only"
+msgstr "Somente disponíveis"
+
+msgid "Only trashed"
+msgstr "Somente na lixeira"
+
+msgid "Edited by me"
+msgstr "Editados por mim"
+
+msgid "languages"
+msgstr "Idiomas"
+
+msgid "Merged with changes from %{editor}"
+msgstr "Mesclado com as alterações de %{editor}"
+
+msgid "No cache"
+msgstr "Sem cache"
+
+msgid "%{num} hour"
+msgid_plural "%{num} hours"
+msgstr[0] "%{num} hora"
+msgstr[1] "%{num} horas"
+
+msgid "Disabled"
+msgstr "Desativado"
+
+msgid "Enabled"
+msgstr "Ativado"
+
+msgid "Error saving page"
+msgstr "Erro ao salvar a página"
+
+msgid "Pages are deleted as whole pages in their source language only"
+msgstr ""
+"As páginas só são excluídas como páginas inteiras em seu idioma de origem"
+
+msgid "Error trashing page"
+msgstr "Erro ao mover a página para a lixeira"
+
+msgid "Error restoring language"
+msgstr "Erro ao restaurar o idioma"
+
+msgid "Error restoring page"
+msgstr "Erro ao restaurar a página"
+
+msgid "All subpages of these pages will be purged as well."
+msgstr ""
+"Todas as subpáginas dessas páginas também serão excluídas permanentemente."
+
+msgid "Error purging page"
+msgstr "Erro ao excluir permanentemente a página"
+
+msgid "Cache cleared"
+msgstr "Cache limpo"
+
+msgid "Cache cleared for %{num} page."
+msgid_plural "Cache cleared for %{num} pages."
+msgstr[0] "Cache limpo para %{num} página."
+msgstr[1] "Cache limpo para %{num} páginas."
+
+msgid "Error clearing cache"
+msgstr "Erro ao limpar o cache"
+
+msgid "%{num} page could not be updated"
+msgid_plural "%{num} pages could not be updated"
+msgstr[0] "%{num} página não pôde ser atualizada"
+msgstr[1] "%{num} páginas não puderam ser atualizadas"
+
+msgid "Insert"
+msgstr "Inserir"
+
+msgid "Before"
+msgstr "Antes"
+
+msgid "Into"
+msgstr "Dentro"
+
+msgid "After"
+msgstr "Depois"
+
+msgid "Error inserting page"
+msgstr "Erro ao inserir a página"
+
+msgid "Error fetching page"
+msgstr "Erro ao buscar a página"
+
+msgid "Error copying page"
+msgstr "Erro ao copiar a página"
+
+msgid "Error moving page"
+msgstr "Erro ao mover a página"
+
+msgid "Page moved"
+msgstr "Página movida"
+
+msgid "Error checking the session, please try again"
+msgstr "Erro ao verificar a sessão, tente novamente"
+
+msgid "You do not have permission to access %{path}"
+msgstr "Você não tem permissão para acessar %{path}"
+
+msgid "Domain name is invalid"
+msgstr "O nome de domínio é inválido"
+
+msgid "Value is required"
+msgstr "O valor é obrigatório"
+
+msgid "At least %{num} entry is required"
+msgid_plural "At least %{num} entries are required"
+msgstr[0] "É necessário pelo menos %{num} registro"
+msgstr[1] "São necessários pelo menos %{num} registros"
+
+msgid "At most %{num} entry is allowed"
+msgid_plural "At most %{num} entries are allowed"
+msgstr[0] "É permitido no máximo %{num} registro"
+msgstr[1] "São permitidos no máximo %{num} registros"
+
+msgid "At least %{num} character is required"
+msgid_plural "At least %{num} characters are required"
+msgstr[0] "É necessário pelo menos %{num} caractere"
+msgstr[1] "São necessários pelo menos %{num} caracteres"
+
+msgid "At most %{num} character is allowed"
+msgid_plural "At most %{num} characters are allowed"
+msgstr[0] "É permitido no máximo %{num} caractere"
+msgstr[1] "São permitidos no máximo %{num} caracteres"
+
+msgid "At least %{num} row is required"
+msgid_plural "At least %{num} rows are required"
+msgstr[0] "É necessária pelo menos %{num} linha"
+msgstr[1] "São necessárias pelo menos %{num} linhas"
+
+msgid "At most %{num} row is allowed"
+msgid_plural "At most %{num} rows are allowed"
+msgstr[0] "É permitida no máximo %{num} linha"
+msgstr[1] "São permitidas no máximo %{num} linhas"
+
+msgid "Permission denied"
+msgstr "Permissão negada"
+
+msgid "Failed to load plugin"
+msgstr "Falha ao carregar o plugin"
+
+msgid "Failed to save user settings"
+msgstr "Não foi possível salvar as configurações do usuário"
+
+msgid "Error fetching translation progress"
+msgstr "Erro ao buscar o progresso da tradução"
+
+msgid "Translation is still running in the background"
+msgstr "A tradução ainda está em execução em segundo plano"
+
+msgid "%{num} translation failed"
+msgid_plural "%{num} translations failed"
+msgstr[0] "%{num} tradução falhou"
+msgstr[1] "%{num} traduções falharam"
+
+msgid "Translation finished"
+msgstr "Tradução concluída"
+
+msgctxt "cs"
+msgid "main"
+msgstr "Principal"
+
+msgctxt "cs"
+msgid "header"
+msgstr "Cabeçalho"
+
+msgctxt "cs"
+msgid "footer"
+msgstr "Rodapé"
+
+msgctxt "cs"
+msgid "sidebar"
+msgstr "Barra lateral"
+
+msgctxt "cs"
+msgid "aside"
+msgstr "Painel lateral"
+
+msgctxt "sg"
+msgid "basic"
+msgstr "Básico"
+
+msgctxt "sg"
+msgid "content"
+msgstr "Conteúdo"
+
+msgctxt "sg"
+msgid "media"
+msgstr "Mídia"
+
+msgctxt "sg"
+msgid "forms"
+msgstr "Formulários"
+
+msgctxt "as"
+msgid "type"
+msgstr "Tipo"
+
+msgctxt "as"
+msgid "state"
+msgstr "Estado"
+
+msgctxt "st"
+msgid "valid"
+msgstr "Válido"
+
+msgctxt "st"
+msgid "changed"
+msgstr "Alterado"
+
+msgctxt "st"
+msgid "error"
+msgstr "Erro"
+
+msgctxt "st"
+msgid "reference"
+msgstr "Referência"
+
+msgctxt "fn"
+msgid "files"
+msgstr "Arquivos"
+
+msgctxt "fn"
+msgid "language"
+msgstr "Idioma"
+
+msgctxt "fn"
+msgid "main"
+msgstr "Imagem principal"
+
+msgctxt "ai"
+msgid "Done"
+msgstr "Concluído"
+
+msgctxt "ai"
+msgid "Already exists"
+msgstr "Já existe"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Páginas no idioma de origem só são excluídas como páginas inteiras"
+
+msgid "Delete language"
+msgstr "Excluir idioma"
+
+msgid "Move %{num} page in \"%{lang}\" to the trash?"
+msgid_plural "Move %{num} pages in \"%{lang}\" to the trash?"
+msgstr[0] "Mover %{num} página em \"%{lang}\" para a lixeira?"
+msgstr[1] "Mover %{num} páginas em \"%{lang}\" para a lixeira?"
+
+msgid "%{num} page in its source language is skipped."
+msgid_plural "%{num} pages in their source language are skipped."
+msgstr[0] "%{num} página no idioma de origem é ignorada."
+msgstr[1] "%{num} páginas no idioma de origem são ignoradas."
+
+msgid "Error trashing language"
+msgstr "Erro ao mover o idioma para a lixeira"
+
+msgid "Error purging language"
+msgstr "Erro ao excluir o idioma permanentemente"
+
+msgid "Error ignoring changes"
+msgstr "Erro ao ignorar as alterações"
+
+msgid "Error translating pages"
+msgstr "Erro ao traduzir as páginas"
+
+msgid "Translation saved as draft, review the changes"
+msgstr "Tradução salva como rascunho, revise as alterações"
+
+msgid "Marked as up to date"
+msgstr "Marcado como atualizado"
+
+msgid "Error marking as up to date"
+msgstr "Erro ao marcar como atualizado"
+
+msgid ""
+"Nothing to translate, the page is up to date or already being translated"
+msgstr ""
+"Nada para traduzir, a página está atualizada ou já está sendo traduzida"
+
+msgid "Error adding access value"
+msgstr "Erro ao adicionar o valor de acesso"
+
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"As restrições existentes não são alteradas e continuarão fazendo referência "
+"aos valores de acesso excluídos permanentemente."
+
+msgid "Error purging access values"
+msgstr "Erro ao excluir permanentemente os valores de acesso"
+
+msgid "Roles"
+msgstr "Funções"
+
+msgid "Add access value"
+msgstr "Adicionar valor de acesso"
+
+msgid "Access value"
+msgstr "Valor de acesso"
+
+msgid "Role name which can be assigned to pages and users"
+msgstr "Nome da função que pode ser atribuída a páginas e usuários"
+
+msgid "Add"
+msgstr "Adicionar"
+
+msgid "Error fetching element"
+msgstr "Erro ao buscar o elemento"
+
+msgid "Element saved successfully"
+msgstr "Elemento salvo com sucesso"
+
+msgid "Error saving element"
+msgstr "Erro ao salvar o elemento"
+
+msgid "Element"
+msgstr "Elemento"
+
+msgid "Used by"
+msgstr "Usado por"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"A IA pode encontrar e gerenciar elementos compartilhados com base no que "
+"você informar"
+
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr ""
+"Pressione Enter ou a seta para abrir o assistente de IA e refinar em um chat"
+
+msgid "Error fetching file"
+msgstr "Erro ao buscar o arquivo"
+
+msgid "File saved successfully"
+msgstr "Arquivo salvo com sucesso"
+
+msgid "File"
+msgstr "Arquivo"
+
+msgid "Replace file"
+msgstr "Substituir arquivo"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"A IA pode encontrar e gerenciar arquivos de mídia com base no que você "
+"informar"
+
+msgid "Invalid e-mail address"
+msgstr "Endereço de e-mail inválido"
+
+msgid "Not a CMS editor"
+msgstr "Não é um editor do CMS"
+
+msgid "Access denied"
+msgstr "Acesso negado"
+
+msgid "Error: %{msg}"
+msgstr "Erro: %{msg}"
+
+msgid ""
+"Score this page 1–10 per area (content quality, readability, SEO, UX, "
+"engagement) and suggest improvements"
+msgstr ""
+"Dê uma nota de 1 a 10 para esta página em cada área (qualidade do conteúdo, "
+"legibilidade, SEO, UX, engajamento) e sugira melhorias"
+
+msgid "Please wait until the language is switched"
+msgstr "Aguarde até que o idioma seja alterado"
+
+msgid "Page saved successfully"
+msgstr "Página salva com sucesso"
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Source"
+msgstr "Origem"
+
+msgid "Trashed"
+msgstr "Na lixeira"
+
+msgctxt "editing interface"
+msgid "Editor"
+msgstr "Editor"
+
+msgid "view"
+msgstr "Visualização"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "status"
+msgstr "Status"
+
+msgid "Hidden"
+msgstr "Oculto"
+
+msgid "cache"
+msgstr "Cache"
+
+msgid "translation"
+msgstr "Tradução"
+
+msgid "Generate page based on prompt"
+msgstr "Gerar página com base no prompt"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"A IA pode criar uma página e conteúdo com base no que você informar e "
+"adicioná-la à árvore de páginas"
+
+#~ msgid "Views & Visits"
+#~ msgstr "Visualizações e visitas"
+
+#~ msgid "Views"
+#~ msgstr "Visualizações"
+
+#~ msgid "Visits"
+#~ msgstr "Visitas"
+
+#~ msgid "Conversions"
+#~ msgstr "Conversões"
+
+#~ msgid "Visit Durations (minutes)"
+#~ msgstr "Duração das visitas (minutos)"
+
+#~ msgid "Duration"
+#~ msgstr "Duração"
+
+#~ msgid "Google Search: Impressions & Clicks"
+#~ msgstr "Pesquisa Google: impressões e cliques"
+
+#~ msgid "Impressions"
+#~ msgstr "Impressões"
+
+#~ msgid "Clicks"
+#~ msgstr "Cliques"
+
+#~ msgid "Google Search: Click-through rate"
+#~ msgstr "Pesquisa Google: Taxa de cliques"
+
+#~ msgid "Percentage"
+#~ msgstr "Porcentagem"
+
+#~ msgid "Page Views"
+#~ msgstr "Visualizações de página"
+
+#~ msgid "Page Visits"
+#~ msgstr "Visitas à página"
+
+#~ msgid "Visit Duration (minutes)"
+#~ msgstr "Duração da visita (minutos)"
+
+#~ msgid "Google Impressions"
+#~ msgstr "Impressões no Google"
+
+#~ msgid "Google Clicks"
+#~ msgstr "Cliques no Google"
+
+#~ msgid "Google click-through rate"
+#~ msgstr "Taxa de cliques do Google"
+
+#~ msgid "Round trip time"
+#~ msgstr "Tempo de ida e volta"
+
+#~ msgid "Time to first byte"
+#~ msgstr "Tempo até o primeiro byte"
+
+#~ msgid "First contentful paint"
+#~ msgstr "First Contentful Paint"
+
+#~ msgid "Largest contentful paint"
+#~ msgstr "Largest Contentful Paint"
+
+#~ msgid "Interaction to next paint"
+#~ msgstr "Interaction to Next Paint"
+
+#~ msgid "Cumulative layout shift"
+#~ msgstr "Cumulative Layout Shift"
+
+#~ msgid "Error fetching metrics"
+#~ msgstr "Erro ao buscar as métricas"
+
+#~ msgid "Page metrics"
+#~ msgstr "Métricas da página"
+
+#~ msgid "Days"
+#~ msgstr "Dias"
+
+#~ msgid "Weekly Insights"
+#~ msgstr "Resumo semanal"
+
+#~ msgid "Referrers"
+#~ msgstr "Referenciadores"
+
+#~ msgid "Countries"
+#~ msgstr "Países"
+
+#~ msgid "Page Speed"
+#~ msgstr "Velocidade da página"
+
+#~ msgid "Google Search: Queries"
+#~ msgstr "Pesquisa Google: consultas"
+
+#~ msgid "Percent"
+#~ msgstr "Porcentagem"
+
+#~ msgctxt "search ranking"
+#~ msgid "Position"
+#~ msgstr "Posição"
+
+#~ msgid "Metrics"
+#~ msgstr "Métricas"

@@ -133,6 +133,7 @@
         },
         "code": {
             "group": "basic",
+            "translate": false,
             "description": "Source code with syntax highlighting",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M2.114 8.063V7.9c1.005-.102 1.497-.615 1.497-1.6V4.503c0-1.094.39-1.538 1.354-1.538h.273V2h-.376C3.25 2 2.49 2.759 2.49 4.352v1.524c0 1.094-.376 1.456-1.49 1.456v1.299c1.114 0 1.49.362 1.49 1.456v1.524c0 1.593.759 2.352 2.372 2.352h.376v-.964h-.273c-.964 0-1.354-.444-1.354-1.538V9.663c0-.984-.492-1.497-1.497-1.6M13.886 7.9v.163c-1.005.103-1.497.616-1.497 1.6v1.798c0 1.094-.39 1.538-1.354 1.538h-.273v.964h.376c1.613 0 2.372-.759 2.372-2.352v-1.524c0-1.094.376-1.456 1.49-1.456V7.332c-1.114 0-1.49-.362-1.49-1.456V4.352C13.51 2.759 12.75 2 11.138 2h-.376v.964h.273c.964 0 1.354.444 1.354 1.538V6.3c0 .984.492 1.497 1.497 1.6\"/></svg>",
             "fields": {
@@ -237,7 +238,7 @@
                 "table": {
                     "type": "table",
                     "label": "table",
-                    "hint": "Table data as comma separated values, one row per line",
+                    "hint": "Enter data in the cells; add or remove rows and columns as needed",
                     "required": true
                 }
             }
@@ -323,6 +324,35 @@
                 }
             }
         },
+        "before-after": {
+            "group": "media",
+            "description": "Slider comparing two images before and after a change",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M19,3H14V5H19V18L14,12V21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M10,18H5L10,12M10,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H10V23H12V1H10V3Z\" /></svg>",
+            "fields": {
+                "title": {
+                    "type": "string",
+                    "hint": "Optional headline shown above the comparison"
+                },
+                "before": {
+                    "type": "image",
+                    "label": "before image",
+                    "hint": "Image showing the state before the change",
+                    "required": true
+                },
+                "after": {
+                    "type": "image",
+                    "label": "after image",
+                    "hint": "Image showing the result, both images should have the same size",
+                    "required": true
+                },
+                "main": {
+                    "type": "switch",
+                    "label": "load immediately",
+                    "hint": "Load the images without delay if they are visible at the top of the page",
+                    "default": false
+                }
+            }
+        },
         "video": {
             "group": "media",
             "description": "Embedded video with player controls",
@@ -377,23 +407,28 @@
                     "type": "markdown",
                     "hint": "Introduction shown below the headline"
                 },
-                "url": {
-                    "type": "url",
-                    "hint": "Page or link the main button leads to",
-                    "rel": true
+                "buttons": {
+                    "type": "items",
+                    "hint": "Buttons leading visitors to the next step",
+                    "max": 3,
+                    "item": {
+                        "label": {
+                            "type": "string",
+                            "hint": "Text of the button",
+                            "required": true
+                        },
+                        "url": {
+                            "type": "url",
+                            "hint": "Page or link the button leads to",
+                            "rel": true,
+                            "required": true
+                        }
+                    }
                 },
-                "button": {
-                    "type": "string",
-                    "hint": "Text of the main button"
-                },
-                "url-alternative": {
-                    "type": "url",
-                    "hint": "Page or link the second button leads to",
-                    "rel": true
-                },
-                "button-alternative": {
-                    "type": "string",
-                    "hint": "Text of the second button"
+                "files": {
+                    "type": "images",
+                    "label": "images",
+                    "hint": "Images shown next to the text"
                 },
                 "background": {
                     "type": "image",
@@ -414,11 +449,6 @@
                             "label": "Zoom"
                         }
                     ]
-                },
-                "files": {
-                    "type": "images",
-                    "label": "images",
-                    "hint": "Images shown next to the text"
                 }
             }
         },
@@ -466,6 +496,25 @@
                 "title": {
                     "type": "string",
                     "hint": "Optional headline shown above the cards"
+                },
+                "layout": {
+                    "type": "select",
+                    "hint": "Show cards, small badges like certificates or large figures like key numbers",
+                    "default": "cards",
+                    "options": [
+                        {
+                            "value": "cards",
+                            "label": "Cards"
+                        },
+                        {
+                            "value": "badges",
+                            "label": "Badges"
+                        },
+                        {
+                            "value": "figures",
+                            "label": "Figures"
+                        }
+                    ]
                 },
                 "columns": {
                     "type": "select",
@@ -809,6 +858,11 @@
                             "hint": "Name of the price plan",
                             "required": true
                         },
+                        "file": {
+                            "type": "image",
+                            "label": "image",
+                            "hint": "Image shown at the top of the price plan"
+                        },
                         "access": {
                             "type": "autocomplete",
                             "label": "Frontend access role",
@@ -850,6 +904,7 @@
                                 },
                                 "currency": {
                                     "type": "string",
+                                    "translate": false,
                                     "label": "Currency",
                                     "hint": "Three letter ISO currency code, e.g. EUR or USD",
                                     "placeholder": "EUR",
@@ -858,6 +913,7 @@
                                 },
                                 "reference": {
                                     "type": "string",
+                                    "translate": false,
                                     "label": "Payment reference",
                                     "hint": "Price ID or amount used by the payment provider",
                                     "max": 255
@@ -876,6 +932,7 @@
                                 },
                                 "unit": {
                                     "type": "string",
+                                    "translate": false,
                                     "label": "Price unit",
                                     "hint": "Text shown after the price, e.g. per month"
                                 }
@@ -943,6 +1000,52 @@
                 }
             }
         },
+        "timeline": {
+            "group": "content",
+            "description": "Numbered steps or events in chronological order",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M5,3A2,2 0 1,1 5,7A2,2 0 1,1 5,3M5,10A2,2 0 1,1 5,14A2,2 0 1,1 5,10M5,17A2,2 0 1,1 5,21A2,2 0 1,1 5,17M4.25,7H5.75V10H4.25V7M4.25,14H5.75V17H4.25V14M9,4H21V6H9V4M9,11H21V13H9V11M9,18H18V20H9V18Z\" /></svg>",
+            "fields": {
+                "title": {
+                    "type": "string",
+                    "hint": "Optional headline shown above the timeline"
+                },
+                "layout": {
+                    "type": "select",
+                    "hint": "Show the steps one below the other or side by side, side by side suits up to five steps",
+                    "default": "vertical",
+                    "options": [
+                        {
+                            "value": "vertical",
+                            "label": "Vertical"
+                        },
+                        {
+                            "value": "horizontal",
+                            "label": "Horizontal"
+                        }
+                    ]
+                },
+                "items": {
+                    "type": "items",
+                    "hint": "Steps or events in the order they happen",
+                    "required": true,
+                    "item": {
+                        "label": {
+                            "type": "string",
+                            "hint": "Optional date, period or phase shown above the title, e.g. 2024 or Week 1"
+                        },
+                        "title": {
+                            "type": "string",
+                            "hint": "Name of the step or event",
+                            "required": true
+                        },
+                        "text": {
+                            "type": "markdown",
+                            "hint": "Description of the step or event"
+                        }
+                    }
+                }
+            }
+        },
         "toc": {
             "group": "content",
             "description": "Table of contents linking to page headings",
@@ -960,75 +1063,102 @@
         },
         "contact": {
             "group": "forms",
-            "description": "Contact form with configurable fields",
+            "description": "Contact form with configurable fields and optional file attachments",
             "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M13 19C13 18.66 13.04 18.33 13.09 18H4V8L12 13L20 8V13.09C20.72 13.21 21.39 13.46 22 13.81V6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H13.09C13.04 19.67 13 19.34 13 19M20 6L12 11L4 6H20M20 22V20H16V18H20V16L23 19L20 22Z\" /></svg>",
             "fields": {
                 "title": {
                     "type": "string",
                     "hint": "Optional headline shown above the contact form"
                 },
-                "mandatory": {
-                    "type": "combobox",
-                    "label": "Mandatory fields",
-                    "hint": "Form fields visitors must fill out",
-                    "multiple": true,
+                "description": {
+                    "type": "markdown",
+                    "hint": "Optional text shown between headline and contact form"
+                },
+                "inputs": {
+                    "type": "items",
+                    "label": "Form fields",
+                    "hint": "Form fields shown to visitors in this order",
                     "max": 20,
                     "default": [
-                        "name",
-                        "email"
+                        {
+                            "field": "name",
+                            "required": true
+                        },
+                        {
+                            "field": "email",
+                            "required": true
+                        }
                     ],
-                    "options": [
-                        {
-                            "value": "name",
-                            "label": "Name"
+                    "item": {
+                        "field": {
+                            "type": "combobox",
+                            "label": "Field",
+                            "hint": "Select a form field or enter your own name",
+                            "required": true,
+                            "options": [
+                                {
+                                    "value": "name",
+                                    "label": "Name"
+                                },
+                                {
+                                    "value": "company",
+                                    "label": "Company"
+                                },
+                                {
+                                    "value": "telephone",
+                                    "label": "Telephone"
+                                },
+                                {
+                                    "value": "email",
+                                    "label": "E-Mail"
+                                },
+                                {
+                                    "value": "subject",
+                                    "label": "Subject"
+                                }
+                            ]
                         },
-                        {
-                            "value": "company",
-                            "label": "Company"
+                        "required": {
+                            "type": "switch",
+                            "label": "Required",
+                            "hint": "Visitors must fill out this field",
+                            "default": false
                         },
-                        {
-                            "value": "telephone",
-                            "label": "Telephone"
+                        "input": {
+                            "type": "select",
+                            "label": "Input type",
+                            "hint": "Type of input shown to visitors",
+                            "default": "text",
+                            "options": [
+                                {
+                                    "value": "text",
+                                    "label": "Text"
+                                },
+                                {
+                                    "value": "textarea",
+                                    "label": "Text area"
+                                },
+                                {
+                                    "value": "select",
+                                    "label": "Selection"
+                                }
+                            ]
                         },
-                        {
-                            "value": "email",
-                            "label": "E-Mail"
-                        },
-                        {
-                            "value": "subject",
-                            "label": "Subject"
+                        "options": {
+                            "type": "plaintext",
+                            "label": "Choices",
+                            "hint": "Choices for selection inputs, one per line",
+                            "max": 1300
                         }
-                    ]
+                    }
                 },
-                "optional": {
-                    "type": "combobox",
-                    "label": "Optional fields",
-                    "hint": "Form fields visitors can fill out",
-                    "multiple": true,
-                    "max": 20,
-                    "default": [],
-                    "options": [
-                        {
-                            "value": "name",
-                            "label": "Name"
-                        },
-                        {
-                            "value": "company",
-                            "label": "Company"
-                        },
-                        {
-                            "value": "telephone",
-                            "label": "Telephone"
-                        },
-                        {
-                            "value": "email",
-                            "label": "E-Mail"
-                        },
-                        {
-                            "value": "subject",
-                            "label": "Subject"
-                        }
-                    ]
+                "attachments": {
+                    "type": "number",
+                    "label": "Attachments",
+                    "hint": "Maximum number of images or PDF files visitors can attach, 0 disables uploads",
+                    "min": 0,
+                    "max": 5,
+                    "default": 0
                 }
             }
         }

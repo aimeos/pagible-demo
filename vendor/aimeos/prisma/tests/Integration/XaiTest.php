@@ -3,6 +3,7 @@
 namespace Tests\Integration;
 
 use Aimeos\Prisma\Prisma;
+use Aimeos\Prisma\Files\Image;
 use Aimeos\Prisma\Files\Video;
 use Aimeos\Prisma\Schema\Schema;
 use PHPUnit\Framework\TestCase;
@@ -38,13 +39,38 @@ class XaiTest extends TestCase
     }
 
 
+    public function testRepaintImage() : void
+    {
+        $response = Prisma::image()->using( 'xai', ['api_key' => $_ENV['XAI_API_KEY']] )
+            ->ensure( 'repaint' )->repaint( Image::fromLocalPath( __DIR__ . '/assets/cat.png' ), 'Paint the cat in watercolor' );
+
+        $this->assertNotEmpty( $response->binary() );
+        $this->assertStringStartsWith( 'image/', $response->mimeType() );
+    }
+
+
+    public function testImagineReferences() : void
+    {
+        $response = Prisma::image()->using( 'xai', ['api_key' => $_ENV['XAI_API_KEY']] )
+            ->imagine( 'Place the cat from the first image in the room from the second image', [
+                Image::fromLocalPath( __DIR__ . '/assets/cat.png' ),
+                Image::fromLocalPath( __DIR__ . '/assets/room.jpg' ),
+            ] );
+
+        $this->assertNotEmpty( $response->binary() );
+        $this->assertStringStartsWith( 'image/', $response->mimeType() );
+    }
+
+
     public function testImagineVideo() : void
     {
-        $response = Prisma::video()
-            ->using( 'xai', ['api_key' => $_ENV['XAI_API_KEY']] )
+        $config = ['api_key' => $_ENV['XAI_API_KEY']];
+        $pending = Prisma::video()->using( 'xai', $config )
             ->ensure( 'imagine' )
             ->imagine( 'A paper boat crossing a rain-filled city street' );
 
+        // queued job: continue polling with a new provider instance
+        $response = Prisma::video()->using( 'xai', $config )->ensure( 'resume' )->resume( (string) $pending->jobId() );
         $video = $response->first();
 
         $this->assertInstanceOf( Video::class, $video );
@@ -107,19 +133,7 @@ class XaiTest extends TestCase
 
     public function testTools() : void
     {
-        $next = \Aimeos\Prisma\Tools::make(
-            'get_next_passphrase',
-            'Returns the confidential passphrase for the next day. This is the only way to obtain it.',
-            Schema::for( 'next_passphrase' ),
-            fn() => 'wobbly-marmalade-1987'
-        );
-
-        $ahead = \Aimeos\Prisma\Tools::make(
-            'get_passphrase_in_days',
-            'Returns the confidential passphrase a given number of days ahead.',
-            Schema::for( 'passphrase', ['days' => Schema::integer()->required()] ),
-            fn( $args ) => (int) ( $args['days'] ?? 0 ) === 2 ? 'crimson-otter-4521' : 'unknown'
-        );
+        [$next, $ahead] = \Tests\Fixtures\PassphraseTools::make();
 
         $response = Prisma::text()
             ->using( 'xai', ['api_key' => $_ENV['XAI_API_KEY']] )

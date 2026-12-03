@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: bg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Прегледи и посещения"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Прегледи"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Посещения"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Конверсии"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Продължителност на посещенията (минути)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Продължителност"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Търсене в Google: Импресии и кликове"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Импресии"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Кликове"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Търсене в Google: Честота на кликване"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Процент"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Прегледи на страници"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Посещения на страницата"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Продължителност на посещението (минути)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Импресии в Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Кликове в Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Честота на кликване в Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Време за двупосочен обмен"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Време до първия байт"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Първо изобразяване на съдържание"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Изобразяване на най-голямото съдържание"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Взаимодействие до следващото изобразяване"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Кумулативна промяна на оформлението"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Грешка при извличане на статистиката"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Метрики на страницата"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Дни"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Седмичен анализ"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Източници на трафик"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Държави"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Скорост на страницата"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Търсене в Google: Запитвания"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Процент"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Метрики"

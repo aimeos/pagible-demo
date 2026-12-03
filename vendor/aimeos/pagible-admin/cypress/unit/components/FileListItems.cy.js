@@ -1,34 +1,32 @@
 import { reactive } from 'vue'
+import { CHANGED, emit } from '../../../js/echo'
 import FileListItems from '../../../js/components/FileListItems.vue'
-import { useMessageStore, useUserStore } from '../../../js/stores'
+import EditBulkDialog from '../../../js/components/EditBulkDialog.vue'
+import { apolloClient } from '../../../js/graphql'
+import { close, modal } from '../../../js/modal'
+import { useLanguageStore, useMessageStore, useUserStore } from '../../../js/stores'
+import { applicable, listCore } from '../../../js/lists'
 
 const stubs = {
 }
 
-function mountList(props = {}, perms = {}, apollo = {}) {
+// "early" sets the permissions before mounting, e.g. for the initial search
+function mountList(props = {}, perms = {}, apollo = {}, early = false) {
   return cy.mount(FileListItems, {
     props: {
       ...props,
     },
     global: {
       stubs,
-      provide: {
-        debounce: (fn) => fn,
-        url: (path) => path,
-        srcset: () => '',
-      },
+      plugins: early ? [{ install: () => (useUserStore().me = { permission: perms }) }] : [],
       mocks: {
         $apollo: {
           query: () => Promise.resolve({
             data: { files: { data: [], paginatorInfo: { lastPage: 1 } } },
           }),
           mutate: () => Promise.resolve({ data: {} }),
-          provider: {
-            defaultClient: {
-              cache: { diff: () => ({ complete: true }), evict() {}, gc() {} },
-              clearStore: () => Promise.resolve(),
-            },
-          },
+          cache: { diff: () => ({ complete: true }), evict() {}, gc() {} },
+          clearStore: () => Promise.resolve(),
           ...apollo,
         },
       },
@@ -108,7 +106,7 @@ describe('FileListItems', () => {
 
   it('renders grid/list toggle button', () => {
     mountList({}, { 'file:view': true })
-    cy.get('button.btn-grid, button.btn-list').should('exist')
+    cy.get('button.btn-grid').should('exist')
   })
 
   it('shows add button with file:add permission and not embed', () => {
@@ -136,7 +134,7 @@ describe('FileListItems', () => {
   })
 
   it('uploads protected files directly to the private disk', () => {
-    const mutate = cy.stub().resolves({
+    const mutate = cy.stub(apolloClient, 'mutate').resolves({
       data: {
         addFile: {
           disk: 'private',
@@ -152,12 +150,15 @@ describe('FileListItems', () => {
     mountList(
       { embed: false },
       { 'file:view': true, 'file:add': true, 'file:relocate': true },
-      { mutate },
     ).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileListItems).vm
       const file = new File(['private'], 'private.pdf', { type: 'application/pdf' })
 
-      return vm.add({ target: { files: [file] } }, 'private').then(() => {
+      const target = { files: [file], value: 'private.pdf' }
+
+      return vm.add({ target }, 'private').then(() => {
+        // allows selecting the same file again
+        expect(target.value).to.equal('')
         expect(mutate).to.have.been.calledOnce
         expect(mutate.firstCall.args[0].variables).to.deep.equal({
           disk: 'private',
@@ -258,25 +259,51 @@ describe('FileListItems', () => {
 
     mountList({ embed: true }, { 'file:view': true }, {
       query,
-      provider: {
-        defaultClient: {
-          cache: { diff, evict() {}, gc() {} },
-          clearStore: () => Promise.resolve(),
-        },
-      },
+      cache: { diff, evict() {}, gc() {} },
+      clearStore: () => Promise.resolve(),
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(FileListItems).vm
       const calls = query.callCount
       vm.loading = false
 
-      return vm.revalidate().then(() => {
+      return listCore.activated.call(vm).then(() => {
         expect(diff).to.have.been.calledOnce
         expect(query.callCount).to.equal(calls + 1)
       })
     })
   })
 
-  it('clears the complete Apollo cache before a manual reload', () => {
+  it('requeries a file list saved in this tab when reactivated', () => {
+    document.querySelector('#app').dataset.reverb = '{}'
+    const query = cy.stub().resolves({
+      data: { files: { data: [], paginatorInfo: { lastPage: 1 } } },
+    })
+    const diff = cy.stub().returns({ complete: true })
+
+    mountList({ embed: true }, { 'file:view': true }, {
+      query,
+      cache: { diff, evict() {}, gc() {} },
+      clearStore: () => Promise.resolve(),
+    }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(FileListItems).vm
+      const calls = query.callCount
+      vm.loading = false
+
+      // complete cached lists aren't loaded again
+      expect(listCore.activated.call(vm)).to.be.undefined
+      expect(query.callCount).to.equal(calls)
+
+      emit('file', CHANGED, { id: 'file-1' })
+      expect(vm.edited).to.be.true
+
+      return listCore.activated.call(vm).then(() => {
+        expect(query.callCount).to.equal(calls + 1)
+        expect(vm.edited).to.be.false
+      })
+    })
+  })
+
+  it('drops the cached list before a manual reload', () => {
     const calls = []
     const query = cy.stub().callsFake(() => {
       calls.push('query')
@@ -291,32 +318,37 @@ describe('FileListItems', () => {
 
     mountList({}, { 'file:view': true }, {
       query,
-      provider: {
-        defaultClient: {
-          cache: { diff: () => ({ complete: true }), evict() {}, gc() {} },
-          clearStore,
-        },
-      },
+      cache: { diff: () => ({ complete: true }), evict: (opts) => calls.push('evict:' + opts.fieldName), gc() {} },
+      clearStore,
     }).then(({ wrapper }) => {
       return wrapper.findComponent(FileListItems).vm.reload().then(() => {
-        expect(calls).to.deep.equal(['clearStore', 'query'])
+        expect(calls).to.deep.equal(['evict:files', 'query'])
       })
     })
   })
 
   it('shows loading state initially', () => {
-    mountList({}, { 'file:view': true })
+    // the initial search requires the view permission and must not finish
+    mountList({}, { 'file:view': true }, { query: () => new Promise(() => {}) }, true)
     cy.contains('Loading').should('exist')
   })
 
   it('starts in list view by default', () => {
     mountList({}, { 'file:view': true })
-    cy.get('button.btn-grid').should('exist')
+    cy.get('button.btn-grid').should('have.attr', 'aria-pressed', 'false')
+    cy.get('.items.list').should('exist')
   })
 
   it('starts in grid view when grid prop is true', () => {
     mountList({ grid: true }, { 'file:view': true })
-    cy.get('button.btn-list').should('exist')
+    cy.get('button.btn-grid').should('have.attr', 'aria-pressed', 'true')
+  })
+
+  it('keeps the focus on the view toggle', () => {
+    mountList({}, { 'file:view': true })
+    cy.get('button.btn-grid').focus().click()
+    cy.get('button.btn-grid').should('have.focus').and('have.attr', 'aria-pressed', 'true')
+    cy.get('.items.grid').should('exist')
   })
 
   it('edits one item without changing the bulk selection', () => {
@@ -328,11 +360,15 @@ describe('FileListItems', () => {
       vm.items = [item, { id: 'file-2' }]
       vm.checked = new Set(['file-2'])
 
-      vm.edit(item)
-      expect(vm.editIds).to.deep.equal(['file-1'])
-      expect(vm.editDialog).to.equal(true)
+      // the reloaded list still contains both items
+      cy.stub(vm, 'search').resolves(vm.items)
 
-      return vm.save('de').then(() => {
+      const editing = vm.runAction('edit', item)
+      expect(modal.component).to.equal(EditBulkDialog)
+      expect(modal.props).to.deep.equal({ count: 1 })
+      close('de')
+
+      return editing.then(() => {
         expect(mutate).to.have.been.calledOnce
         expect(mutate.firstCall.args[0].variables).to.deep.equal({
           id: ['file-1'],
@@ -357,7 +393,7 @@ describe('FileListItems', () => {
     })
 
     press('.items [data-id="file-1"] .item-content', ' ').should('equal', true)
-    cy.get('.items [data-id="file-1"] .item-check input').should('be.checked')
+    cy.get('.items [data-id="file-1"] .item-check input').should('be.checked').and('have.attr', 'aria-label', 'Select file-1')
 
     press('.items [data-id="file-1"] .item-check input', ' ').should('equal', false) // the checkbox toggles itself
     cy.get('.items [data-id="file-1"] .item-check input').should('be.checked')
@@ -376,7 +412,7 @@ describe('FileListItems', () => {
       const messages = useMessageStore()
       messages.queue = []
 
-      wrapper.findComponent(FileListItems).vm.drop({ id: 'file-1' })
+      wrapper.findComponent(FileListItems).vm.runAction('drop', { id: 'file-1' })
 
       cy.wrap(messages).its('queue.length').should('equal', 1).then(() => {
         const item = messages.queue[0]
@@ -397,7 +433,9 @@ describe('FileListItems', () => {
     const defaults = { trashed: 'WITHOUT', publish: null, editor: null, lang: null }
     const filter = reactive({ ...defaults, publish: 'DRAFT' })
 
-    mountList({ defaults, filter }, { 'file:view': true }).then(({ wrapper }) => wrapper.findComponent(FileListItems).vm.search())
+    const onUpdate = (patch) => Object.assign(filter, patch)
+
+    mountList({ defaults, filter, 'onUpdate:filter': onUpdate }, { 'file:view': true }).then(({ wrapper }) => wrapper.findComponent(FileListItems).vm.search())
     cy.get('.notfound').should('contain', 'No entries found')
     cy.get('.notfound .btn-reset-filter').click()
     cy.get('.notfound').should('contain', 'No entries yet').then(() => {
@@ -411,5 +449,177 @@ describe('FileListItems', () => {
     mountList({ defaults, filter: { ...defaults } }, { 'file:view': true }).then(({ wrapper }) => wrapper.findComponent(FileListItems).vm.search())
     cy.get('.notfound').should('contain', 'No entries yet')
     cy.get('.notfound .btn-reset-filter').should('not.exist')
+  })
+
+  describe('translate descriptions', () => {
+    const perms = { 'file:view': true, 'file:save': true, 'text:translate': true }
+
+    function file(id, extra = {}) {
+      return { id, name: id, mime: 'image/png', path: id + '.png', previews: {}, description: { en: 'A cat' }, published: true, ...extra }
+    }
+
+    function translated(id) {
+      return {
+        id, disk: 'public', lang: null, mime: 'image/png', name: id, path: id + '.png', previews: '{}',
+        description: '{}', transcription: '{}', editor: 'test@test.com', created_at: '2026-01-01 00:00:00',
+        updated_at: '2026-01-01 00:00:00', deleted_at: null, byversions_count: 0,
+        latest: { id: 'v-' + id, published: false, publish_at: null, editor: 'test@test.com', created_at: '2026-01-01 00:00:00',
+          data: '{}', aux: JSON.stringify({ description: { en: 'A cat', de: 'Eine Katze' } }) },
+      }
+    }
+
+    it('translates the descriptions of the selected files into all languages', () => {
+      const mutate = cy.stub().resolves({ data: { translateFiles: [translated('file-1')] } })
+
+      mountList({}, perms, { mutate }).then(({ wrapper }) => {
+        useLanguageStore().available = ['en', 'de']
+        const vm = wrapper.findComponent(FileListItems).vm
+        const add = cy.spy(vm.messages, 'add')
+        vm.items = [file('file-1'), file('file-2'), file('file-3', { deleted_at: '2026-01-01 00:00:00' })]
+        vm.checked = new Set(['file-1', 'file-2', 'file-3'])
+
+        return Promise.resolve(vm.runAction('translate')).then(() => {
+          expect(mutate).to.have.been.calledOnce
+          expect(mutate.firstCall.args[0].variables).to.deep.equal({ id: ['file-1', 'file-2'], lang: ['en', 'de'] })
+          expect(vm.items[0].description).to.deep.equal({ en: 'A cat', de: 'Eine Katze' })
+          expect(vm.items[0].published).to.equal(false)
+          expect(add).to.have.been.calledWithMatch(/1 file translated/, 'success')
+          expect(add).not.to.have.been.calledWithMatch(/No missing descriptions/)
+        })
+      })
+    })
+
+    it('skips and hides the action for files without missing or any descriptions', () => {
+      const mutate = cy.stub().resolves({ data: { translateFiles: [] } })
+
+      mountList({}, perms, { mutate }).then(({ wrapper }) => {
+        useLanguageStore().available = ['en', 'de']
+        const vm = wrapper.findComponent(FileListItems).vm
+        vm.items = [
+          file('file-1', { description: { en: 'A cat', de: 'Eine Katze' } }),
+          file('file-2', { description: { en: ' ' } }),
+          file('file-3', { description: { en: 'A cat', de: '' } })
+        ]
+        vm.checked = new Set(['file-1', 'file-2'])
+
+        expect(vm.missingDescriptions(vm.items[0])).to.equal(false)
+        expect(vm.missingDescriptions(vm.items[1])).to.equal(false)
+        expect(vm.missingDescriptions(vm.items[2])).to.equal(true)
+        const translate = () => applicable(vm.actions, null, vm.selected()).find((action) => action.key === 'translate')
+        expect(translate()).to.be.undefined
+
+        return Promise.resolve(vm.runAction('translate')).then(() => {
+          expect(mutate).not.to.have.been.called
+
+          vm.checked = new Set(['file-1', 'file-2', 'file-3'])
+          expect(translate().text).to.equal('Translate descriptions (1)')
+
+          return vm.runAction('translate')
+        }).then(() => {
+          expect(mutate).to.have.been.calledOnce
+          expect(mutate.firstCall.args[0].variables.id).to.deep.equal(['file-3'])
+        })
+      })
+    })
+
+    it('sends at most 10 files per request and tracks the progress without messages per chunk', () => {
+      const progress = []
+      let vm = null
+      const mutate = cy.stub().callsFake(() => {
+        progress.push({ ...vm.translating })
+        return Promise.resolve({ data: { translateFiles: [] } })
+      })
+
+      mountList({}, perms, { mutate }).then(({ wrapper }) => {
+        useLanguageStore().available = ['en', 'de']
+        vm = wrapper.findComponent(FileListItems).vm
+        const add = cy.spy(vm.messages, 'add')
+        vm.items = Array.from({ length: 25 }, (_, i) => file('file-' + i))
+        vm.checked = new Set(vm.items.map((item) => item.id))
+
+        return Promise.resolve(vm.runAction('translate')).then(() => {
+          expect(mutate).to.have.been.calledThrice
+          expect(mutate.firstCall.args[0].variables.id).to.have.length(10)
+          expect(mutate.secondCall.args[0].variables.id).to.have.length(10)
+          expect(mutate.thirdCall.args[0].variables.id).to.have.length(5)
+          expect(progress).to.deep.equal([
+            { done: 0, total: 25 },
+            { done: 10, total: 25 },
+            { done: 20, total: 25 }
+          ])
+          expect(add).to.have.been.calledOnce
+          expect(add).to.have.been.calledWithMatch(/No missing descriptions/, 'info')
+          expect(vm.translating).to.equal(null)
+        })
+      })
+    })
+
+    it('sends at most 5 languages per request', () => {
+      const mutate = cy.stub()
+      mutate.onFirstCall().resolves({ data: { translateFiles: [translated('file-0')] } })
+      mutate.resolves({ data: { translateFiles: [translated('file-0')] } })
+
+      mountList({}, perms, { mutate }).then(({ wrapper }) => {
+        useLanguageStore().available = Array.from({ length: 12 }, (_, i) => 'l' + i)
+        const vm = wrapper.findComponent(FileListItems).vm
+        const add = cy.spy(vm.messages, 'add')
+        vm.items = Array.from({ length: 7 }, (_, i) => file('file-' + i))
+        vm.checked = new Set(vm.items.map((item) => item.id))
+
+        return Promise.resolve(vm.runAction('translate')).then(() => {
+          expect(mutate).to.have.been.calledThrice
+          expect(mutate.firstCall.args[0].variables.id).to.have.length(7)
+          expect(mutate.firstCall.args[0].variables.lang).to.have.length(5)
+          expect(mutate.secondCall.args[0].variables.lang).to.have.length(5)
+          expect(mutate.thirdCall.args[0].variables.lang).to.have.length(2)
+          expect(add).to.have.been.calledWithMatch(/1 file translated/, 'success')
+        })
+      })
+    })
+
+    it('keeps the translated chunks when a later chunk fails', () => {
+      const mutate = cy.stub()
+      mutate.onFirstCall().resolves({ data: { translateFiles: [translated('file-0')] } })
+      mutate.onSecondCall().rejects(new Error('Timeout'))
+
+      mountList({}, perms, { mutate }).then(({ wrapper }) => {
+        useLanguageStore().available = ['en', 'de']
+        const vm = wrapper.findComponent(FileListItems).vm
+        const add = cy.spy(vm.messages, 'add')
+        const error = cy.stub(vm.messages, 'error')
+        vm.items = Array.from({ length: 25 }, (_, i) => file('file-' + i))
+        vm.checked = new Set(vm.items.map((item) => item.id))
+
+        return Promise.resolve(vm.runAction('translate')).then(() => {
+          expect(mutate).to.have.been.calledTwice
+          expect(vm.items[0].description).to.deep.equal({ en: 'A cat', de: 'Eine Katze' })
+          expect(add).to.have.been.calledOnce
+          expect(add).to.have.been.calledWithMatch(/1 file translated/, 'success')
+          expect(error).to.have.been.calledWithMatch(/after 10 of 25 files/)
+          expect(error.firstCall.args[2]).to.have.length(15)
+          expect(vm.translating).to.equal(null)
+        })
+      })
+    })
+
+    it('does not translate descriptions with one language or without text:translate', () => {
+      const mutate = cy.stub()
+
+      mountList({}, { 'file:view': true, 'file:save': true }, { mutate }).then(({ wrapper }) => {
+        useLanguageStore().available = ['en', 'de']
+        const vm = wrapper.findComponent(FileListItems).vm
+        vm.items = [file('file-1')]
+
+        expect(vm.extras()).to.have.length(0)
+        useUserStore().me.permission['text:translate'] = true
+        expect(vm.extras()).to.have.length(1)
+        useLanguageStore().available = ['en']
+        expect(vm.extras()).to.have.length(0)
+
+        return Promise.resolve(vm.runAction('translate', vm.items[0])).then(() => {
+          expect(mutate).not.to.have.been.called
+        })
+      })
+    })
   })
 })

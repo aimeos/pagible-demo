@@ -18,6 +18,19 @@ use Symfony\Component\HttpFoundation\AcceptHeader;
 class PageCache
 {
     /**
+     * Tests whether a response is publicly cacheable (public, not private, not no-store).
+     */
+    public static function cacheable( Response $response ) : bool
+    {
+        $headers = $response->headers;
+
+        return $headers->hasCacheControlDirective( 'public' )
+            && !$headers->hasCacheControlDirective( 'private' )
+            && !$headers->hasCacheControlDirective( 'no-store' );
+    }
+
+
+    /**
      * Invalidates the cached responses for tenant- and domain-bound page paths.
      *
      * @param list<string> $paths
@@ -36,6 +49,17 @@ class PageCache
 
 
     /**
+     * Returns the Cache-Control header value of public pages shared caches may store.
+     *
+     * @param int $maxage Seconds shared caches may serve the page
+     */
+    public static function policy( int $maxage ) : string
+    {
+        return "public, s-maxage={$maxage}, max-age=0, must-revalidate";
+    }
+
+
+    /**
      * Returns a cached response or renders and stores it on a cache miss.
      *
      * A contending request receives a stale entry when available. On a cold miss,
@@ -43,7 +67,7 @@ class PageCache
      *
      * @param Closure(): mixed $renderFn
      */
-    public static function remember( Closure $renderFn, Models\Page|string $page, string $domain = '' ) : mixed
+    public static function remember( Closure $renderFn, Models\PageView|string $page, string $domain = '' ) : mixed
     {
         $key = self::key( $page, $domain );
         $lock = self::renderLock( $key );
@@ -72,9 +96,9 @@ class PageCache
     /**
      * Returns a cached complete-page response.
      *
-     * @param Models\Page|string $page Page model or route path
+     * @param Models\PageView|string $page Page model or route path
      */
-    public static function response( Models\Page|string $page, string $domain = '', bool $fresh = false ) : ?Response
+    public static function response( Models\PageView|string $page, string $domain = '', bool $fresh = false ) : ?Response
     {
         return self::cachedResponse( self::key( $page, $domain ), $fresh );
     }
@@ -85,7 +109,14 @@ class PageCache
      */
     private static function cachedResponse( string $key, bool $fresh = false ) : ?Response
     {
-        if( !( $entry = self::get( $key, $fresh ) ) ) {
+        $entry = self::store()->get( $key );
+
+        // Values using other envelope formats are ignored and replaced on the next render.
+        if( !is_array( $entry )
+            || !is_string( $entry['gzip'] ?? null )
+            || !is_int( $entry['freshUntil'] ?? null )
+            || $fresh && $entry['freshUntil'] <= time()
+        ) {
             return null;
         }
 
@@ -93,50 +124,35 @@ class PageCache
         $expires = gmdate( 'D, d M Y H:i:s', $entry['freshUntil'] ) . ' GMT';
 
         $gzip = AcceptHeader::fromString( request()->headers->get( 'Accept-Encoding' ) )->get( 'gzip' )?->getQuality() > 0;
-        $content = $gzip ? (string) $entry['gzip'] : gzdecode( (string) $entry['gzip'] );
 
-        if( !is_string( $content ) ) {
+        if( ( $content = base64_decode( $entry['gzip'], true ) ) === false ) {
+            return null;
+        }
+
+        if( !$gzip && !is_string( $content = gzdecode( $content ) ) ) {
             return null;
         }
 
         $response = ( new Response( $content, 200 ) )
             ->header( 'Content-Type', 'text/html' )
-            ->header( 'Cache-Control', "public, s-maxage={$maxage}, max-age=0, must-revalidate" )
+            ->header( 'Cache-Control', self::policy( $maxage ) )
             ->header( 'Expires', $expires )
             ->header( 'Vary', 'Accept-Encoding' );
+
+        if( is_string( $entry['lang'] ?? null ) && $entry['lang'] !== '' ) {
+            $response->header( 'Content-Language', $entry['lang'] );
+        }
 
         return $gzip ? $response->header( 'Content-Encoding', 'gzip' ) : $response;
     }
 
 
     /**
-     * Returns a validated cached-page envelope.
-     *
-     * @return array{gzip: string, freshUntil: int}|null
-     */
-    private static function get( string $key, bool $fresh = false ) : ?array
-    {
-        $value = self::store()->get( $key );
-
-        if( is_array( $value )
-            && is_string( $value['gzip'] ?? null )
-            && is_int( $value['freshUntil'] ?? null )
-        ) {
-            return !$fresh || $value['freshUntil'] > time() ? $value : null;
-        }
-
-        // Ignore values using other envelope formats. They will naturally be
-        // replaced on the next render.
-        return null;
-    }
-
-
-    /**
      * Returns the complete-page cache key for a page or route.
      */
-    private static function key( Models\Page|string $page, string $domain = '' ) : string
+    private static function key( Models\PageView|string $page, string $domain = '' ) : string
     {
-        if( $page instanceof Models\Page ) {
+        if( $page instanceof Models\PageView ) {
             $domain = $page->domain;
             $page = $page->path;
         }
@@ -160,22 +176,6 @@ class PageCache
     private static function routeKey( string $tenant, string $domain, string $path ) : string
     {
         return hash( 'sha256', json_encode( [$tenant, $domain, $path], JSON_THROW_ON_ERROR ) );
-    }
-
-
-    /**
-     * Stores a page envelope through its fresh and stale lifetime.
-     */
-    private static function put( string $key, string $html, \DateTimeInterface $expires ) : void
-    {
-        $grace = max( 0, (int) config( 'cms.theme.stale', 10 ) );
-        $freshUntil = $expires->getTimestamp();
-
-        self::store()->put(
-            $key,
-            ['gzip' => gzencode( $html, 6 ), 'freshUntil' => $freshUntil],
-            max( 1, $freshUntil + $grace - time() ),
-        );
     }
 
 
@@ -233,18 +233,24 @@ class PageCache
             return;
         }
 
-        $headers = $response->headers;
-
-        if( !$headers->hasCacheControlDirective( 'public' )
-            || $headers->hasCacheControlDirective( 'private' )
-            || $headers->hasCacheControlDirective( 'no-store' )
-            || $headers->hasCacheControlDirective( 'no-cache' )
+        if( !self::cacheable( $response )
+            || $response->headers->hasCacheControlDirective( 'no-cache' )
             || !( $expires = $response->getExpires() )
-            || $expires->getTimestamp() <= time()
+            || ( $freshUntil = $expires->getTimestamp() ) <= time()
         ) {
             return;
         }
 
-        self::put( $key, (string) $response->getContent(), $expires );
+        $grace = max( 0, (int) config( 'cms.theme.stale', 10 ) );
+        $lang = (string) $response->headers->get( 'Content-Language' );
+
+        // Base64 because binary data is rejected by text columns of e.g. the MySQL/MariaDB database cache store
+        $gzip = base64_encode( (string) gzencode( (string) $response->getContent(), 6 ) );
+
+        self::store()->put(
+            $key,
+            ['gzip' => $gzip, 'freshUntil' => $freshUntil, 'lang' => $lang],
+            max( 1, $freshUntil + $grace - time() ),
+        );
     }
 }

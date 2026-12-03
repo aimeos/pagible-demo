@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 80" role="img" aria-labelledby="title desc">
+  <title id="title">Brenner &amp; Quell logo</title>
+  <desc id="desc">Water blue rounded square with a white drop and a copper wave beside the Brenner &amp; Quell wordmark</desc>
+  <rect x="4" y="8" width="64" height="64" rx="18" fill="#0B7A9E"/>
+  <path d="M36 16s-16 18-16 30a16 16 0 0 0 32 0c0-12-16-30-16-30z" fill="#FFFFFF"/>
+  <path d="M21 50c5-4 10-4 15 0s10 4 15 0" fill="none" stroke="#E07B39" stroke-width="5" stroke-linecap="round"/>
+  <text x="84" y="54" fill="#FFFFFF" font-family="ui-rounded, Quicksand, system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="-0.5">Brenner &amp; Quell</text>
+</svg>

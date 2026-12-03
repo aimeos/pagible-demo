@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Aufrufe & Besuche"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Aufrufe"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Besuche"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konversionen"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Besuchsdauer (Minuten)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Dauer"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google-Suche: Impressionen und Klicks"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Impressionen"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klicks"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google-Suche: Klickrate"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Prozentsatz"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Seitenaufrufe"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Seitenbesuche"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Besuchsdauer (Minuten)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google-Impressionen"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google-Klicks"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Google-Klickrate"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Zeit bis zur Rückantwort"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Zeit bis zum ersten Byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Erste Darstellung"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Größte Darstellung"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Darstellung nach Interaktion"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulative Layout-Verschiebung"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Fehler beim Abrufen der Statistiken"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Seitenmetriken"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Tage"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Wochenrückblick"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Verweisquellen"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Länder"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Seitengeschwindigkeit"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google-Suche: Suchanfragen"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Prozentsatz"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metriken"

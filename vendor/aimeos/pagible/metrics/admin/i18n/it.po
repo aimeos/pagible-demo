@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Visualizzazioni e visite"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Visualizzazioni"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Visite"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Conversioni"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Durata della visita (minuti)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Durata"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Ricerca su Google: Impressioni e clic"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Impressioni"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Clic"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Ricerca Google: Percentuale di clic"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Percentuale"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Pagine viste"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Visite alla pagina"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Durata della visita (minuti)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Impressioni di Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Clic di Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Percentuale di clic di Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Tempo di andata e ritorno"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Tempo al primo byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "First Contentful Paint"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Largest Contentful Paint"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaction to Next Paint"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Spostamento cumulativo del layout"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Errore durante il recupero delle metriche"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Metriche di pagina"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Giorni"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Approfondimenti settimanali"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Sorgenti di riferimento"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Paesi"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Velocità della pagina"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Ricerca Google: query"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Percentuale"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Metriche"

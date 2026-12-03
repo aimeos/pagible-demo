@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "المشاهدات والزيارات"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "المشاهدات"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "الزيارات"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "التحويلات"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "مدة الزيارة (بالدقائق)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "المدة"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "بحث Google: مرات الظهور والنقرات"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "مرات الظهور"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "النقرات"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "بحث Google: نسبة النقر إلى الظهور"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "النسبة المئوية"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "مشاهدات الصفحة"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "زيارات الصفحة"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "مدة الزيارة (بالدقائق)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "مرات الظهور على Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "النقرات على Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "نسبة النقر إلى الظهور في Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "زمن رحلة الذهاب والعودة"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "وقت البايت الأول"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "أول عرض للمحتوى"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "أكبر عرض للمحتوى"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "التفاعل حتى العرض التالي"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "تحول التخطيط التراكمي"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "خطأ في جلب المقاييس"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "مقاييس الصفحة"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "الأيام"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "رؤى أسبوعية"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "مصادر الإحالة"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "الدول"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "سرعة الصفحة"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "بحث Google: الاستعلامات"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "النسبة المئوية"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "المقاييس"

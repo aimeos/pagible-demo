@@ -9,45 +9,47 @@ namespace Aimeos\Cms\Concerns;
 
 use Aimeos\Cms\Events\Bulk;
 use Aimeos\Cms\Events\Event;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Action;
+use Aimeos\Cms\ContentType;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Utils;
+use Aimeos\Cms\Watch;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
+use Aimeos\Cms\DB;
 use Illuminate\Support\Facades\Event as Events;
+use Illuminate\Support\Testing\Fakes\EventFake;
+use Aimeos\Cms\Models\Base;
 
 
 /**
  * Lets a model broadcast its own changes over websockets, one event class per action.
  *
  * @phpstan-require-extends \Aimeos\Cms\Models\Base
+ * @phpstan-import-type Projection from Event
  */
 trait Broadcasts
 {
     /**
      * Broadcasts a content change for this model after the current transaction commits.
      *
-     * The action names the event class in Aimeos\Cms\Events ('saved' -> Saved), broadcast on the
+     * The action names the event class in Aimeos\Cms\Events (Action::Saved -> Saved), broadcast on the
      * per-type list/tree channel and consumed by both the list/tree views and any open detail
      * view of the changed item. toOthers() excludes the originating browser tab via its
      * X-Socket-ID header, while changes from other clients (MCP, API, another tab, a scheduled
      * job) carry no socket id and still reach the open editor.
      *
-     * @param string $action Past-tense action: added, saved, published, restored, dropped, moved, purged
+     * @param Action $action Content change or lifecycle action
      * @param Authenticatable|string|null $editor Authenticated user or editor name
-     * @param array{}|array{version_id: string, path?: string, domain?: string} $projection Published projection
-     * @throws \InvalidArgumentException If $action has no matching event class
+     * @param array{}|Projection $projection Published projection
+     * @throws \LogicException If the action is announced by bulk events only, see Action::single()
      */
-    public function announce( string $action, Authenticatable|string|null $editor = null,
+    public function announce( Action $action, Authenticatable|string|null $editor = null,
         array $projection = [] ) : void
     {
-        $class = 'Aimeos\\Cms\\Events\\' . ucfirst( $action );
-
-        if( !is_subclass_of( $class, Event::class ) ) {
-            throw new \InvalidArgumentException( "Unknown broadcast action: {$action}" );
-        }
+        $class = $action->event();
 
         // In-process listeners (audit logging) subscribe to the per-action events;
         // only do work when broadcasting is on or something listens. This
@@ -55,8 +57,6 @@ trait Broadcasts
         if( !static::announces( $class ) ) {
             return;
         }
-
-        $broadcast = (bool) config( 'cms.broadcast' );
 
         if( $this->relationLoaded( 'latest' ) ) {
             $loaded = $this->getRelation( 'latest' );
@@ -70,9 +70,34 @@ trait Broadcasts
             return;
         }
 
+        $id = $this->id;
+        $latestId = $version->id;
+
+        if( $id === null || $latestId === null ) {
+            throw new \LogicException( 'Cannot announce unsaved CMS models.' );
+        }
+
+        // Lifecycle changes only alter list metadata, page routes remain because the audit listener records them
+        $data = match( true ) {
+            $action->content() => (array) $version->data,
+            $this instanceof PageView => $this->route( $version ),
+            default => [],
+        };
+
         static::send( new $class(
-            ...$this->eventFields( $version, $editor, $action, $projection )
-        ), $broadcast );
+            contentType: static::PERM,
+            id: $id,
+            latestId: $latestId,
+            editor: is_string( $editor ) ? $editor : Utils::editor( $editor ),
+            data: $data,
+            published: (bool) $version->published,
+            deletedAt: $this->deleted_at ? (string) $this->deleted_at : null,
+            publishAt: $version->publish_at,
+            updatedAt: $version->created_at ? (string) $version->created_at : null,
+            tenant: Tenancy::value(),
+            source: Watch::source(),
+            projection: $projection,
+        ) );
     }
 
 
@@ -81,158 +106,103 @@ trait Broadcasts
      *
      * A no-op when broadcasting is disabled or nothing was saved.
      *
-     * @param string $type Content type: 'page', 'element' or 'file'
+     * @param ContentType $type Type of the saved items
      * @param list<string> $ids Ids of the saved items
      * @param array<string, string> $latest Saved item id => its new latest version id
      * @param array<string, mixed> $data Shared fields applied to every saved item
      * @param Authenticatable|string|null $editor Authenticated user or editor name
-     * @param string $action Audit action name
+     * @param Action $action Action applied to the items
      * @param array<string, string> $projected Item id => actually projected version id
+     * @param array<string, string> $langs Item id => language of the page variant
      */
-    public static function announceBulk( string $type, array $ids, array $latest, array $data,
-        Authenticatable|string|null $editor = null, string $action = 'bulk', array $projected = [] ) : void
+    public static function announceBulk( ContentType $type, array $ids, array $latest, array $data = [],
+        Authenticatable|string|null $editor = null, Action $action = Action::Saved,
+        array $projected = [], array $langs = [] ) : void
     {
-        if( empty( $ids ) ) {
+        if( empty( $ids ) || !static::announces( Bulk::class ) ) {
             return;
         }
-
-        if( !static::announces( Bulk::class ) ) {
-            return;
-        }
-
-        $broadcast = (bool) config( 'cms.broadcast' );
 
         static::send( new Bulk(
-            contentType: $type,
+            contentType: $type->value,
             ids: $ids,
             latest: $latest,
             data: $data,
             editor: is_string( $editor ) ? $editor : Utils::editor( $editor ),
             tenant: Tenancy::value(),
-            source: Utils::source(),
-            action: $action,
+            source: Watch::source(),
+            action: $action->value,
             projected: $projected,
-        ), $broadcast );
+            langs: $langs,
+        ) );
     }
 
 
     /**
      * Coalesces notifications while preserving single-item event names.
      *
-     * @template T of \Aimeos\Cms\Models\Base
+     * @template T of Base
      * @param Collection<int, T> $items Changed items
-     * @param string $action Past-tense lifecycle action
+     * @param Action $action Content change or lifecycle action
      * @param string $editor Editor name
      * @param array<string, mixed> $data Shared changed fields
      * @param bool $bulk TRUE to use the bulk event for a single item too
-     * @param array<string, array{version_id: string, path?: string, domain?: string}> $projected Published projections by item id
+     * @param array<string, Projection> $projected Published projections by version key
      */
-    public static function announceMany( Collection $items, string $action, string $editor,
+    public static function announceMany( Collection $items, Action $action, string $editor,
         array $data = [], bool $bulk = false, array $projected = [] ) : void
     {
         if( !( $first = $items->first() ) ) {
             return;
         }
 
-        if( $items->count() === 1 && !$bulk ) {
+        // actions without single item event are only announced by bulk events
+        if( $items->count() === 1 && !$bulk && $action->single() ) {
             $id = $first->id;
-            $first->announce( $action, $editor, is_string( $id ) ? ( $projected[$id] ?? [] ) : [] );
+            $first->announce( $action, $editor, is_string( $id ) ? ( $projected[$first->getVersionKey() ?? $id] ?? [] ) : [] );
             return;
         }
 
-        foreach( $items->chunk( 50 ) as $chunk ) {
-            /** @var list<string> $ids */
-            $ids = array_values( $chunk->pluck( 'id' )->all() );
-            /** @var array<string, string> $latest */
-            $latest = $chunk->pluck( 'latest_id', 'id' )->all();
-            $versions = array_map(
-                fn( array $projection ) => $projection['version_id'],
-                array_intersect_key( $projected, array_flip( $ids ) ),
-            );
+        // page variants share the page ID, so each event contains the variants of one language only
+        $groups = $items->groupBy( fn( $item ) => (string) $item->eventLang() );
 
-            static::announceBulk(
-                strtolower( class_basename( $first ) ),
-                $ids,
-                $latest,
-                $data,
-                $editor,
-                $action,
-                $versions,
-            );
+        foreach( $groups as $group )
+        {
+            foreach( $group->chunk( Base::CHUNK ) as $chunk )
+            {
+                $ids = $latest = $versions = $langs = [];
+
+                foreach( $chunk as $item )
+                {
+                    $id = (string) $item->id;
+                    $ids[] = $id;
+                    $latest[$id] = (string) $item->latest_id;
+
+                    if( isset( $projected[$key = $item->getVersionKey() ?? $id] ) ) {
+                        $versions[$id] = $projected[$key]['version_id'];
+                    }
+
+                    // lifecycle events of whole pages have no language, only those of single page variants
+                    if( $action->content() && ( $lang = $item->eventLang() ) !== null ) {
+                        $langs[$id] = $lang;
+                    }
+                }
+
+                static::announceBulk( ContentType::from( $first::PERM ), $ids, $latest, $data, $editor, $action, projected: $versions, langs: $langs );
+            }
         }
     }
 
 
     /**
-     * Returns whether an event needs to be built for broadcasting or an in-process listener.
+     * Returns whether an event needs to be built for broadcasting, an in-process listener or Event::fake().
      *
      * @param class-string<Event|Bulk> $event
      */
     public static function announces( string $event ) : bool
     {
-        return (bool) config( 'cms.broadcast' ) || Events::hasListeners( $event );
-    }
-
-
-    /**
-     * Returns the event data needed to patch lists or enrich audit entries.
-     *
-     * Lifecycle changes only alter list metadata. Page routes remain in the
-     * payload because the audit listener records them.
-     *
-     * @return array<string, mixed>
-     */
-    protected function eventData( Version $version, string $action ) : array
-    {
-        if( !in_array( $action, ['dropped', 'purged', 'restored'], true ) ) {
-            return (array) $version->data;
-        }
-
-        if( !$this instanceof Page ) {
-            return [];
-        }
-
-        return [
-            'path' => (string) ( $version->data->path ?? $this->path ),
-            'domain' => (string) ( $version->data->domain ?? $this->domain ),
-        ];
-    }
-
-
-    /**
-     * Extracts the shared event fields from the model and version, keyed by the event constructor
-     * parameter names so they can be spread into any event.
-     *
-     * @param Version $version Latest version of the model
-     * @param Authenticatable|string|null $editor Authenticated user or editor name
-     * @param string $action Past-tense action
-     * @param array{}|array{version_id: string, path?: string, domain?: string} $projection Published projection
-     * @return array{contentType: string, id: string, latest_id: string, editor: string, data: array<string, mixed>, published: bool, deleted_at: string|null, publish_at: string|null, updated_at: string|null, tenant: string, source: string, projection: array{}|array{version_id: string, path?: string, domain?: string}}
-     */
-    protected function eventFields( Version $version, Authenticatable|string|null $editor,
-        string $action, array $projection = [] ) : array
-    {
-        $id = $this->id;
-        $latestId = $version->id;
-
-        if( $id === null || $latestId === null ) {
-            throw new \LogicException( 'Cannot announce unsaved CMS models.' );
-        }
-
-        return [
-            'contentType' => strtolower( class_basename( $this ) ),
-            'id' => $id,
-            'latest_id' => $latestId,
-            'editor' => is_string( $editor ) ? $editor : Utils::editor( $editor ),
-            'data' => $this->eventData( $version, $action ),
-            'published' => (bool) $version->published,
-            'deleted_at' => $this->deleted_at ? (string) $this->deleted_at : null,
-            'publish_at' => $version->publish_at,
-            'updated_at' => $version->created_at ? (string) $version->created_at : null,
-            'tenant' => Tenancy::value(),
-            'source' => Utils::source(),
-            'projection' => $projection,
-        ];
+        return (bool) config( 'cms.broadcast' ) || Events::hasListeners( $event )
+            || Events::getFacadeRoot() instanceof EventFake;
     }
 
 
@@ -245,18 +215,17 @@ trait Broadcasts
      * dispatched to in-process listeners, with broadcastWhen() false so it is never broadcast.
      *
      * @param Event|Bulk $event Event to dispatch, already built by the caller
-     * @param bool $broadcast Whether websocket broadcasting is enabled
      */
-    protected static function send( Event|Bulk $event, bool $broadcast ) : void
+    protected static function send( Event|Bulk $event ) : void
     {
-        if( !$broadcast ) {
-            DB::afterCommit( fn() => event( $event ) );
+        if( !config( 'cms.broadcast' ) ) {
+            DB::connection()->afterCommit( fn() => event( $event ) );
             return;
         }
 
         $event->broadcasting = true;
 
-        DB::afterCommit( function() use ( $event ) {
+        DB::connection()->afterCommit( function() use ( $event ) {
             try {
                 broadcast( $event )->toOthers();
             } catch( \Exception $e ) {

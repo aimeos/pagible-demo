@@ -2,10 +2,10 @@
  * @license MIT, https://opensource.org/license/mit
  */
 
-import { nextTick } from 'vue'
-import { uid } from './utils'
+import { nextTick, toRaw } from 'vue'
 
 const keys = new WeakMap()
+let counter = 0
 
 /**
  * Returns a stable fallback identity for an item.
@@ -15,11 +15,25 @@ export function key(item) {
     return item
   }
 
-  if (!keys.has(item)) {
-    keys.set(item, uid())
+  // reactive proxies and their raw objects share the same key
+  const raw = toRaw(item)
+
+  if (!keys.has(raw)) {
+    keys.set(raw, 'key-' + ++counter)
   }
 
-  return keys.get(item)
+  return keys.get(raw)
+}
+
+/**
+ * Passes the fallback identity of an item on to its replacement, e.g. a changed copy.
+ */
+export function rekey(from, to) {
+  if (from && to && typeof from === 'object' && typeof to === 'object') {
+    keys.set(toRaw(to), key(from))
+  }
+
+  return to
 }
 
 /**
@@ -36,8 +50,8 @@ export async function reveal(list, key, align) {
 }
 
 /**
- * Returns the surrounding admin scroller, falling back to the document.
+ * Returns the surrounding admin scroller or side drawer, falling back to the document.
  */
 export function scrollParent(element) {
-  return element.closest('.scroll') || element.ownerDocument
+  return element.closest('.scroll, .v-navigation-drawer__content') || element.ownerDocument
 }

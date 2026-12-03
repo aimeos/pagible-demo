@@ -16,67 +16,28 @@ use LaravelJsonApi\Eloquent\Filters\WhereIdIn;
 use LaravelJsonApi\Eloquent\Fields\Relations\HasMany;
 use LaravelJsonApi\Eloquent\Fields\Relations\HasOne;
 use LaravelJsonApi\Eloquent\Fields\ArrayHash;
+use LaravelJsonApi\Eloquent\Fields\ArrayList;
 use LaravelJsonApi\Eloquent\Fields\DateTime;
 use LaravelJsonApi\Eloquent\Fields\Number;
 use LaravelJsonApi\Eloquent\Fields\Str;
 use LaravelJsonApi\Eloquent\Fields\ID;
-use LaravelJsonApi\Eloquent\Schema;
-use Aimeos\Cms\Concerns\ResolvesFiles;
-use Aimeos\Cms\Models\Element;
-use Aimeos\Cms\Models\File;
-use Aimeos\Cms\Models\Page;
-use Aimeos\Cms\Models\Nav;
+use Aimeos\Cms\JsonApi\V1\CmsSchema;
+use Aimeos\Cms\JsonApi\V1\Filters\WhereLang;
+use Aimeos\Cms\JsonApi\V1\Filters\WhereVariant;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Utils;
 use Aimeos\Nestedset\NestedSet;
-use Illuminate\Support\Facades\Auth;
 
 
-class PageSchema extends Schema
+class PageSchema extends CmsSchema
 {
-    use ResolvesFiles;
-    /**
-     * Default page value if no pagination was sent by the client.
-     *
-     * @var array<string, mixed>|null
-     */
-    protected ?array $defaultPagination = ['number' => 1];
-
-    /**
-     * The maximum depth of include paths.
-     *
-     * @var int
-     */
-    protected int $maxDepth = 1;
-
     /**
      * The model the schema corresponds to.
      *
      * @var string
      */
-    public static string $model = Page::class;
-
-
-    /**
-     * Schema constructor.
-     *
-     * @param \LaravelJsonApi\Contracts\Server\Server $server
-     */
-    public function __construct( \LaravelJsonApi\Contracts\Server\Server $server )
-    {
-        parent::__construct( $server );
-        $this->maxDepth = config( 'cms.jsonapi.maxdepth', 1 );
-    }
-
-
-    /**
-     * Determine if the resource is authorizable.
-     *
-     * @return bool
-     */
-    public function authorizable(): bool
-    {
-        return false;
-    }
+    public static string $model = PageView::class;
 
 
     /**
@@ -89,45 +50,32 @@ class PageSchema extends Schema
         return [
             ID::make()->uuid(),
             Str::make( 'parent_id' )->readOnly(),
-            Str::make( 'lang' )->readOnly(),
-            Str::make( 'path' )->readOnly(),
-            Str::make( 'name' )->readOnly(),
-            Str::make( 'title' )->readOnly(),
-            Str::make( 'theme' )->readOnly(),
-            Str::make( 'type' )->readOnly(),
-            Str::make( 'to' )->readOnly(),
-            Str::make( 'domain' )->readOnly(),
+            ...array_map( fn( $name ) => Str::make( $name )->readOnly()->extractUsing(
+                fn( $model, $column ) => $model->latestValue( $column, true )
+            ), ['lang', 'path', 'name', 'title', 'theme', 'type', 'to', 'domain'] ),
             Number::make( 'has' )->readOnly(),
             Number::make( 'cache' )->readOnly(),
             DateTime::make( 'createdAt' )->readOnly(),
             DateTime::make( 'updatedAt' )->readOnly(),
-            ArrayHash::make( 'meta' )->readOnly()->extractUsing( function( $model, $column, $items ) {
-                $version = $model->relationLoaded( 'latest' ) ? $model->latest : null;
-                return $this->resolveFiles( $model, $version ? $version->aux->meta : $items );
-            } ),
-            ArrayHash::make( 'config' )->readOnly()->extractUsing( function( $model, $column, $items ) {
-                $version = $model->relationLoaded( 'latest' ) ? $model->latest : null;
-                return $this->resolveFiles( $model, $version ? $version->aux->config : $items );
-            } ),
-            ArrayHash::make( 'content' )->readOnly()->extractUsing( function( $model, $column, $items ) {
-                $version = $model->relationLoaded( 'latest' ) ? $model->latest : null;
-                return $this->resolveContent( $model, $version ? $version->aux->content : $items );
-            } ),
+            ...array_map( fn( $name ) => ArrayHash::make( $name )->readOnly()->extractUsing( function( $model, $column, $items ) use ( $name ) {
+                $items = $this->aux( $model, $name, $items );
+
+                return $name === 'content' ? $this->resolveContent( $model, $items ) : $this->resolveFiles( $model, $items );
+            } ), ['meta', 'config', 'content'] ),
+            ArrayList::make( 'variants' )->readOnly()->extractUsing(
+                fn( $model ) => $model->variants->map( fn( $variant ) => [
+                    'lang' => $variant->lang,
+                    'path' => $variant->path,
+                    'domain' => $variant->domain,
+                    'url' => Utils::pageUrl( $variant->path, $variant->domain ),
+                ] )->values()->all()
+            ),
             HasOne::make( 'parent' )->type( 'navs' )->readOnly()->serializeUsing(
-                static fn($relation) => $relation->withoutLinks()
+                static fn( $relation ) => $relation->withoutLinks()
             ),
-            HasMany::make( 'ancestors' )->type( 'navs' )->readOnly()->serializeUsing(
-                static fn($relation) => $relation->withoutLinks()
-            ),
-            HasMany::make( 'children' )->type( 'navs' )->readOnly()->serializeUsing(
-                static fn($relation) => $relation->withoutLinks()
-            ),
-            HasMany::make( 'menu' )->type( 'navs' )->readOnly()->serializeUsing(
-                static fn($relation) => $relation->withoutLinks()
-            ),
-            HasMany::make( 'subtree' )->type( 'navs' )->readOnly()->serializeUsing(
-                static fn($relation) => $relation->withoutLinks()
-            ),
+            ...array_map( fn( $name ) => HasMany::make( $name )->type( 'navs' )->readOnly()->serializeUsing(
+                static fn( $relation ) => $relation->withoutLinks()
+            ), ['ancestors', 'children', 'menu', 'subtree'] ),
         ];
     }
 
@@ -140,18 +88,12 @@ class PageSchema extends Schema
     public function filters(): array
     {
         return [
-            Where::make( 'domain' )->deserializeUsing(
-                fn($value) => (string) $value
-            ),
-            Where::make( 'path' )->deserializeUsing(
-                fn($value) => (string) $value
-            ),
-            Where::make( 'tag' )->deserializeUsing(
-                fn($value) => (string) $value
-            ),
-            Where::make( 'lang' )->deserializeUsing(
-                fn($value) => (string) $value
-            ),
+            ...array_map( fn( $name ) => Where::make( $name )->deserializeUsing(
+                fn( $value ) => (string) $value
+            ), ['domain', 'tag'] ),
+            WhereVariant::make( 'path' )->deserializeUsing( fn( $value ) => (string) $value ),
+            // must be the last variant filter because it selects the variants of the language
+            WhereLang::make( 'lang' )->deserializeUsing( fn( $value ) => (string) $value ),
             WhereIdIn::make( $this ),
         ];
     }
@@ -161,8 +103,8 @@ class PageSchema extends Schema
      * Build an index query for this resource.
      *
      * @param Request|null $request
-     * @param Builder<\Aimeos\Cms\Models\Page> $query
-     * @return Builder<\Aimeos\Cms\Models\Page>
+     * @param Builder<\Aimeos\Cms\Models\PageView> $query
+     * @return Builder<\Aimeos\Cms\Models\PageView>
      */
     public function indexQuery( ?Request $request, Builder $query ): Builder
     {
@@ -173,29 +115,22 @@ class PageSchema extends Schema
             || str_contains( $fields, 'config' );
 
         if( $needsRelations ) {
-            $with = [
-                'files' => fn( $q ) => $q->select( File::SELECT_COLUMNS ),
-                'elements' => fn( $q ) => $q->select( Element::SELECT_COLUMNS ),
-                'elements.files' => fn( $q ) => $q->select( File::SELECT_COLUMNS ),
-            ];
+            // the latest versions of editors are loaded by the JSON:API scope
+            $editor = Permission::previews();
+            $query = $query->with( PageView::contentRelations( $editor ? 'latest.' : '' ) );
+        }
 
-            if( Permission::can( 'page:view', Auth::user() ) ) {
-                $with['latest'] = fn( $q ) => $q->select( 'id', 'tenant_id', 'versionable_id', 'aux' );
-                $with['latest.files'] = fn( $q ) => $q->select( File::SELECT_COLUMNS );
-                $with['latest.elements'] = fn( $q ) => $q->select( Element::SELECT_COLUMNS );
-                $with['latest.elements.files'] = fn( $q ) => $q->select( File::SELECT_COLUMNS );
-            }
-
-            $query = $query->with( $with );
+        if( !$fields || str_contains( $fields, 'variants' ) ) {
+            $query->with( 'variants' );
         }
 
         $query = $query->orderBy( NestedSet::LFT );
 
-        if( $request && ( $filter = $request->get( 'filter' ) ) ) {
+        if( $request?->get( 'filter' ) ) {
             return $query;
         }
 
-        return $query->where( (new Page())->qualifyColumn( 'parent_id' ), null );
+        return $query->where( (new PageView())->qualifyColumn( 'parent_id' ), null );
     }
 
 
@@ -213,13 +148,13 @@ class PageSchema extends Schema
     /**
      * Resolves element references, file references and actions for content items.
      *
-     * @param Page $model The page model with loaded relations
+     * @param PageView $model The page model with loaded relations
      * @param mixed $items The content items to resolve
      * @return array<int, mixed> The resolved content items
      */
-    protected function resolveContent( Page $model, mixed $items ) : array
+    protected function resolveContent( PageView $model, mixed $items ) : array
     {
-        $version = $model->relationLoaded( 'latest' ) ? $model->latest : null;
+        $version = $this->version( $model );
         $elements = null;
         $allFiles = null;
 

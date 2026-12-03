@@ -7,8 +7,7 @@
 
 namespace Database\Seeders;
 
-use Aimeos\Cms\Models\Element;
-use Aimeos\Cms\Models\Page;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
 use Aimeos\Cms\Validation;
 use Illuminate\Support\Str;
@@ -20,7 +19,7 @@ use Illuminate\Support\Str;
 class BoldDemo extends AbstractDemo
 {
     /** @var array<string, string> Meta descriptions keyed by page path */
-    private const DESCRIPTIONS = [
+    protected const DESCRIPTIONS = [
         'training' => 'Explore RALLY strength, conditioning, hybrid, and mobility sessions: coached small-group training built for measurable progress.',
         'coaches' => 'Meet the RALLY coaching team and the specialists who make every strength, conditioning, and mobility session purposeful and personal.',
         'membership' => 'Compare RALLY Training Club drop-in, eight-session, and unlimited memberships, with transparent pricing and no joining fee.',
@@ -40,7 +39,7 @@ class BoldDemo extends AbstractDemo
      *
      * @var array<string, array{0: string, 1: string, 2: string}>
      */
-    private const PHOTOS = [
+    protected const PHOTOS = [
         'athlete' => ['photo-1517836357463-d25dfeac3438', 'RALLY strength athlete', 'Athlete training with free weights in a focused strength session'],
         'battle-rope' => ['photo-1538805060514-97d9cc17730c', 'RALLY conditioning session', 'Athlete driving through an energetic conditioning interval'],
         'coach' => ['photo-1571019613454-1cb2f99b2d8b', 'RALLY coach', 'Coach giving clear movement feedback during a small-group training session'],
@@ -58,24 +57,18 @@ class BoldDemo extends AbstractDemo
         'woman' => ['photo-1549476464-37392f717541', 'RALLY athlete', 'Athlete training confidently with free weights in a bright gym'],
     ];
 
-    /** @var array<string, string> File IDs for fixed-ratio card images */
-    private array $cardImages = [];
     private string $element;
-    /** @var array<string, string> File IDs for portrait hero images */
-    private array $heroImages = [];
     private string $logoFile;
-    /** @var array<string, string> File IDs for fixed-ratio slideshow images */
-    private array $slideImages = [];
 
 
     /**
      * Creates the training journal and its articles below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @param string $journalId Journal page ID referenced by listing elements
      * @return static Same object for fluent calls
      */
-    protected function addBlog( Page $home, string $journalId ) : static
+    protected function addBlog( PageView $home, string $journalId ) : static
     {
         $journal = $this->page( [
             'id' => $journalId,
@@ -285,10 +278,10 @@ class BoldDemo extends AbstractDemo
     /**
      * Creates the coaching team page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addCoaches( Page $home ) : static
+    protected function addCoaches( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -302,10 +295,10 @@ class BoldDemo extends AbstractDemo
                 'title' => 'Coaching you can use on the next rep.',
                 'subtitle' => 'Meet the team',
                 'text' => 'Clear eyes, calm cues, serious standards. Our coaches know when to push, when to simplify, and how to keep a full room moving without losing the individual.',
-                'url' => '/start',
-                'button' => 'Meet us on the floor',
-                'url-alternative' => '/training',
-                'button-alternative' => 'Explore the sessions',
+                'buttons' => [
+                    ['label' => 'Meet us on the floor', 'url' => '/start'],
+                    ['label' => 'Explore the sessions', 'url' => '/training'],
+                ],
                 'files' => [['id' => $this->heroImg( 'team' ), 'type' => 'file']],
             ]],
             ['id' => Utils::uid(), 'type' => 'cards', 'group' => 'main', 'data' => [
@@ -355,10 +348,10 @@ class BoldDemo extends AbstractDemo
     /**
      * Creates the practical studio guide below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addDocs( Page $home ) : static
+    protected function addDocs( PageView $home ) : static
     {
         $guide = $this->page( [
             'lang' => 'en',
@@ -506,10 +499,10 @@ class BoldDemo extends AbstractDemo
     /**
      * Creates the membership page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addMembership( Page $home ) : static
+    protected function addMembership( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -523,10 +516,10 @@ class BoldDemo extends AbstractDemo
                 'title' => 'Choose a rhythm. Build momentum',
                 'subtitle' => 'RALLY membership',
                 'text' => 'Straightforward plans for one good session, a reliable twice-weekly practice, or training that moves with your week. No joining fee. No twelve-month lock-in.',
-                'url' => '#plans',
-                'button' => 'Compare plans',
-                'url-alternative' => '/start',
-                'button-alternative' => 'Try your first class',
+                'buttons' => [
+                    ['label' => 'Compare plans', 'url' => '#plans'],
+                    ['label' => 'Try your first class', 'url' => '/start'],
+                ],
                 'files' => [['id' => $this->heroImg( 'community' ), 'type' => 'file']],
             ]],
             ['id' => 'plans', 'type' => 'pricing', 'group' => 'main', 'data' => [
@@ -603,10 +596,10 @@ class BoldDemo extends AbstractDemo
     /**
      * Creates the first-session booking page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addStart( Page $home ) : static
+    protected function addStart( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -657,10 +650,10 @@ class BoldDemo extends AbstractDemo
     /**
      * Creates the class and timetable page below the home page.
      *
-     * @param Page $home Home page
+     * @param PageView $home Home page
      * @return static Same object for fluent calls
      */
-    protected function addTraining( Page $home ) : static
+    protected function addTraining( PageView $home ) : static
     {
         $this->page( [
             'lang' => 'en',
@@ -674,10 +667,10 @@ class BoldDemo extends AbstractDemo
                 'title' => 'Four sessions. One complete training week.',
                 'subtitle' => 'The RALLY method',
                 'text' => 'Strength to create capacity. Conditioning to use it. Hybrid sessions to connect the pieces. Mobility to keep the options open.',
-                'url' => '#sessions',
-                'button' => 'Find your session',
-                'url-alternative' => '/start',
-                'button-alternative' => 'Book a first class',
+                'buttons' => [
+                    ['label' => 'Find your session', 'url' => '#sessions'],
+                    ['label' => 'Book a first class', 'url' => '/start'],
+                ],
                 'files' => [
                     ['id' => $this->heroImg( 'athlete' ), 'type' => 'file'],
                     ['id' => $this->heroImg( 'interval' ), 'type' => 'file'],
@@ -736,32 +729,14 @@ class BoldDemo extends AbstractDemo
                 'title' => 'Do the work. Keep the momentum',
                 'subtitle' => 'First class · 15€',
                 'text' => 'Choose a session with a coach and leave knowing what should come next.',
-                'url' => '/start',
-                'button' => 'Book now',
-                'url-alternative' => '/studio-guide',
-                'button-alternative' => 'Read the studio guide',
+                'buttons' => [
+                    ['label' => 'Book now', 'url' => '/start'],
+                    ['label' => 'Read the studio guide', 'url' => '/studio-guide'],
+                ],
             ]],
         ], $home );
 
         return $this;
-    }
-
-
-    /**
-     * Creates an article lead element with the file reference used by previews.
-     *
-     * @param string $title Article title
-     * @param string $text Article introduction
-     * @param string $fileId Cover file ID
-     * @return array<string, mixed> Article content element
-     */
-    protected function article( string $title, string $text, string $fileId ) : array
-    {
-        return ['id' => Utils::uid(), 'type' => 'article', 'group' => 'main', 'files' => [$fileId], 'data' => [
-            'title' => $title,
-            'file' => ['id' => $fileId, 'type' => 'file'],
-            'text' => $text,
-        ]];
     }
 
 
@@ -778,10 +753,10 @@ class BoldDemo extends AbstractDemo
             'title' => $title,
             'subtitle' => 'RALLY Training Club',
             'text' => $text,
-            'url' => '/start',
-            'button' => 'Book now',
-            'url-alternative' => '/journal',
-            'button-alternative' => 'Back to field notes',
+            'buttons' => [
+                ['label' => 'Book now', 'url' => '/start'],
+                ['label' => 'Back to field notes', 'url' => '/journal'],
+            ],
         ]];
     }
 
@@ -794,25 +769,7 @@ class BoldDemo extends AbstractDemo
      */
     protected function cardImg( string $key ) : string
     {
-        if( !isset( $this->cardImages[$key] ) )
-        {
-            [$photo, $name, $desc] = self::PHOTOS[$key];
-            $base = 'https://images.unsplash.com/' . $photo;
-            $url = fn( int $w, int $h ) => $base . '?w=' . $w . '&h=' . $h . '&q=80&fm=jpg&fit=crop';
-
-            $data = [
-                'mime' => 'image/jpeg',
-                'lang' => 'en',
-                'name' => $name,
-                'path' => $url( 1200, 900 ),
-                'previews' => ['400' => $url( 400, 300 ), '800' => $url( 800, 600 )],
-                'description' => ['en' => $desc],
-            ];
-
-            $this->cardImages[$key] = $this->saveFile( $data, published: true );
-        }
-
-        return $this->cardImages[$key];
+        return $this->cropped( $key, 1200, 900, true, [400, 800] );
     }
 
 
@@ -823,40 +780,12 @@ class BoldDemo extends AbstractDemo
      */
     protected function element() : string
     {
-        if( !isset( $this->element ) )
-        {
-            $cards = [
-                ['title' => 'Train', 'text' => "- [Sessions](/training)\n- [Coaches](/coaches)\n- [Membership](/membership)\n- [Book a first class](/start)"],
-                ['title' => 'Prepare', 'text' => "- [Studio guide](/studio-guide)\n- [Your first session](/studio-guide/first-session)\n- [Booking and recovery](/studio-guide/booking-and-recovery)"],
-                ['title' => 'Read', 'text' => "- [RALLY Field Notes](/journal)\n- [Strength is a skill](/strength-is-a-skill)\n- [Build a week that holds](/how-to-build-a-week-that-holds)"],
-                ['title' => 'Studio', 'text' => "- Köpenicker Straße 84\n- 10997 Berlin\n- [hello@rally.example](mailto:hello@rally.example)\n- +49 30 555 0184"],
-            ];
-
-            $element = Element::forceCreate( [
-                'lang' => 'en',
-                'type' => 'cards',
-                'name' => 'RALLY footer',
-                'data' => ['type' => 'cards', 'data' => ['title' => 'RALLY Training Club', 'cards' => $cards]],
-                'editor' => 'demo',
-            ] );
-
-            $version = $element->versions()->forceCreate( [
-                'lang' => 'en',
-                'data' => [
-                    'lang' => 'en',
-                    'type' => 'cards',
-                    'name' => 'RALLY footer',
-                    'data' => ['title' => 'RALLY Training Club', 'cards' => $cards],
-                ],
-                'editor' => 'demo',
-            ] );
-
-            $element->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-            $element->publish( $version );
-            $this->element = (string) $element->refresh()->id;
-        }
-
-        return $this->element;
+        return $this->element ??= $this->saveElement( 'cards', 'RALLY footer', ['title' => 'RALLY Training Club', 'cards' => [
+            ['title' => 'Train', 'text' => "- [Sessions](/training)\n- [Coaches](/coaches)\n- [Membership](/membership)\n- [Book a first class](/start)"],
+            ['title' => 'Prepare', 'text' => "- [Studio guide](/studio-guide)\n- [Your first session](/studio-guide/first-session)\n- [Booking and recovery](/studio-guide/booking-and-recovery)"],
+            ['title' => 'Read', 'text' => "- [RALLY Field Notes](/journal)\n- [Strength is a skill](/strength-is-a-skill)\n- [Build a week that holds](/how-to-build-a-week-that-holds)"],
+            ['title' => 'Studio', 'text' => "- Köpenicker Straße 84\n- 10997 Berlin\n- [hello@rally.example](mailto:hello@rally.example)\n- +49 30 555 0184"],
+        ]] );
     }
 
 
@@ -879,25 +808,7 @@ class BoldDemo extends AbstractDemo
      */
     protected function heroImg( string $key ) : string
     {
-        if( !isset( $this->heroImages[$key] ) )
-        {
-            [$photo, $name, $desc] = self::PHOTOS[$key];
-            $base = 'https://images.unsplash.com/' . $photo;
-            $url = fn( int $w, int $h ) => $base . '?w=' . $w . '&h=' . $h . '&q=80&fm=jpg&fit=crop';
-
-            $data = [
-                'mime' => 'image/jpeg',
-                'lang' => 'en',
-                'name' => $name,
-                'path' => $url( 1200, 1600 ),
-                'previews' => ['450' => $url( 450, 600 ), '900' => $url( 900, 1200 )],
-                'description' => ['en' => $desc],
-            ];
-
-            $this->heroImages[$key] = $this->saveFile( $data, published: true );
-        }
-
-        return $this->heroImages[$key];
+        return $this->cropped( $key, 1200, 1600, true, [450, 900] );
     }
 
 
@@ -905,9 +816,9 @@ class BoldDemo extends AbstractDemo
      * Creates the RALLY home page and returns it.
      *
      * @param string $journalId Journal page ID referenced by listing elements
-     * @return Page Home page
+     * @return PageView Home page
      */
-    protected function home( string $journalId ) : Page
+    protected function home( string $journalId ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
@@ -915,27 +826,17 @@ class BoldDemo extends AbstractDemo
 
         $config = [
             'website' => Validation::entry( 'website', ['title' => 'RALLY Training Club'], 'config' ),
-            'logo' => [
-                'type' => 'logo',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-            'logo-alternative' => [
-                'type' => 'logo-alternative',
-                'files' => [$logoId],
-                'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
-            ],
-        ];
+        ] + $this->logos( $logoId );
 
         $content = [
             ['id' => Utils::uid(), 'type' => 'hero', 'group' => 'main', 'data' => [
                 'title' => 'Train with intent. Leave with momentum',
                 'subtitle' => 'RALLY Training Club · Berlin',
                 'text' => 'Coached strength and conditioning for people who want serious progress, clear direction, and enough energy left for the rest of life.',
-                'url' => '/start',
-                'button' => 'Book now',
-                'url-alternative' => '/training',
-                'button-alternative' => 'See how we train',
+                'buttons' => [
+                    ['label' => 'Book now', 'url' => '/start'],
+                    ['label' => 'See how we train', 'url' => '/training'],
+                ],
                 'files' => [
                     ['id' => $this->heroImg( 'athlete' ), 'type' => 'file'],
                     ['id' => $this->heroImg( 'community' ), 'type' => 'file'],
@@ -992,10 +893,10 @@ class BoldDemo extends AbstractDemo
                 'title' => 'Your next training week can start today.',
                 'subtitle' => 'First class · 15€',
                 'text' => 'Tell us what you want to build. We will help you choose the session and take care of the first step.',
-                'url' => '/start',
-                'button' => 'Start training',
-                'url-alternative' => '/membership',
-                'button-alternative' => 'Compare memberships',
+                'buttons' => [
+                    ['label' => 'Start training', 'url' => '/start'],
+                    ['label' => 'Compare memberships', 'url' => '/membership'],
+                ],
             ]],
             ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
@@ -1012,87 +913,7 @@ class BoldDemo extends AbstractDemo
             ], 'meta' ),
         ];
 
-        $page = Page::forceCreate( [
-            'lang' => 'en',
-            'name' => 'Home',
-            'title' => 'RALLY Training Club | Train With Intent',
-            'path' => '',
-            'tag' => 'root',
-            'theme' => $this->theme,
-            'status' => 1,
-            'cache' => 5,
-            'editor' => 'demo',
-            'config' => $config,
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => 'en',
-            'data' => [
-                'name' => 'Home',
-                'title' => 'RALLY Training Club | Train With Intent',
-                'path' => '',
-                'tag' => 'root',
-                'domain' => '',
-                'theme' => $this->theme,
-                'status' => 1,
-                'cache' => 5,
-            ],
-            'aux' => [
-                'config' => $config,
-                'meta' => $meta,
-                'content' => $content,
-            ],
-            'editor' => 'demo',
-        ] );
-
-        $version->files()->attach( array_unique( array_merge( [$fileId], $this->ids( $config ), $this->ids( $content ), $this->ids( $meta ) ) ) );
-        $version->elements()->attach( $elementId );
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
-    }
-
-
-    /**
-     * Returns file IDs referenced anywhere in the given data.
-     *
-     * @param mixed $value Content or metadata
-     * @return array<int, string> File IDs
-     */
-    protected function ids( mixed $value ) : array
-    {
-        $ids = [];
-
-        if( is_array( $value ) )
-        {
-            if( ( $value['type'] ?? null ) === 'file' && is_string( $value['id'] ?? null )
-                && !isset( $value['data'] ) && !isset( $value['group'] )
-            ) {
-                $ids[] = $value['id'];
-            }
-
-            foreach( $value as $item ) {
-                $ids = array_merge( $ids, $this->ids( $item ) );
-            }
-        }
-
-        return $ids;
-    }
-
-
-    /**
-     * Returns the file ID for a curated demo photo.
-     *
-     * @param string $key Photo key from self::PHOTOS
-     * @return string File ID
-     */
-    protected function img( string $key ) : string
-    {
-        [$photo, $name, $desc] = self::PHOTOS[$key];
-        return $this->image( $photo, $name, $desc );
+        return $this->saveRoot( 'RALLY Training Club | Train With Intent', $config, $meta, $content, $elementId, $fileId );
     }
 
 
@@ -1134,56 +955,21 @@ SVG;
      *
      * @param array<string, mixed> $data Page attributes
      * @param array<int, array<string, mixed>> $content Content elements
-     * @param Page $parent Parent page
+     * @param PageView $parent Parent page
      * @param array<int, string> $fileIds Additional file IDs to attach
      * @param array<string, array<string, mixed>|object> $meta Meta entries keyed by type
-     * @return Page Created page
+     * @return PageView Created page
      */
-    protected function page( array $data, array $content, Page $parent, array $fileIds = [], array $meta = [] ) : Page
+    protected function page( array $data, array $content, PageView $parent, array $fileIds = [], array $meta = [] ) : PageView
     {
         $elementId = $this->element();
         $fileId = $this->file();
-        $description = self::DESCRIPTIONS[$data['path'] ?? ''] ?? $data['title'] ?? '';
 
-        $meta = $data['meta'] ?? $meta ?: [
-            'meta-tags' => Validation::entry( 'meta-tags', [
-                'description' => $description,
-                'keywords' => 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training',
-            ], 'meta' ),
-            'social-media' => Validation::entry( 'social-media', [
-                'title' => $data['title'] ?? '',
-                'description' => $description,
-                'file' => ['id' => $fileId, 'type' => 'file'],
-            ], 'meta' ),
+        $footer = [
+            ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'],
         ];
 
-        $content[] = ['type' => 'reference', 'refid' => $elementId, 'group' => 'footer'];
-
-        $page = Page::forceCreate( $data + [
-            'theme' => $this->theme,
-            'editor' => 'demo',
-            'meta' => $meta,
-            'content' => $content,
-        ] );
-        $page->appendToNode( $parent )->save();
-
-        $version = $page->versions()->forceCreate( [
-            'lang' => $data['lang'] ?? 'en',
-            'data' => array_diff_key( $data, ['content' => 1, 'meta' => 1, 'id' => 1] ) + [
-                'domain' => '',
-                'theme' => $this->theme,
-            ],
-            'aux' => ['meta' => $meta, 'content' => $content],
-            'editor' => 'demo',
-        ] );
-
-        $version->elements()->attach( $elementId );
-        $version->files()->attach( array_unique( array_merge( [$fileId], $fileIds, $this->ids( $content ), $this->ids( $meta ) ) ) );
-
-        $page->forceFill( ['latest_id' => $version->id] )->saveQuietly();
-        $page->publish( $version );
-
-        return $page;
+        return $this->savePage( $data, $content, $parent, $elementId, $fileId, $footer, 'RALLY Training Club, Berlin fitness studio, strength training, conditioning, coached group training', $fileIds, $meta );
     }
 
 
@@ -1212,24 +998,6 @@ SVG;
      */
     protected function slideImg( string $key ) : string
     {
-        if( !isset( $this->slideImages[$key] ) )
-        {
-            [$photo, $name, $desc] = self::PHOTOS[$key];
-            $base = 'https://images.unsplash.com/' . $photo;
-            $url = fn( int $w, int $h ) => $base . '?w=' . $w . '&h=' . $h . '&q=80&fm=jpg&fit=crop';
-
-            $data = [
-                'mime' => 'image/jpeg',
-                'lang' => 'en',
-                'name' => $name,
-                'path' => $url( 1500, 750 ),
-                'previews' => ['500' => $url( 500, 250 ), '1000' => $url( 1000, 500 )],
-                'description' => ['en' => $desc],
-            ];
-
-            $this->slideImages[$key] = $this->saveFile( $data, published: true );
-        }
-
-        return $this->slideImages[$key];
+        return $this->cropped( $key, 1500, 750, true );
     }
 }

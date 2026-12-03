@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-labelledby="title desc">
+  <title id="title">Kestrelwire logo</title>
+  <desc id="desc">Blue rounded square with an amber lightning bolt beside the Kestrelwire wordmark</desc>
+  <rect x="4" y="8" width="64" height="64" rx="12" fill="#1F6FEB"/>
+  <path d="M41 16 22 44h13l-5 20 20-29H37z" fill="#FFB020"/>
+  <text x="84" y="55" fill="#FFFFFF" font-family="system-ui, Segoe UI, Roboto, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="-1">Kestrelwire</text>
+</svg>

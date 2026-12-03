@@ -2,8 +2,11 @@
 
 <script>
 import gql from 'graphql-tag'
-import { maxEntries, required } from '../rules'
-import { debounce, safeParse } from '../utils'
+import { VAutocomplete } from 'vuetify/components/VAutocomplete'
+import { maxEntries } from '../rules'
+import { safeParse } from '../json'
+import { debounce, latest, REQUEST_DELAY } from '../utils'
+import { fieldBase } from '../field'
 
 /**
  * Configuration:
@@ -23,44 +26,65 @@ import { debounce, safeParse } from '../utils'
  * - `url`: string, REST URL where _term_ is replaced by the search term
  */
 export default {
+  extends: fieldBase,
+
+  // Vuetify component, overwritten by the Combobox field
+  tag: VAutocomplete,
+
   props: {
-    modelValue: { type: [Object, String, Number, Boolean, null] },
-    config: { type: Object, default: () => {} },
-    assets: { type: Object, default: () => {} },
-    readonly: { type: Boolean, default: false },
-    context: { type: Object }
-  },
-
-  emits: ['update:modelValue', 'error'],
-
-  setup() {
-    return { debounce }
+    modelValue: { type: [Array, Object, String, Number, Boolean, null], default: undefined }
   },
 
   data() {
     return {
-      lastError: null,
-      list: this.config.options || [],
+      list: [],
       loading: false
     }
   },
 
   created() {
-    this.graphql = this.debounce(this.graphql, 500)
-    this.rest = this.debounce(this.rest, 500)
+    // computed properties aren't available in data()
+    this.list = this.options
+    this.debouncedLoad = debounce(this.load, REQUEST_DELAY)
+    // older responses are ignored
+    this.latest = latest()
+    // term of the shown entries, reopening the menu doesn't fetch them again
+    this.loaded = null
+  },
+
+  beforeUnmount() {
+    this.debouncedLoad.cancel()
+    this.latest.cancel()
   },
 
   computed: {
-    hasError() {
-      const val = this.modelValue ?? this.config.default ?? null
-      return !this.rules.every((rule) => rule(val) === true)
+    returnObject() {
+      return !!this.config['item-title']
     },
 
-    rules() {
-      return [
-        required(this.$gettext, this.config.required),
-        (v) => !Array.isArray(v) || maxEntries(this.$ngettext, this.config.max)(v)
-      ]
+    extraRules() {
+      return [(v) => !Array.isArray(v) || maxEntries(this.$ngettext, this.config.max)(v)]
+    },
+
+    source() {
+      return [this.config['api-type'], this.config.query, this.config.url]
+    },
+
+    // the default only applies to new values, a cleared selection stays empty and is validated as such
+    value() {
+      return this.modelValue === undefined ? (this.config.default ?? null) : this.modelValue
+    }
+  },
+
+  watch: {
+    // e.g. changed configuration or translated labels, searched entries are fetched again
+    options(list) {
+      this.list = list
+      this.loaded = null
+    },
+
+    source() {
+      this.loaded = null
     }
   },
 
@@ -69,40 +93,6 @@ export default {
       return keys.reduce((part, key) => {
         return typeof part === 'object' && part !== null ? part[key] : part
       }, item)
-    },
-
-    graphql(value) {
-      if (!this.config?.query) {
-        return
-      }
-
-      // JSON.stringify turns the term into a fully escaped GraphQL string literal,
-      // so it stays a single value token and cannot alter the trusted query structure.
-      const query = this.config.query.replace(/_term_/g, value ? JSON.stringify(value) : '""')
-
-      this.loading = true
-      this.$apollo
-        .query({
-          query: gql`
-            ${query}
-          `
-        })
-        .then((result) => {
-          // parse the latest data if available
-          const list = this.toList(result.data).map((item) => {
-            if (typeof item !== 'object' || item === null) {
-              return item
-            }
-
-            return Object.assign({ ...item }, safeParse(item.latest?.data))
-          })
-
-          this.list = this.items(list)
-          this.loading = false
-        })
-        .catch((error) => {
-          this.$log('Autocomplete::graphql(): Error fetching data', value, error)
-        })
     },
 
     /**
@@ -125,95 +115,87 @@ export default {
       })
     },
 
-    rest(value) {
-      if (!this.config?.url) {
+    // fetches the entries from the configured GraphQL or REST source
+    load(value) {
+      const type = this.config['api-type']
+      let request
+
+      if (value === this.loaded && this.list.length) {
+        // an older request still running would replace the list later
+        this.latest.cancel()
+        this.loading = false
+        return
+      }
+
+      if (type === 'GQL' && this.config.query) {
+        // JSON.stringify turns the term into a fully escaped GraphQL string literal,
+        // so it stays a single value token and cannot alter the trusted query structure.
+        const query = this.config.query.replace(/_term_/g, value ? JSON.stringify(value) : '""')
+
+        // invalid configured queries must be handled like failed requests
+        request = Promise.resolve()
+          .then(() => this.$apollo.query({ query: gql(query) }))
+          .then((result) => this.toList(result.data).map((item) => {
+            // parse the latest data if available
+            return typeof item === 'object' && item !== null ? Object.assign({ ...item }, safeParse(item.latest?.data)) : item
+          }))
+      } else if (type === 'REST' && this.config.url) {
+        request = fetch(this.config.url.replace(/_term_/g, encodeURIComponent(value || '')), { mode: 'cors' })
+          .then((response) => {
+            if (!response.ok) {
+              throw response
+            }
+            return response.json()
+          })
+          .then((result) => this.toList(result))
+      } else {
         return
       }
 
       this.loading = true
-      fetch(this.config.url.replace(/_term_/g, encodeURIComponent(value || '')), {
-        mode: 'cors'
-      })
-        .then((response) => {
-          if (!response.ok) {
-            throw response
-          }
-          return response.json()
-        })
-        .then((result) => {
-          this.list = this.items(this.toList(result))
-          this.loading = false
+      this.latest(request)
+        .then((list) => {
+          this.list = this.items(list)
+          this.loaded = value
         })
         .catch((error) => {
-          this.$log('Autocomplete::rest(): Error fetching data', value, error)
+          this.loaded = null
+          this.$log('Autocomplete::load(): Error fetching data', value, error)
         })
-    },
-
-    search(value) {
-      switch (this.config?.['api-type']) {
-        case 'GQL':
-          this.graphql(value)
-          break
-        case 'REST':
-          this.rest(value)
-          break
-      }
+        .finally(() => {
+          this.loading = false
+        })
     },
 
     toList(result) {
-      if (this.config['list-key']) {
-        return this.config['list-key'].split('/').reduce((part, key) => {
-          return typeof part === 'object' && part !== null ? part[key] : part
-        }, result)
-      }
-
-      return result
-    }
-  },
-
-  watch: {
-    modelValue: {
-      immediate: true,
-      handler(val) {
-        const hasError = !this.rules.every(
-          (rule) => rule(val ?? this.config.default ?? null) === true
-        )
-        if (hasError !== this.lastError) {
-          this.lastError = hasError
-          this.$emit('error', hasError)
-        }
-      }
+      return this.config['list-key'] ? this.get(result, this.config['list-key'].split('/')) : result
     }
   }
 }
 </script>
 
 <template>
-  <v-autocomplete
-    :hint="config.hint && $pgettext('fh', config.hint)"
-    :error="hasError"
-    :rules="rules"
+  <!-- the default only applies to new values, a cleared selection stays empty -->
+  <!-- Vuetify also emits the selected title as search when not focused, which mustn't fetch entries -->
+  <component
+    :is="$options.tag"
+    ref="field"
+    v-bind="input"
     :items="list"
     :loading="loading"
-    :readonly="readonly"
-    :clearable="!readonly"
     :no-data-text="
       !loading
-        ? config['empty-text'] || $gettext('No data available')
-        : $gettext('Loading') + ' ...'
+        ? (config['empty-text'] && $pgettext('fh', config['empty-text'])) || $gettext('No data available')
+        : $gettext('Loading')
     "
-    :placeholder="config.placeholder || ''"
-    :return-object="!!config['item-title']"
+    :return-object="returnObject"
     :multiple="config.multiple"
     :chips="config.multiple"
-    :modelValue="modelValue ?? config.default ?? null"
+    :modelValue="value"
     @update:modelValue="$emit('update:modelValue', $event)"
-    @update:search="search($event)"
-    @update:menu="search('')"
-    density="comfortable"
-    hide-details="auto"
-    variant="outlined"
+    @update:search="$refs.field?.isFocused && debouncedLoad($event)"
+    @update:menu="$event && debouncedLoad('')"
     item-title="label"
     item-value="value"
-  ></v-autocomplete>
+  ></component>
 </template>

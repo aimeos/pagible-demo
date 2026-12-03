@@ -1,6 +1,8 @@
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 import PluginPanel from '../../../js/views/PluginPanel.vue'
-import { useDrawerStore, usePluginStore, useUserStore } from '../../../js/stores'
+import { useDrawerStore, usePluginStore, useSettingStore, useUserStore } from '../../../js/stores'
+import router, { addPluginRoutes } from '../../../js/routes'
+import gettext from '../../../js/i18n'
 
 const Body = {
   props: ['panel'],
@@ -11,6 +13,10 @@ const Body = {
 }
 
 describe('PluginPanel', () => {
+  afterEach(() => {
+    if (router.hasRoute('webhooks')) router.removeRoute('webhooks')
+  })
+
   function mountPanel(perms = { 'config:webhook': true }, translate = (context, value) => value, component = Body, settings = {}) {
     const panel = {
       key: 'webhooks',
@@ -20,6 +26,9 @@ describe('PluginPanel', () => {
       permission: 'config:webhook',
       component
     }
+
+    // the navigation lists the panel routes translated by the shared gettext instance
+    cy.stub(gettext, '$pgettext').callsFake(translate)
 
     return cy.mount(PluginPanel, {
       props: { panel },
@@ -33,10 +42,11 @@ describe('PluginPanel', () => {
             app.config.globalProperties.$pgettext = translate
             useUserStore().me = { permission: perms, settings }
             usePluginStore().panels = { webhooks: panel }
+            addPluginRoutes()
           }
         }],
         stubs: {
-          User: { template: '<div class="user-stub" />' }
+          AppBarControls: { render: () => h('div', { class: 'controls-stub' }) }
         }
       }
     })
@@ -50,7 +60,7 @@ describe('PluginPanel', () => {
     cy.get('.v-navigation-drawer .icon svg').should('exist')
     cy.get('.plugin-body').should('contain', 'Webhooks body')
     cy.get('.plugin-body').should('have.attr', 'data-messages', 'yes')
-    cy.get('.user-stub').should('exist')
+    cy.get('.controls-stub').should('exist')
   })
 
   it('filters the plugin navigation entry by permission', () => {
@@ -125,6 +135,63 @@ describe('PluginPanel', () => {
 
     cy.get('.btn-sidemenu').click().then(() => {
       expect(useDrawerStore().aside).to.equal(!initial)
+    })
+  })
+
+  it('stops the filter watcher registered after setup when the panel is unmounted', () => {
+    let filter
+    const Late = {
+      inject: ['pluginAside'],
+      mounted() {
+        filter = this.pluginAside(() => [], { status: null })
+      },
+      render() {
+        return h('div', { class: 'plugin-body' })
+      }
+    }
+
+    mountPanel(undefined, undefined, Late).then(({ wrapper }) => {
+      const saveData = cy.stub(useSettingStore(), 'saveData')
+
+      filter.status = true
+      return nextTick().then(() => {
+        expect(saveData).to.have.been.calledOnceWith('plugin:webhooks', 'filter')
+
+        wrapper.unmount()
+        filter.status = false
+        return nextTick()
+      }).then(() => {
+        expect(saveData).to.have.been.calledOnce
+      })
+    })
+  })
+
+  it('replaces the filter watcher when the sidebar is registered again', () => {
+    let first
+    let second
+    const Twice = {
+      inject: ['pluginAside'],
+      mounted() {
+        first = this.pluginAside(() => [], { status: null })
+        second = this.pluginAside(() => [], { status: null })
+      },
+      render() {
+        return h('div', { class: 'plugin-body' })
+      }
+    }
+
+    mountPanel(undefined, undefined, Twice).then(() => {
+      const saveData = cy.stub(useSettingStore(), 'saveData')
+
+      first.status = true
+      return nextTick().then(() => {
+        expect(saveData).not.to.have.been.called
+
+        second.status = true
+        return nextTick()
+      }).then(() => {
+        expect(saveData).to.have.been.calledOnce
+      })
     })
   })
 })

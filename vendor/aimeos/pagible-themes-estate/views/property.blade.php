@@ -25,7 +25,7 @@
             <meta property="og:image" content="{{ cmsasset($page, $socialFile, $socialImage) }}">
             <meta property="og:image:url" content="{{ cmsasset($page, $socialFile, $socialImage) }}">
             <meta name="twitter:image" content="{{ cmsasset($page, $socialFile, $socialImage) }}">
-            @if($socialImageAlt = cms($socialFile, 'description')?->{cms($page, 'lang')} ?: cms($socialFile, 'name'))
+            @if($socialImageAlt = cmstext($page, $socialFile, 'description') ?: cms($socialFile, 'name'))
                 <meta property="og:image:alt" content="{{ $socialImageAlt }}">
                 <meta name="twitter:image:alt" content="{{ $socialImageAlt }}">
             @endif
@@ -52,7 +52,7 @@
             'files' => $files,
         ])
     @elseif($file = cms($files, $data->file?->id ?? null))
-        @include('cms::pic', ['file' => $file, 'main' => true, 'class' => 'cover', 'sizes' => '(max-width: 1280px) 100vw, 1280px'])
+        <x-cms::image :page="$page" :file="$file" main class="cover" sizes="(max-width: 1280px) 100vw, 1280px" />
     @else
         <div class="property-gallery-empty">
             <span class="property-gallery-empty-brand" aria-hidden="true">Estate</span>
@@ -67,8 +67,8 @@
                 @foreach($slideshowFiles as $item)
                     @if($galleryFile = cms($files, $item->id))
                         <figure>
-                            @include('cms::pic', ['file' => $galleryFile, 'sizes' => '(max-width: 767px) 100vw, 50vw'])
-                            @if($caption = cms($galleryFile, 'description')?->{cms($page, 'lang')})
+                            <x-cms::image :page="$page" :file="$galleryFile" sizes="(max-width: 767px) 100vw, 50vw" />
+                            @if($caption = cmstext($page, $galleryFile, 'description'))
                                 <figcaption>{{ $caption }}</figcaption>
                             @endif
                         </figure>
@@ -122,7 +122,7 @@
                         <div class="property-primary-fact property-available_from">
                             <dt>{{ __('Available from') }}</dt>
                             <dd>
-                                <time datetime="{{ $data->available_from }}">{{ \Illuminate\Support\Carbon::parse($data->available_from)->translatedFormat('j F Y') }}</time>
+                                <time datetime="{{ $data->available_from }}">@localDate($data->available_from, 'long')</time>
                             </dd>
                         </div>
                     @endif
@@ -218,7 +218,7 @@
             @endif
             <p class="property-updated">
                 {{ __('Updated') }}
-                <time datetime="{{ $page->updated_at->toDateString() }}">{{ $page->updated_at->translatedFormat('j F Y') }}</time>
+                <time datetime="{{ $page->updated_at->toDateString() }}">@localDate($page->updated_at, 'long')</time>
             </p>
             <a class="property-contact-link" href="#property-contact-{{ cms($page, 'id') }}">
                 {{ in_array($data->status, ['sold', 'rented'], true)

@@ -2,44 +2,51 @@
 
 <script>
 import CommandPalette from './components/CommandPalette.vue'
-import ConfirmDialog from './components/ConfirmDialog.vue'
+import CmsModal from './components/Modal.vue'
 import ShortcutDialog from './components/ShortcutDialog.vue'
 import ReloginDialog from './components/ReloginDialog.vue'
-import UnsavedDialog from './components/UnsavedDialog.vue'
-import { cleanEcho, setupEcho } from './echo'
+import { useTheme } from 'vuetify'
+import { connect, on } from './echo'
 import { invalidateList } from './graphql'
+import gettext from './i18n'
+import { switchLanguage } from './locale'
+import { panels } from './routes'
 import { keydown, setNavigate } from './shortcuts'
-import { useDirtyStore, useMessageStore, useUserStore, useViewStack } from './stores'
+import {
+  useMessageStore,
+  useSessionStore,
+  useSettingStore,
+  useTranslationStore,
+  useUserStore,
+  useViewStack
+} from './stores'
 
 const CONTENT_TYPES = ['page', 'element', 'file']
 
 export default {
-  components: { CommandPalette, ConfirmDialog, ReloginDialog, ShortcutDialog, UnsavedDialog },
-
-  data: () => ({
-    destroyed: true,
-    echoCleanup: null,
-    echoPromise: null
-  }),
+  components: { CmsModal, CommandPalette, ReloginDialog, ShortcutDialog },
 
   setup() {
-    const dirtyStore = useDirtyStore()
-    const messages = useMessageStore()
-    const user = useUserStore()
-    const viewStack = useViewStack()
-
-    return { dirtyStore, messages, user, viewStack }
+    return {
+      messages: useMessageStore(),
+      session: useSessionStore(),
+      settings: useSettingStore(),
+      theme: useTheme(),
+      user: useUserStore(),
+      viewStack: useViewStack()
+    }
   },
 
   created() {
+    // changes made in this tab or by others outdate the cached lists
+    this.unsubscribe = CONTENT_TYPES.map((type) => on(type, () => invalidateList(`${type}s`)))
     window.addEventListener('beforeunload', this.beforeUnload)
     window.addEventListener('keydown', keydown, true)
-    setNavigate((name) => this.$router.push({ name }))
+    setNavigate((name) => this.$router.push({ name }), panels)
   },
 
   beforeUnmount() {
-    this.destroyed = true
-    cleanEcho(this)
+    this.unsubscribe.forEach((off) => off())
     window.removeEventListener('beforeunload', this.beforeUnload)
     window.removeEventListener('keydown', keydown, true)
     setNavigate(null)
@@ -48,15 +55,15 @@ export default {
   watch: {
     'user.me': {
       handler(user) {
-        this.destroyed = !user
-        cleanEcho(this)
-
         const types = user ? CONTENT_TYPES.filter((type) => this.user.can(`${type}:view`)) : []
 
-        if (types.length) {
-          setupEcho(this, types, (_event, _name, type) => {
-            invalidateList(this.$apollo.provider.defaultClient.cache, `${type}s`)
-          })
+        // joins the channels of the permitted types for the session
+        connect(types)
+
+        if (user) {
+          this.restore()
+          // shows the progress of translations queued before the tab was reloaded
+          useTranslationStore().resume()
         }
       },
       immediate: true
@@ -64,9 +71,26 @@ export default {
   },
 
   methods: {
+    // applies the theme and language the user has chosen before
+    restore() {
+      const theme = this.settings.getData('app', 'theme')
+      const language = this.settings.getData('app', 'language')
+
+      if (theme) {
+        this.theme.change(theme)
+      }
+
+      if (language && language !== gettext.current) {
+        switchLanguage(language, this.$vuetify).catch((error) => {
+          this.messages.error(this.$gettext('Error switching language'), error)
+        })
+      }
+    },
+
     beforeUnload(e) {
-      if (this.dirtyStore.dirty) {
+      if (this.viewStack.dirty) {
         e.preventDefault()
+        e.returnValue = ''
       }
     }
   }
@@ -77,18 +101,17 @@ export default {
   <v-app>
     <main>
       <transition-group name="slide-stack">
-        <v-layout ref="baseview" key="list" class="view" style="z-index: 10">
+        <v-layout key="list" class="view" style="z-index: 10">
           <router-view v-slot="{ Component, route }">
-            <keep-alive :key="route.meta.auth ? user.session : 0" :include="['PageList', 'ElementList', 'FileList']">
+            <keep-alive :key="route.meta.auth ? session.id : 0" :include="['ListView']">
               <component :is="Component" :key="route.path" />
             </keep-alive>
           </router-view>
         </v-layout>
 
         <v-layout
-          ref="view"
           v-for="(view, i) in viewStack.stack"
-          :key="i"
+          :key="view.id"
           class="view"
           :style="{ zIndex: 11 + i }"
         >
@@ -98,9 +121,8 @@ export default {
     </main>
 
     <CommandPalette v-if="user.me" />
-    <ConfirmDialog />
     <ShortcutDialog />
-    <UnsavedDialog />
+    <CmsModal />
     <ReloginDialog v-if="user.me" />
     <v-snackbar-queue v-model="messages.queue">
       <template #actions="{ item, props }">
@@ -113,9 +135,6 @@ export default {
         >
       </template>
     </v-snackbar-queue>
-    <div role="status" aria-live="polite" aria-atomic="true" class="v-sr-only">
-      {{ messages.queue[messages.queue.length - 1]?.text }}
-    </div>
   </v-app>
 </template>
 
@@ -162,11 +181,7 @@ body {
     opacity 0.24s ease-in;
 }
 
-.slide-stack-enter-from {
-  transform: translateX(100%);
-  opacity: 0.6;
-}
-
+.slide-stack-enter-from,
 .slide-stack-leave-to {
   transform: translateX(100%);
   opacity: 0.6;

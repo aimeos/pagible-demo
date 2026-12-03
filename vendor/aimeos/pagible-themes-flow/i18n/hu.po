@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hu\n"
+
+#. config.business
+#: schema.json
+msgctxt "st"
+msgid "flow::business"
+msgstr "Vállalkozás"
+
+#. config.business.business-type
+#: schema.json
+msgctxt "op"
+msgid "Plumber"
+msgstr "Vízvezeték-szerelő"
+
+#. config.business.emergency
+#: schema.json
+msgctxt "fn"
+msgid "24/7 service"
+msgstr "Éjjel-nappali szolgáltatás"
+
+#. config.business.emergency
+#: schema.json
+msgctxt "fh"
+msgid "Emergency service is available around the clock"
+msgstr "A hibaelhárítás éjjel-nappal elérhető"
+
+#. config.theme
+#: schema.json
+msgctxt "st"
+msgid "flow::theme"
+msgstr "Téma"

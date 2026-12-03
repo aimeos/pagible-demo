@@ -15,7 +15,7 @@ describe('Combobox', () => {
     cy.mount(Combobox, {
       props: { modelValue: 'cat', config: { options: staticOptions } },
     })
-    cy.get('.v-combobox').should('contain', 'cat')
+    cy.get('.v-combobox input[role="combobox"]').should('have.value', 'Cat')
   })
 
   it('shows static options when the menu opens', () => {
@@ -25,6 +25,16 @@ describe('Combobox', () => {
     cy.contains('.v-list-item', 'Dog').should('be.visible')
   })
 
+  it('translates the labels of the static options', () => {
+    cy.mount(Combobox, {
+      props: { config: { options: staticOptions } },
+      global: { mocks: { $pgettext: (ctx, msg) => (ctx === 'op' ? 'T-' + msg : msg) } },
+    })
+    cy.get('.v-combobox').click()
+    cy.contains('.v-list-item', 'T-Cat').should('be.visible')
+    cy.contains('.v-list-item', 'T-Dog').should('be.visible')
+  })
+
   it('allows free-form input not in the option list', () => {
     const onUpdate = cy.spy().as('update')
     cy.mount(Combobox, {
@@ -32,6 +42,26 @@ describe('Combobox', () => {
     })
     cy.get('.v-combobox input[role="combobox"]').type('Hamster{enter}')
     cy.get('@update').should('have.been.called')
+  })
+
+  it('emits the option value instead of the option object', () => {
+    const onUpdate = cy.spy().as('update')
+    cy.mount(Combobox, {
+      props: { config: { options: staticOptions }, 'onUpdate:modelValue': onUpdate },
+    })
+    cy.get('.v-combobox').click()
+    cy.contains('.v-list-item', 'Cat').click()
+    cy.get('@update').should('have.been.calledWith', 'cat')
+  })
+
+  it('emits option values for multiple selection', () => {
+    const onUpdate = cy.spy().as('update')
+    cy.mount(Combobox, {
+      props: { modelValue: [], config: { options: staticOptions, multiple: true }, 'onUpdate:modelValue': onUpdate },
+    })
+    cy.get('.v-combobox').click()
+    cy.contains('.v-list-item', 'Cat').click()
+    cy.get('@update').should('have.been.calledWith', ['cat'])
   })
 
   it('shows empty state when no matching options exist', () => {

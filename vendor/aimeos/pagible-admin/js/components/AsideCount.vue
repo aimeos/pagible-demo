@@ -2,11 +2,16 @@
 
 <script>
 import { useDrawerStore, useSideStore } from '../stores'
+import { typeLabelMixin } from '../i18n'
+
+// number of leading groups which are expanded when they appear
+const OPEN_GROUPS = 3
 
 export default {
+  mixins: [typeLabelMixin],
+
   data: () => ({
-    active: {},
-    open: [0, 1, 2]
+    open: []
   }),
 
   setup() {
@@ -18,44 +23,34 @@ export default {
 
   computed: {
     stores() {
-      const keys = Object.keys(this.side.store).sort()
-      const map = {}
+      return Object.fromEntries(Object.entries(this.side.store).sort(([a], [b]) => a < b ? -1 : 1))
+    }
+  },
 
-      for (const key of keys) {
-        map[key] = this.side.store[key]
+  watch: {
+    // groups are tracked by key so added or removed groups don't toggle other groups
+    stores: {
+      immediate: true,
+      handler(stores) {
+        // immediate watchers run before created()
+        this.seen ??= new Set()
+        Object.keys(stores).forEach((key, index) => {
+          if (this.seen.has(key)) return
+          this.seen.add(key)
+          if (index < OPEN_GROUPS) this.open.push(key)
+        })
       }
-
-      return map
     }
   },
 
   methods: {
+    // hidden entries are marked as active
     isActive(key, code) {
-      if (typeof this.active[key] === 'undefined') {
-        this.active[key] = {}
-      }
-
-      if (typeof this.active[key][code] === 'undefined') {
-        this.active[key][code] = false
-      }
-
-      return this.active[key][code]
-    },
-
-    sort(items) {
-      const keys = Object.keys(items).sort()
-      const map = {}
-
-      for (const key of keys) {
-        map[key] = items[key]
-      }
-
-      return map
+      return !this.side.shown(key, code)
     },
 
     toggle(key, code) {
       this.side.toggle(key, code)
-      this.active[key][code] = !this.active[key][code]
     }
   }
 }
@@ -67,7 +62,7 @@ export default {
       <v-list-group
         v-for="(items, key) in stores"
         :key="key"
-        :value="Object.keys(stores).indexOf(key)"
+        :value="key"
         v-show="Object.keys(items).length"
       >
         <template v-slot:activator="{ props }">
@@ -78,10 +73,12 @@ export default {
           v-for="(value, code) in items"
           :key="code"
           :active="isActive(key, code)"
+          :aria-pressed="String(isActive(key, code))"
           @click="toggle(key, code)"
+          role="button"
           rounded="lg"
         >
-          <span class="name">{{ $pgettext('st', code).replace('::', ' ') }}</span>
+          <span class="name">{{ typeLabel(code) }}</span>
           <span class="value">{{ value }}</span>
         </v-list-item>
       </v-list-group>

@@ -7,7 +7,7 @@ import gettext from './i18n'
 import { apolloClient } from './graphql'
 import { toMp3, transcription } from './audio'
 import { useUserStore, useMessageStore } from './stores'
-import { safeParse, url } from './utils'
+import { safeParse } from './json'
 
 const TRANSCRIBE = gql`
   mutation ($file: Upload!) {
@@ -32,7 +32,7 @@ const WRITE_TEXT = gql`
  *
  * Requires `audio:transcribe` permission. Converts the media to MP3 before uploading.
  *
- * @param {string} input Media file path or URL
+ * @param {string|AudioBuffer} input Resolved media URL (e.g. from fileurl()) or audio buffer
  * @returns {Promise<object>} Transcription object (empty on permission denial or error)
  */
 export function transcribe(input) {
@@ -41,11 +41,11 @@ export function transcribe(input) {
   const { $gettext } = gettext
 
   if (!user.can('audio:transcribe')) {
-    messages.add($gettext('Permission denied'), 'error')
+    messages.denied()
     return Promise.resolve(transcription())
   }
 
-  return toMp3(url(input, true))
+  return toMp3(input)
     .then((blob) => {
       return apolloClient.mutate({
         mutation: TRANSCRIBE,
@@ -58,15 +58,10 @@ export function transcribe(input) {
       })
     })
     .then((result) => {
-      if (result.errors) {
-        throw result
-      }
-
       return transcription(safeParse(result.data?.transcribe || '[]', []))
     })
     .catch((error) => {
-      messages.add($gettext('Error transcribing file') + ':\n' + error, 'error')
-      console.error(`useAi::transcribe(): Error transcribing from media URL`, error)
+      messages.error($gettext('Error transcribing file'), error)
       return transcription()
     })
 }
@@ -77,10 +72,10 @@ export function transcribe(input) {
  * Requires `text:translate` permission.
  *
  * @param {string|string[]} texts Text(s) to translate
- * @param {string} to Target language code (e.g. 'DE', 'FR')
+ * @param {string} to Target language code (e.g. 'de', 'fr')
  * @param {string|null} from Source language code or null for auto-detection
  * @param {string|null} context Additional context to improve translation quality
- * @returns {Promise<string[]>|undefined} Translated texts or undefined if permission denied
+ * @returns {Promise<string[]|null>} Translated texts or null if denied, invalid or on error
  */
 export function translate(texts, to, from = null, context = null) {
   const user = useUserStore()
@@ -88,8 +83,8 @@ export function translate(texts, to, from = null, context = null) {
   const { $gettext } = gettext
 
   if (!user.can('text:translate')) {
-    messages.add($gettext('Permission denied'), 'error')
-    return
+    messages.denied()
+    return Promise.resolve(null)
   }
 
   if (!Array.isArray(texts)) {
@@ -101,7 +96,8 @@ export function translate(texts, to, from = null, context = null) {
   }
 
   if (!to) {
-    return Promise.reject(new Error('Target language is required'))
+    messages.add($gettext('Target language is required'), 'error')
+    return Promise.resolve(null)
   }
 
   return apolloClient
@@ -109,21 +105,17 @@ export function translate(texts, to, from = null, context = null) {
       mutation: TRANSLATE,
       variables: {
         texts: texts,
-        to: to.toUpperCase(),
-        from: from?.toUpperCase(),
+        to: to,
+        from: from,
         context: context
       }
     })
     .then((result) => {
-      if (result.errors) {
-        throw result
-      }
-
       return result.data?.translate || []
     })
     .catch((error) => {
-      messages.add($gettext('Error translating texts') + ':\n' + error, 'error')
-      console.error(`useAi::translate(): Error translating texts`, error)
+      messages.error($gettext('Error translating texts'), error)
+      return null
     })
 }
 
@@ -135,7 +127,7 @@ export function translate(texts, to, from = null, context = null) {
  * @param {string} prompt Instructions for text generation
  * @param {string|string[]} context Additional context strings joined with newlines
  * @param {string[]} files File URLs to include as context for the AI
- * @returns {Promise<string>|undefined} Generated text or undefined if permission denied
+ * @returns {Promise<string|null>} Generated text or null if denied, invalid or on error
  */
 export function write(prompt, context = [], files = []) {
   const user = useUserStore()
@@ -143,22 +135,18 @@ export function write(prompt, context = [], files = []) {
   const { $gettext } = gettext
 
   if (!user.can('text:write')) {
-    messages.add($gettext('Permission denied'), 'error')
-    return
+    messages.denied()
+    return Promise.resolve(null)
   }
 
-  prompt = String(prompt).trim()
+  prompt = String(prompt ?? '').trim()
 
   if (!prompt) {
     messages.add($gettext('Prompt is required for generating text'), 'error')
-    return Promise.resolve('')
+    return Promise.resolve(null)
   }
 
-  if (!Array.isArray(context)) {
-    context = [context]
-  }
-
-  context.push('Only return the requested data without any additional information')
+  context = [].concat(context, 'Only return the requested data without any additional information')
 
   return apolloClient
     .mutate({
@@ -170,14 +158,11 @@ export function write(prompt, context = [], files = []) {
       }
     })
     .then((result) => {
-      if (result.errors) {
-        throw result
-      }
-
-      return result.data?.write?.replace(/^"(.*)"$/, '$1') || ''
+      // multi-line answers can be quoted too, empty answers are failures like errors
+      return result.data?.write?.replace(/^"([\s\S]*)"$/, '$1') || null
     })
     .catch((error) => {
-      messages.add($gettext('Error generating text') + ':\n' + error, 'error')
-      console.error(`useAi::write(): Error generating text`, error)
+      messages.error($gettext('Error generating text'), error)
+      return null
     })
 }

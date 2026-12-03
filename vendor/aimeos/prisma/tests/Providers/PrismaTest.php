@@ -9,6 +9,9 @@ use Aimeos\Prisma\Responses\TextResponse;
 use Aimeos\Prisma\Values\Meta;
 use Aimeos\Prisma\Values\Observation;
 use Aimeos\Prisma\Values\Usage;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
 
@@ -135,6 +138,32 @@ class PrismaTest extends TestCase
     }
 
 
+    public function testObserveDoesNotWaitForAsyncResponse() : void
+    {
+        $records = [];
+        $polls = 0;
+
+        Prisma::fake( [TextResponse::fromAsync( function() use ( &$polls ) {
+            $polls++;
+            return false;
+        } )] );
+
+        $response = Prisma::text()
+            ->observe( function( Observation $observation ) use ( &$records ) {
+                $records[] = $observation;
+            } )
+            ->using( 'openai', ['api_key' => 'test'] )
+            ->ensure( 'write' )
+            ->write( 'prompt' );
+
+        // pending jobs are returned without polling, so they can be resumed later
+        $this->assertInstanceOf( TextResponse::class, $response );
+        $this->assertSame( 0, $polls );
+        $this->assertCount( 1, $records );
+        $this->assertNull( $records[0]->usage );
+    }
+
+
     public function testObserveIsInstanceScoped() : void
     {
         $records = [];
@@ -251,6 +280,30 @@ class PrismaTest extends TestCase
                 @unlink( $log );
             }
         }
+    }
+
+
+    public function testObserveRecordsVoidOperation() : void
+    {
+        $records = [];
+        $stack = HandlerStack::create( new MockHandler( [new Response( 200, [], '{"id": "p1", "status": "canceled"}' )] ) );
+
+        // cancel() returns no response, so there's no meta data and usage to record
+        ( new Prisma( 'image' ) )
+            ->observe( function( Observation $observation ) use ( &$records ) {
+                $records[] = $observation;
+            } )
+            ->using( 'replicate', ['api_key' => 'test'] )
+            ->withClientHandler( $stack )
+            ->withInternalHosts()
+            ->ensure( 'cancel' )
+            ->cancel( 'https://api.replicate.com/v1/predictions/p1' );
+
+        $this->assertCount( 1, $records );
+        $this->assertSame( 'cancel', $records[0]->operation );
+        $this->assertNull( $records[0]->error );
+        $this->assertNull( $records[0]->meta );
+        $this->assertNull( $records[0]->usage );
     }
 
 

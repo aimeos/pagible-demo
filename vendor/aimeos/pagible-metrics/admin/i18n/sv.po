@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Sidvisningar och besök"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Sidvisningar"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Besök"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Konverteringar"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Besökens varaktighet (minuter)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Varaktighet"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google Sök: Visningar och klick"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Visningar"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Klick"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google Sök: Klickfrekvens"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Procentuell andel"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Sidvisningar"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Sidbesök"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Besökets varaktighet (minuter)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Google-visningar"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Google-klick"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Klickfrekvens på Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Round-trip-tid"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Tid till första byte"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Första innehållsrendering"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Största innehållsrendering"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Interaktion till nästa rendering"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Kumulativ layoutförskjutning"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Fel vid hämtning av statistik"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Sidans mätvärden"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Dagar"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Veckovisa insikter"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Hänvisningskällor"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Länder"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Sidhastighet"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google Sök: Sökfrågor"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Procent"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Mätvärden"

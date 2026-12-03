@@ -27,7 +27,6 @@ const ALL_PERMISSIONS = {
   'page:publish': true,
   'page:synthesize': true,
   'page:chat': true,
-  'page:metrics': true,
   'text:translate': true,
   'text:write': true,
   'audio:transcribe': true,
@@ -186,7 +185,15 @@ function setupIntercept({
       if (query.includes('page(') && !query.includes('pages(')) {
         const page = pages.find((item) => item.id === op.variables?.id) || pages[0]
         const result = pageDetail
-          ? { id: op.variables?.id || '1', has: page?.has ?? 0, restricted: access !== null, latest: pageDetail }
+          ? {
+              id: op.variables?.id || '1',
+              lang: page?.lang ?? null,
+              source: page?.source ?? null,
+              stale: page?.stale ?? false,
+              has: page?.has ?? 0,
+              restricted: access !== null,
+              latest: pageDetail,
+            }
           : null
 
         if (result && op.variables?.access) result.access = access
@@ -243,6 +250,12 @@ function visitPageDetail(pageOverrides = {}, detailOverrides = {}, meResponse = 
   cy.get('.item-text').first().click()
   cy.url().should('include', '/pages/')
   cy.get('.page-details').should('be.visible')
+}
+
+/** Opens the outdated German translation of an English source page. */
+function visitTranslationDetail(meResponse = ME_ADMIN) {
+  const data = { ...JSON.parse(makePageDetail().data), lang: 'de' }
+  visitPageDetail({ lang: 'de', source: 'en', stale: true }, { data: JSON.stringify(data) }, meResponse)
 }
 
 /** Shorthand to scope selectors to the detail view. */
@@ -305,8 +318,9 @@ describe('Page Detail', () => {
   })
 
   it('shows translate button when user has text:translate permission', () => {
-    visitPageDetail()
-    detailView().find('.btn-translate-page .v-btn').should('exist')
+    visitTranslationDetail()
+    detailView().find('.btn-lang-switch .v-btn').click()
+    cy.get('.v-btn.btn-translate-page').should('exist')
   })
 
   it('opens AI chat and executes the page review question', () => {
@@ -314,18 +328,18 @@ describe('Page Detail', () => {
     cy.intercept('POST', '**/cmsapi/chat', {
       statusCode: 200,
       headers: { 'content-type': 'text/plain' },
-      body: 'The page review is ready.',
+      body: 'The page review is ready.\u001E',
     }).as('chat')
 
     detailView().find('.btn-review-page').click()
     cy.contains('AI Assistant').should('be.visible')
 
     cy.wait('@chat').its('request.body').should((body) => {
-      expect(body.prompt).to.eq('Rate this page and suggest improvements')
+      expect(body.prompt).to.eq('Score this page 1–10 per area (content quality, readability, SEO, UX, engagement) and suggest improvements')
       expect(body.context).to.contain('page with ID "1"')
     })
 
-    cy.contains('.chat-row.user', 'Rate this page and suggest improvements').should('be.visible')
+    cy.contains('.chat-row.user', 'Score this page 1–10 per area (content quality, readability, SEO, UX, engagement) and suggest improvements').should('be.visible')
     cy.contains('The page review is ready.').should('be.visible')
   })
 
@@ -351,8 +365,11 @@ describe('Page Detail', () => {
       email: 'editor@example.com',
       name: 'Editor',
     }
-    visitPageDetail({}, {}, me)
-    detailView().find('.btn-translate-page .v-btn').should('not.exist')
+    visitTranslationDetail(me)
+    detailView().find('.v-btn.btn-history').should('exist')
+    detailView().find('.btn-lang-switch .v-btn').click()
+    cy.get('.v-btn[data-lang="en"]').should('exist')
+    cy.get('.btn-translate-page').should('not.exist')
   })
 
   it('shows aside toggle button', () => {
@@ -368,24 +385,6 @@ describe('Page Detail', () => {
     detailView().find('.v-tab').eq(0).should('contain', 'Editor')
     detailView().find('.v-tab').eq(1).should('contain', 'Content')
     detailView().find('.v-tab').eq(2).should('contain', 'Page')
-  })
-
-  it('shows Metrics tab when user has page:metrics permission', () => {
-    visitPageDetail()
-    detailView().find('.v-tab').should('have.length', 4)
-    detailView().find('.v-tab').eq(3).should('contain', 'Metrics')
-  })
-
-  it('hides Metrics tab when user lacks page:metrics permission', () => {
-    const perms = { ...ALL_PERMISSIONS }
-    delete perms['page:metrics']
-    const me = {
-      permission: JSON.stringify(perms),
-      email: 'admin@example.com',
-      name: 'Admin',
-    }
-    visitPageDetail({}, {}, me)
-    detailView().find('.v-tab').should('have.length', 3)
   })
 
   it('clicking Content tab switches to content view', () => {
@@ -526,7 +525,7 @@ describe('Page Detail', () => {
       req.reply(
         session.expired
           ? { statusCode: 419, body: 'CSRF token mismatch.' }
-          : { statusCode: 200, headers: { 'content-type': 'text/plain' }, body: 'The page review is ready.' }
+          : { statusCode: 200, headers: { 'content-type': 'text/plain' }, body: 'The page review is ready.\u001E' }
       )
     })
 

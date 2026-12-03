@@ -1,17 +1,29 @@
 import {
-  bulkPatch,
+  backoff,
   bindReconnect,
   channelName,
-  cleanEcho,
-  eventPatch,
-  listEcho,
+  connect,
+  disconnect,
+  emit,
+  on,
+  realtime,
   resubscribe,
   resync,
-  setupEcho,
+  CHANGED,
   PATCH_ACTIONS,
   LIST_ACTIONS,
   RECONNECT,
 } from '../../../js/echo'
+
+describe('backoff()', () => {
+  it('retries loading the Echo libraries with increasing delays', () => {
+    expect(backoff(0)).to.equal(0)
+    expect(backoff(1)).to.equal(30000)
+    expect(backoff(2)).to.equal(60000)
+    expect(backoff(3)).to.equal(120000)
+    expect(backoff(10)).to.equal(600000)
+  })
+})
 
 describe('bindReconnect()', () => {
   function connection() {
@@ -52,6 +64,63 @@ describe('bindReconnect()', () => {
   })
 })
 
+describe('realtime()', () => {
+  beforeEach(() => {
+    document.querySelector('[data-cy-root]').id = 'app'
+  })
+
+  afterEach(() => {
+    document.querySelector('#app')?.removeAttribute('data-reverb')
+  })
+
+  it('is disabled without Reverb configuration', () => {
+    expect(realtime()).to.equal(false)
+  })
+
+  it('is enabled with Reverb configuration', () => {
+    document.querySelector('#app').dataset.reverb = '{"key":"test"}'
+    expect(realtime()).to.equal(true)
+  })
+})
+
+describe('connect()', () => {
+  beforeEach(() => {
+    document.querySelector('[data-cy-root]').id = 'app'
+    document.querySelector('#app').dataset.reverb = '{"key":"test","host":"127.0.0.1","port":1,"scheme":"http"}'
+  })
+
+  afterEach(() => {
+    document.querySelector('#app')?.removeAttribute('data-reverb')
+    return disconnect()
+  })
+
+  it('does not join channels on a connection closed while the libraries were loading', () => {
+    const pending = connect(['page'])
+    const fn = cy.stub()
+    const off = on('page', fn)
+
+    return disconnect().then(() => pending).then(() => {
+      resync()
+      off()
+      expect(fn).not.to.have.been.called
+    })
+  })
+
+  it('emits a reconnect for the joined types only', () => {
+    const page = cy.stub()
+    const file = cy.stub()
+    const offs = [on('page', page), on('file', file)]
+
+    return connect(['page']).then(() => {
+      resync()
+      offs.forEach((off) => off())
+
+      expect(page).to.have.been.calledOnceWith(null, RECONNECT)
+      expect(file).not.to.have.been.called
+    })
+  })
+})
+
 describe('channelName()', () => {
   it('targets the per-type channel scoped to the tenant', () => {
     expect(channelName('page', 'acme')).to.equal('cms.acme.page')
@@ -67,9 +136,9 @@ describe('action vocabularies', () => {
     expect(PATCH_ACTIONS).to.deep.equal(['saved', 'published', 'restored', 'dropped'])
   })
 
-  it('list actions extend patch actions with the bulk and structural ones', () => {
+  it('list actions extend patch actions with the structural and variant ones', () => {
     expect(LIST_ACTIONS).to.deep.equal([
-      'saved', 'published', 'restored', 'dropped', 'bulk', 'added', 'moved', 'purged',
+      'saved', 'published', 'restored', 'dropped', 'added', 'moved', 'purged', 'translated', 'source', 'ignored',
     ])
   })
 
@@ -79,117 +148,50 @@ describe('action vocabularies', () => {
   })
 })
 
-describe('eventPatch()', () => {
-  it('maps a list event to the row update fields', () => {
-    const event = {
-      data: { name: 'Home' },
-      id: 'p1',
-      published: true,
-      deleted_at: null,
-      publish_at: null,
-      updated_at: '2026-06-18',
-      editor: 'a@b',
-      latest_id: 'v9',
-    }
+describe('on() and emit()', () => {
+  it('calls the listeners of the type until they are removed', () => {
+    const page = cy.stub()
+    const file = cy.stub()
+    const off = on('page', page)
+    const offFile = on('file', file)
 
-    expect(eventPatch(event)).to.deep.equal({
-      name: 'Home',
-      id: 'p1',
-      published: true,
-      deleted_at: null,
-      publish_at: null,
-      updated_at: '2026-06-18',
-      editor: 'a@b',
-      latest_id: 'v9',
-    })
-  })
-})
+    emit('page', 'saved', { id: 'p1' })
+    off()
+    emit('page', 'saved', { id: 'p2' })
+    offFile()
 
-describe('bulkPatch()', () => {
-  it('maps one id of a bulk event to its row update fields', () => {
-    // data is pre-sanitized by the caller (sanitized once for the whole batch)
-    const data = { lang: 'de', published: false }
-    const event = { editor: 'a@b', latest: { p1: 'v1', p2: 'v2' } }
-
-    expect(bulkPatch(data, event, 'p2')).to.deep.equal({
-      lang: 'de',
-      published: false,
-      id: 'p2',
-      editor: 'a@b',
-      latest_id: 'v2',
-    })
-  })
-})
-
-describe('listEcho()', () => {
-  function vm() {
-    return {
-      outdated: false,
-      patched: [],
-      patch(p) { this.patched.push(p) },
-      patchItems(items) { this.patched.push(...items) }
-    }
-  }
-
-  it('flags the list outdated on reconnect', () => {
-    const m = vm()
-    listEcho(m, null, RECONNECT)
-    expect(m.outdated).to.be.true
+    expect(page).to.have.been.calledOnceWith({ id: 'p1' }, 'saved')
+    expect(file).not.to.have.been.called
   })
 
-  it('flags the list outdated on a structural change', () => {
-    const m = vm()
-    listEcho(m, {}, 'added')
-    expect(m.outdated).to.be.true
-  })
+  it('keeps notifying listeners when one throws', () => {
+    const warning = cy.stub(console, 'warn')
+    const fn = cy.stub()
+    const offs = [on('page', () => { throw new Error('boom') }), on('page', fn)]
 
-  it('patches the row on a patch action', () => {
-    const m = vm()
-    listEcho(m, { id: 'p1', data: {} }, 'saved')
-    expect(m.outdated).to.be.false
-    expect(m.patched[0].id).to.equal('p1')
-  })
+    emit('page', CHANGED, { id: 'p1' })
+    offs.forEach((off) => off())
 
-  it('patches every listed row on a bulk action', () => {
-    const m = vm()
-    listEcho(m, { ids: ['p1', 'p2'], data: { lang: 'de' }, latest: { p1: 'v1', p2: 'v2' } }, 'bulk')
-    expect(m.outdated).to.be.false
-    expect(m.patched.map((p) => p.id)).to.deep.equal(['p1', 'p2'])
-    expect(m.patched[1].lang).to.equal('de')
-    expect(m.patched[1].latest_id).to.equal('v2')
+    expect(fn).to.have.been.calledOnceWith({ id: 'p1' }, CHANGED)
+    expect(warning).to.have.been.calledOnce
   })
 })
 
 describe('resync()', () => {
-  it('notifies every subscriber with (null, RECONNECT)', () => {
+  it('notifies the listeners of the passed types with (null, RECONNECT)', () => {
     const calls = []
-    const a = (event, name) => calls.push(['a', event, name])
-    const b = (event, name) => calls.push(['b', event, name])
+    const offs = [
+      on('page', (event, name) => calls.push(['page', event, name])),
+      on('file', (event, name) => calls.push(['file', event, name])),
+    ]
 
-    resync([a, b])
+    resync(['page', 'file'])
+    offs.forEach((off) => off())
 
     expect(calls).to.deep.equal([
-      ['a', null, RECONNECT],
-      ['b', null, RECONNECT],
+      ['page', null, RECONNECT],
+      ['file', null, RECONNECT],
     ])
-  })
-
-  it('drives a list view to a reload on reconnect via listEcho', () => {
-    const m = { outdated: false, patch() {} }
-
-    resync([(event, name) => listEcho(m, event, name)])
-
-    expect(m.outdated).to.be.true
-  })
-
-  it('keeps notifying subscribers when one throws', () => {
-    const calls = []
-    const a = () => { throw new Error('boom') }
-    const b = (event, name) => calls.push(['b', event, name])
-
-    resync([a, b])
-
-    expect(calls).to.deep.equal([['b', null, RECONNECT]])
   })
 })
 
@@ -210,83 +212,5 @@ describe('resubscribe()', () => {
 
   it('does nothing without a connection', () => {
     expect(() => resubscribe(null)).not.to.throw()
-  })
-})
-
-describe('Echo lifecycle', () => {
-  it('owns the cleanup returned by the current subscription', () => {
-    const cleanup = cy.stub()
-    const vm = { destroyed: false, echoCleanup: null, echoPromise: null }
-
-    setupEcho(vm, 'page', () => {}, LIST_ACTIONS, () => Promise.resolve(cleanup))
-    const pending = vm.echoPromise
-
-    return pending.then(() => {
-      expect(vm.echoCleanup).to.equal(cleanup)
-      expect(vm.echoPromise).to.equal(null)
-
-      cleanEcho(vm)
-      expect(cleanup).to.have.been.calledOnce
-    })
-  })
-
-  it('owns several typed subscriptions as one lifecycle', () => {
-    const callbacks = {}
-    const cleanups = { element: cy.stub(), file: cy.stub() }
-    const connect = cy.stub().callsFake((type, callback) => {
-      callbacks[type] = callback
-      return Promise.resolve(cleanups[type])
-    })
-    const onEvent = cy.stub()
-    const vm = { destroyed: false, echoCleanup: null, echoPromise: null }
-
-    setupEcho(vm, ['element', 'file'], onEvent, LIST_ACTIONS, connect)
-    const pending = vm.echoPromise
-
-    return pending.then(() => {
-      callbacks.file({ id: 'file-1' }, 'saved')
-      expect(onEvent).to.have.been.calledWith({ id: 'file-1' }, 'saved', 'file')
-
-      cleanEcho(vm)
-      expect(cleanups.element).to.have.been.calledOnce
-      expect(cleanups.file).to.have.been.calledOnce
-    })
-  })
-
-  it('cleans successful typed subscriptions when another one fails', () => {
-    const cleanup = cy.stub()
-    const warning = cy.stub(console, 'warn')
-    const connect = cy.stub().callsFake((type) => type === 'element'
-      ? Promise.resolve(cleanup)
-      : Promise.reject(new Error('denied'))
-    )
-    const vm = { destroyed: false, echoCleanup: null, echoPromise: null }
-
-    setupEcho(vm, ['element', 'file'], () => {}, LIST_ACTIONS, connect)
-    const pending = vm.echoPromise
-
-    return pending.then(() => {
-      expect(cleanup).to.have.been.calledOnce
-      expect(warning).to.have.been.calledOnce
-      expect(vm.echoCleanup).to.equal(null)
-      expect(vm.echoPromise).to.equal(null)
-    })
-  })
-
-  it('cleans a pending subscription after it is replaced', () => {
-    const cleanup = cy.stub()
-    const vm = { destroyed: false, echoCleanup: null, echoPromise: null }
-    let resolve
-
-    setupEcho(vm, 'page', () => {}, LIST_ACTIONS, () => new Promise((done) => { resolve = done }))
-    const pending = vm.echoPromise
-
-    cleanEcho(vm)
-    setupEcho(vm, 'page', () => {}, LIST_ACTIONS, () => Promise.resolve(null))
-    resolve(cleanup)
-
-    return pending.then(() => {
-      expect(cleanup).to.have.been.calledOnce
-    })
   })
 })

@@ -1,199 +1,82 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import gql from 'graphql-tag'
-import FileAiDialog from './FileAiDialog.vue'
+import FileDescriptions from './FileDescriptions.vue'
 import FileProtect from './FileProtect.vue'
-import { defineAsyncComponent, markRaw } from 'vue'
-import FileDetailItemAudio from './FileDetailItemAudio.vue'
-import {
-  useAppStore,
-  useUserStore,
-  useLanguageStore,
-  useMessageStore,
-  useSideStore
-} from '../stores'
-import { mdiContentCopy, mdiTranslate, mdiCreation, mdiMicrophoneOutline, mdiMicrophone } from '@mdi/js'
-import { RELOCATE_FILE } from '../files'
-import { invalidateList } from '../graphql'
-import { fileurl, toBlob, locales, txlocales } from '../utils'
+import FileTranscriptions from './FileTranscriptions.vue'
+import { defineAsyncComponent } from 'vue'
+import FileTypeIcon from './FileTypeIcon.vue'
+import ItemNameLang from './ItemNameLang.vue'
+import { useUserStore, useLanguageStore, useMessageStore } from '../stores'
+import { mdiContentCopy } from '@mdi/js'
+import { copyText } from '../clipboard'
+import { relocateFiles } from '../files'
+import { fileurl } from '../urls'
 
 const FileDetailItemImage = defineAsyncComponent(() => import('./FileDetailItemImage.vue'))
 const FileDetailItemVideo = defineAsyncComponent(() => import('./FileDetailItemVideo.vue'))
 
-const VTT_TIMECODE_RE = /^\d{2}:\d{2}:\d{2}\.\d{3} --\> \d{2}:\d{2}:\d{2}\.\d{3}(?: .*)?$/
-
-const DESCRIBE_FILE = gql`
-  mutation ($file: String!, $lang: String!) {
-    describe(file: $file, lang: $lang)
-  }
-`
-
 export default {
   components: {
-    FileAiDialog,
+    FileDescriptions,
     FileDetailItemImage,
     FileDetailItemVideo,
-    FileDetailItemAudio,
-    FileProtect
+    FileProtect,
+    FileTranscriptions,
+    FileTypeIcon,
+    ItemNameLang
   },
 
   props: {
     item: { type: Object, required: true }
   },
 
-  emits: ['update:item', 'update:file', 'error'],
+  emits: ['patch', 'sync', 'update:file'],
 
   data() {
     return {
-      vedit: false,
-      loading: {},
-      tabtrans: null,
-      tabdesc: null,
-      audio: null
+      loading: {}
     }
   },
 
   setup() {
-    const languages = useLanguageStore()
-    const messages = useMessageStore()
-    const side = useSideStore()
-    const user = useUserStore()
-    const app = useAppStore()
-
     return {
-      app,
-      user,
-      languages,
-      messages,
-      side,
-      mdiTranslate,
-      mdiCreation,
-      mdiMicrophoneOutline,
-      fileurl,
-      toBlob,
-      locales,
-      txlocales,
-      mdiContentCopy,
-      mdiMicrophone
+      user: useUserStore(),
+      languages: useLanguageStore(),
+      messages: useMessageStore(),
+      copyText,
+      mdiContentCopy
     }
-  },
-
-  beforeUnmount() {
-    if (this.audio) {
-      this.audio.then((rec) => rec?.stop?.()).catch(() => {})
-      this.audio = null
-    }
-
-    this.loading = null
   },
 
   computed: {
-    desclangs() {
-      return [...new Set([...this.languages.available, ...Object.keys(this.item.description || {})])]
+    // language of the description and transcription tabs shown first
+    lang() {
+      return [...this.languages.available, ...Object.keys(this.item.description || {})][0] || this.item.lang || 'en'
     },
 
-    protect() {
-      return this.item.disk === 'private'
-    },
-
+    // protecting moves the file to another disk, so it only needs the relocate permission
     protectReadonly() {
       return !this.user.can('file:relocate')
     },
 
     readonly() {
-      return !this.user.can('file:save')
+      return !this.user.canLang('file:save', this.item.lang)
+    },
+
+    url() {
+      return fileurl(this.item)
     }
   },
 
   methods: {
-    copyUrl() {
-      navigator.clipboard.writeText(this.fileurl(this.item)).then(() => {
-        this.messages.add(this.$gettext('Copied to clipboard'), 'success')
-      })
-    },
-
-    describe() {
-      const lang = this.desclangs[0] || this.item.lang || 'en'
-
-      this.loading.describe = true
-
-      this.$apollo
-        .mutate({
-          mutation: DESCRIBE_FILE,
-          variables: {
-            file: this.item.id,
-            lang: lang
-          },
-          context: {
-            hasUpload: true
-          }
-        })
-        .then((response) => {
-          if (response.errors) {
-            throw response.errors
-          }
-
-          this.update(
-            'description',
-            Object.assign(this.item.description || {}, { [lang]: response.data?.describe })
-          )
-        })
-        .catch((error) => {
-          this.messages.add(this.$gettext('Error describing file') + ':\n' + error, 'error')
-          this.$log('FileDetailItem::describe(): Error describing file', error)
-        })
-        .finally(() => {
-          this.loading.describe = false
-        })
-    },
-
-    descriptionUpdated(lang, event) {
-      this.update('description', { ...(this.item.description || {}), [lang]: event })
-    },
-
-    record() {
-      if (this.readonly) {
-        return this.messages.add(this.$gettext('Permission denied'), 'error')
-      }
-
-      if (!this.audio) {
-        return (this.audio = markRaw(import('../audio').then((mod) => mod.recording().start())))
-      }
-
-      this.audio.then((rec) => {
-        this.loading.dictate = true
-        this.audio = null
-
-        rec.stop()?.then((buffer) => {
-          import('../ai')
-            .then((mod) => mod.transcribe(buffer))
-            .then((transcription) => {
-              const lang = this.desclangs[0] || this.item.lang || 'en'
-
-              this.update(
-                'description',
-                Object.assign(this.item.description || {}, { [lang]: transcription.asText() })
-              )
-            })
-            .finally(() => {
-              this.loading.dictate = false
-            })
-        })
-      })
-    },
-
     setProtect(value) {
-      const protect = Boolean(value)
-      const disk = protect ? 'private' : 'public'
+      if (this.protectReadonly) return Promise.resolve(this.messages.denied())
+
+      const disk = value ? 'private' : 'public'
 
       if (this.item.disk === disk) {
         return Promise.resolve(true)
-      }
-
-      if (!this.user.can('file:relocate')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return Promise.resolve(false)
       }
 
       if (this.loading.protect) {
@@ -202,26 +85,18 @@ export default {
 
       this.loading.protect = true
 
-      return this.$apollo
-        .mutate({
-          mutation: RELOCATE_FILE,
-          variables: {
-            id: [this.item.id],
-            disk: disk
-          }
-        })
-        .then((response) => {
-          if (response.errors || !response.data?.relocateFile?.[0]) {
-            throw response.errors || response
+      return relocateFiles([this.item.id], disk)
+        .then((items) => {
+          if (!items[0]) {
+            throw new Error('No file relocated')
           }
 
-          Object.assign(this.item, response.data.relocateFile[0])
-          invalidateList(this.$apollo.provider.defaultClient.cache, 'files')
+          // the file is already moved, so the changes don't make the item dirty
+          this.$emit('sync', items[0])
           return true
         })
         .catch((error) => {
-          this.messages.add(this.$gettext('Error saving file') + ':\n' + error, 'error')
-          this.$log('FileDetailItem::setProtect(): Error relocating file', this.item, error)
+          this.messages.error(this.$gettext('Error saving file'), error, this.item)
           return false
         })
         .finally(() => {
@@ -229,141 +104,12 @@ export default {
         })
     },
 
-    transcribeFile() {
-      if (this.readonly) {
-        return this.messages.add(this.$gettext('Permission denied'), 'error')
-      }
-
-      if (!this.item.mime?.startsWith('audio/') && !this.item.mime?.startsWith('video/')) {
-        return this.messages.add(
-          this.$gettext('Transcription is only available for audio and video files'),
-          'error'
-        )
-      }
-
-      this.loading.transcribe = true
-
-      import('../ai')
-        .then((mod) => mod.transcribe(this.item.path))
-        .then((transcription) => {
-          const lang = this.desclangs[0] || this.item.lang || 'en'
-
-          this.update(
-            'transcription',
-            Object.assign(this.item.transcription || {}, { [lang]: transcription.asText() })
-          )
-        })
-        .finally(() => {
-          this.loading.transcribe = false
-        })
-    },
-
-    transcriptionUpdated(lang, event) {
-      this.item.transcription[lang] = event
-      this.$emit('update:item', this.item)
-    },
-
-    translateText(map) {
-      if (!this.user.can('text:translate')) {
-        this.messages.add(this.$gettext('Permission denied'), 'error')
-        return
-      }
-
-      if (this.readonly) {
-        return this.messages.add(this.$gettext('Permission denied'), 'error')
-      }
-
-      if (!map || typeof map !== 'object') {
-        this.$log(`FileDetailItem::translateText(): Invalid map object`, map)
-        return
-      }
-
-      const [lang, text] = Object.entries(map || {}).find(([lang, text]) => {
-        return text ? true : false
-      })
-
-      this.loading.translate = true
-
-      return import('../ai').then((ai) => {
-        const promises = []
-
-        this.txlocales(lang)
-          .map((lang) => lang.code)
-          .forEach((lang) => {
-            promises.push(
-              ai.translate(text, lang).then((result) => {
-                if (result[0]) {
-                  map[lang] = result[0]
-                }
-              })
-              .catch((error) => {
-                this.$log(`FileDetailItem::translateText(): Error translating text`, error)
-              })
-            )
-          })
-
-        return Promise.all(promises).then(() => {
-          this.$emit('update:item', this.item)
-          this.loading.translate = false
-
-          return map
-        })
-      })
-    },
-
-    translateVTT(map) {
-      if (this.readonly || !this.user.can('text:translate')) {
-        return this.messages.add(this.$gettext('Permission denied'), 'error')
-      }
-
-      if (!map || typeof map !== 'object') {
-        this.$log(`FileDetailItem::translateVTT(): Invalid map object`, map)
-        return
-      }
-
-      const texts = { ...map }
-
-      for (const [lang, text] of Object.entries(texts)) {
-        if (text) {
-          texts[lang] = text
-            .split('\n')
-            .map((line) => line.startsWith('WEBVTT') || VTT_TIMECODE_RE.test(line) ? `<x>${line}</x>` : line)
-            .filter((line) => line.trim() !== '')
-            .join('')
-        }
-      }
-
-      this.translateText(texts).then((texts) => {
-        for (const [lang, text] of Object.entries(texts)) {
-          if (texts[lang]) {
-            map[lang] = texts[lang]
-              .replaceAll(/\<x\>/g, '\n\n')
-              .replaceAll(/\<\/x\>/g, '\n')
-              .trim()
-          }
-        }
-
-        this.$emit('update:item', this.item)
-      })
-      .catch((error) => {
-        this.$log(`FileDetailItem::translateVTT(): Error translating VTT`, error)
-      })
-    },
-
-    update(what, value) {
-      this.item[what] = value
-      this.$emit('update:item', this.item)
-    },
-
     use(items) {
-      if (!items?.length) {
+      if (this.readonly || !items?.length) {
         return
       }
 
-      this.vedit = false
-      this.item.path = items[0].path
-      this.item.mime = items[0].mime
-
+      this.$emit('patch', { path: items[0].path, mime: items[0].mime })
       this.$emit('update:file', null)
     }
   }
@@ -374,42 +120,24 @@ export default {
   <v-container>
     <v-sheet class="scroll">
       <FileProtect
-        :disabled="loading.protect"
         :loading="loading.protect"
-        :model-value="protect"
         :readonly="protectReadonly"
+        :model-value="item.disk === 'private'"
         @update:model-value="setProtect($event)"
       />
-      <v-row>
-        <v-col cols="12" md="6">
-          <v-text-field
-            ref="name"
-            :readonly="readonly"
-            :modelValue="item.name"
-            @update:modelValue="update('name', $event)"
-            variant="underlined"
-            :label="$gettext('Name') + ' ‒ ' + $gettext('Name to find the file in the media list')"
-            counter="255"
-            maxlength="255"
-          ></v-text-field>
-        </v-col>
-        <v-col cols="12" md="6">
-          <v-select
-            ref="lang"
-            :items="locales(true)"
-            :readonly="readonly"
-            :modelValue="item.lang"
-            @update:modelValue="update('lang', $event)"
-            variant="underlined"
-            :label="$gettext('Language') + ' ‒ ' + $gettext('Language of the file content, choose none if used in all languages')"
-          ></v-select>
-        </v-col>
-      </v-row>
+      <ItemNameLang
+        :item="item"
+        :readonly="readonly"
+        :name-hint="$gettext('Name to find the file in the media list')"
+        :lang-hint="$gettext('Language of the file content, choose none if used in all languages')"
+        permission="file:save"
+        @patch="$emit('patch', $event)"
+      />
       <v-row>
         <v-col cols="12" class="file-url-col">
-          <a :href="fileurl(item)" target="_blank" rel="noopener noreferrer" class="file-url">{{ fileurl(item) }}</a>
+          <a :href="url" target="_blank" rel="noopener noreferrer" class="file-url">{{ url }}</a>
           <v-btn
-            @click="copyUrl()"
+            @click="copyText(url)"
             :icon="mdiContentCopy"
             :title="$gettext('Copy URL')"
             variant="text"
@@ -418,10 +146,11 @@ export default {
         </v-col>
       </v-row>
       <v-row>
-        <v-col v-if="item" cols="12" class="preview">
+        <v-col cols="12" class="preview">
+          <!-- a new path remounts the editor, which resets its cropper and edit history -->
           <FileDetailItemImage
             v-if="item.mime?.startsWith('image/')"
-            :key="item.disk"
+            :key="item.path"
             :item="item"
             :readonly="readonly"
             @update:file="$emit('update:file', $event)"
@@ -431,147 +160,39 @@ export default {
             v-else-if="item.mime?.startsWith('video/')"
             :item="item"
             :readonly="readonly"
-            @update:item="$emit('update:item', $event)"
+            @sync="$emit('sync', $event)"
           />
-          <FileDetailItemAudio v-else-if="item.mime?.startsWith('audio/')" :item="item" />
-          <svg
-            v-else
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-          >
-            <path
-              d="M7.05 11.885c0 1.415-.548 2.206-1.524 2.206C4.548 14.09 4 13.3 4 11.885c0-1.412.548-2.203 1.526-2.203.976 0 1.524.79 1.524 2.203m-1.524-1.612c-.542 0-.832.563-.832 1.612q0 .133.006.252l1.559-1.143c-.126-.474-.375-.72-.733-.72zm-.732 2.508c.126.472.372.718.732.718.54 0 .83-.563.83-1.614q0-.129-.006-.25zm6.061.624V14h-3v-.595h1.181V10.5h-.05l-1.136.747v-.688l1.19-.786h.69v3.633z"
-            />
-            <path
-              d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"
-            />
-          </svg>
+          <audio
+            v-else-if="item.mime?.startsWith('audio/')"
+            :src="url"
+            crossorigin="anonymous"
+            class="element"
+            controls
+          />
+          <FileTypeIcon v-else :mime="item.mime" />
         </v-col>
       </v-row>
-      <v-row>
-        <v-col cols="12" class="description">
-          <div class="label">
-            {{ $gettext('Descriptions') }}
-            <div v-if="!readonly" class="actions">
-              <v-btn
-                v-if="
-                  user.can('text:translate') &&
-                  Object.values(item.description || {}).find((v) => !!v)
-                "
-                @click="translateText(item.description)"
-                :title="$gettext('Translate text')"
-                :loading="loading.translate"
-                :icon="mdiTranslate"
-                variant="text"
-              />
-              <v-btn
-                v-if="user.can('file:describe')"
-                @click="describe()"
-                :title="$gettext('Generate description')"
-                :loading="loading.describe"
-                :icon="mdiCreation"
-                variant="text"
-              />
-              <v-btn
-                v-if="user.can('audio:transcribe')"
-                @click="record()"
-                :class="{ dictating: audio }"
-                :icon="audio ? mdiMicrophoneOutline : mdiMicrophone"
-                :title="$gettext('Dictate')"
-                :loading="loading.dictate"
-                variant="text"
-              />
-            </div>
-          </div>
-
-          <v-tabs v-model="tabdesc">
-            <v-tab v-for="entry in locales()" :key="entry.value" :value="entry.value">{{
-              entry.title
-            }}</v-tab>
-          </v-tabs>
-          <v-window v-model="tabdesc" :touch="false">
-            <v-window-item v-for="entry in locales()" :key="entry.value" :value="entry.value">
-              <v-textarea
-                ref="description"
-                @update:modelValue="descriptionUpdated(entry.value, $event)"
-                :label="$gettext('Description (%{lang})', { lang: entry.value }) + ' ‒ ' + $gettext('Alternative text for screen readers and search engines, also used as caption')"
-                :modelValue="item.description?.[entry.value] || ''"
-                :readonly="readonly"
-                variant="underlined"
-                counter="500"
-                rows="2"
-                auto-grow
-                clearable
-              ></v-textarea>
-            </v-window-item>
-          </v-window>
-        </v-col>
-      </v-row>
-      <v-row v-if="item.mime?.startsWith('audio/') || item.mime?.startsWith('video/')">
-        <v-col cols="12" class="transcription">
-          <div class="label">
-            {{ $gettext('Transcriptions') }}
-            <div v-if="!readonly" class="actions">
-              <v-btn
-                v-if="
-                  user.can('text:translate') &&
-                  Object.values(item.transcription || {}).find((v) => !!v)
-                "
-                @click="translateVTT(item.transcription)"
-                :title="$gettext('Translate text')"
-                :loading="loading.translate"
-                :icon="mdiTranslate"
-                variant="text"
-              />
-              <v-btn
-                v-if="user.can('audio:transcribe')"
-                @click="transcribeFile()"
-                :title="$gettext('Transcribe file content')"
-                :loading="loading.transcribe"
-                :icon="mdiCreation"
-                variant="text"
-              />
-            </div>
-          </div>
-
-          <v-tabs v-model="tabtrans">
-            <v-tab v-for="entry in locales()" :key="entry.value" :value="entry.value">{{
-              entry.title
-            }}</v-tab>
-          </v-tabs>
-          <v-window v-model="tabtrans" :touch="false">
-            <v-window-item v-for="entry in locales()" :key="entry.value" :value="entry.value">
-              <v-textarea
-                ref="transcription"
-                @update:modelValue="transcriptionUpdated(entry.value, $event)"
-                :label="$gettext('Transcription (%{lang})', { lang: entry.value }) + ' ‒ ' + $gettext('Spoken text in WebVTT format, shown as subtitles and transcript')"
-                :modelValue="item.transcription?.[entry.value] || ''"
-                :readonly="readonly"
-                variant="underlined"
-                rows="10"
-                auto-grow
-                clearable
-              ></v-textarea>
-            </v-window-item>
-          </v-window>
-        </v-col>
-      </v-row>
+      <!-- both share the translating state, so their translate buttons show the busy state -->
+      <FileDescriptions
+        v-model:translating="loading.translate"
+        :item="item"
+        :lang="lang"
+        :readonly="readonly"
+        @patch="$emit('patch', $event)"
+      />
+      <FileTranscriptions
+        v-if="item.mime?.startsWith('audio/') || item.mime?.startsWith('video/')"
+        v-model:translating="loading.translate"
+        :item="item"
+        :lang="lang"
+        :readonly="readonly"
+        @patch="$emit('patch', $event)"
+      />
     </v-sheet>
   </v-container>
-
-  <Teleport to="body">
-    <FileAiDialog v-model="vedit" :files="[item]" @add="use($event)" />
-  </Teleport>
 </template>
 
 <style scoped>
-.v-sheet.scroll {
-  height: calc(100vh - 96px);
-}
-
 .file-url-col {
   display: flex;
   align-items: center;
@@ -581,7 +202,6 @@ export default {
 .file-url {
   flex: 1;
   min-width: 0;
-  display: block;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -594,24 +214,13 @@ export default {
   justify-content: center;
 }
 
+.preview .element {
+  max-width: 100%;
+  max-height: 100%;
+}
+
 .preview svg {
   width: 5rem;
   height: 5rem;
-}
-
-.description .label,
-.transcription .label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  text-transform: capitalize;
-  font-weight: bold;
-  margin-bottom: 4px;
-  margin-top: 40px;
-}
-
-.description .v-textarea,
-.transcription .v-textarea {
-  margin-top: 16px;
 }
 </style>

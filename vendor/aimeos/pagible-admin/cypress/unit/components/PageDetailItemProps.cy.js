@@ -1,5 +1,6 @@
+import { reactive } from 'vue'
 import PageDetailItemProps from '../../../js/components/PageDetailItemProps.vue'
-import { useAppStore, useUserStore, useSchemaStore } from '../../../js/stores'
+import { useAppStore, useLanguageStore, useUserStore, useSchemaStore } from '../../../js/stores'
 
 const stubs = {
 }
@@ -23,7 +24,6 @@ function mountProps(props = {}, perms = {}, apollo = {}) {
   return cy.mount(PageDetailItemProps, {
     props: {
       item: { ...item },
-      assets: {},
       ...props,
     },
     global: {
@@ -34,11 +34,6 @@ function mountProps(props = {}, perms = {}, apollo = {}) {
         },
       },
       stubs,
-      provide: {
-        debounce: (fn) => fn,
-        locales: () => ['en', 'de'],
-        slugify: (val) => val?.toLowerCase().replace(/\s+/g, '-') || '',
-      },
     },
   }).then(() => {
     const user = useUserStore()
@@ -50,7 +45,61 @@ function mountProps(props = {}, perms = {}, apollo = {}) {
   })
 }
 
+// mounts the component with the permissions and languages already set when it's created
+function mountLangs(available, props = {}, perms = { 'page:save': true }) {
+  // the page applies the patches to its item
+  const value = reactive({ ...item, ...props.item })
+
+  return cy.mount(PageDetailItemProps, {
+    props: { ...props, item: value, onPatch: (patch) => Object.assign(value, patch) },
+    global: {
+      mocks: { $apollo: { query: () => Promise.resolve({ data: { pages: { data: [] } } }) } },
+      plugins: [{
+        install() {
+          useUserStore().me = { permission: perms }
+          useLanguageStore().available = available
+          useSchemaStore().themes = { cms: { types: { page: {} } } }
+          useAppStore().multidomain = false
+        }
+      }],
+    },
+  }).then(({ wrapper }) => wrapper.findComponent(PageDetailItemProps))
+}
+
 describe('PageDetailItemProps', () => {
+  describe('language', () => {
+    it('fills in the only language automatically and hides the selector', () => {
+      mountLangs(['de'], { item: { ...item, lang: '' } }).then((comp) => {
+        expect(comp.vm.item.lang).to.equal('de')
+        expect(comp.emitted('patch')).to.deep.equal([[{ lang: 'de' }]])
+      })
+      cy.get('.v-select').contains('Language').should('not.exist')
+    })
+
+    it('does not fill in the language without permission', () => {
+      mountLangs(['de'], { item: { ...item, lang: '' } }, {}).then((comp) => {
+        expect(comp.vm.item.lang).to.equal('')
+        expect(comp.emitted('patch')).to.equal(undefined)
+      })
+      cy.get('.v-select').contains('Language').should('exist')
+    })
+
+    it('shows the selector if the page uses a language which is not configured', () => {
+      mountLangs(['de'], { item: { ...item, lang: 'en' } }).then((comp) => {
+        expect(comp.vm.item.lang).to.equal('en')
+        expect(comp.emitted('patch')).to.equal(undefined)
+      })
+      cy.get('.v-select').contains('Language').should('exist')
+    })
+
+    it('asks for the language if several are available', () => {
+      mountLangs(['en', 'de'], { item: { ...item, lang: '' } }).then((comp) => {
+        expect(comp.vm.item.lang).to.equal('')
+      })
+      cy.get('.v-select').contains('Language').should('exist')
+    })
+  })
+
   it('renders the component', () => {
     mountProps()
     cy.get('.v-container').should('exist')
@@ -82,6 +131,16 @@ describe('PageDetailItemProps', () => {
     cy.get('.v-text-field').should('exist')
   })
 
+  it('accepts redirect URLs with upper-case scheme and host', () => {
+    mountProps().then(({ wrapper }) => {
+      const [rule] = wrapper.findComponent(PageDetailItemProps).vm.redirectRules
+
+      expect(rule('HTTPS://Example.COM/Path')).to.equal(true)
+      expect(rule('//WWW.Example.com')).to.equal(true)
+      expect(rule('ftp://example.com')).to.equal('URL is not valid')
+    })
+  })
+
   it('makes fields readonly without page:save permission', () => {
     mountProps()
     cy.get('input.v-field__input').first().should('have.attr', 'readonly')
@@ -90,6 +149,22 @@ describe('PageDetailItemProps', () => {
   it('makes fields editable with page:save permission', () => {
     mountProps({}, { 'page:save': true })
     cy.get('input.v-field__input').first().should('not.have.attr', 'readonly')
+  })
+
+  it('ignores changes without page:save permission', () => {
+    const onPatch = cy.spy()
+
+    mountProps({ onPatch, item: { ...item, path: '_temp' } }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(PageDetailItemProps).vm
+      const denied = cy.stub(vm.messages, 'denied')
+
+      vm.setPath(false)
+      expect(denied).not.to.have.been.called
+
+      vm.update('title', 'Changed')
+      expect(denied).to.have.been.calledOnce
+      expect(onPatch).not.to.have.been.called
+    })
   })
 
   it('does not show domain field when multidomain is false', () => {
@@ -112,7 +187,7 @@ describe('PageDetailItemProps', () => {
             domain: 'dev.example',
           },
         })
-        expect(component.vm.messages.path).to.deep.equal([])
+        expect(component.vm.fieldMessages.path).to.deep.equal([])
       })
     })
   })
@@ -124,10 +199,44 @@ describe('PageDetailItemProps', () => {
       const component = wrapper.findComponent(PageDetailItemProps)
 
       return component.vm.checkPath().then(() => {
-        expect(component.vm.messages.path).to.deep.equal([
+        expect(component.vm.fieldMessages.path).to.deep.equal([
           'The path is already in use by another page',
         ])
       })
     })
+  })
+
+  it('ignores the results of older path checks', () => {
+    const resolvers = []
+    const query = () => new Promise((resolve) => resolvers.push(resolve))
+
+    mountProps({}, { 'page:save': true }, { query }).then(({ wrapper }) => {
+      const component = wrapper.findComponent(PageDetailItemProps)
+      const start = resolvers.length
+      const first = component.vm.checkPath()
+      const second = component.vm.checkPath()
+
+      resolvers[start + 1]({ data: { pages: { data: [] } } })
+      resolvers[start]({ data: { pages: { data: [{ id: 'another-page' }] } } })
+
+      return Promise.all([first, second]).then(() => {
+        expect(component.vm.fieldMessages.path).to.deep.equal([])
+      })
+    })
+  })
+
+  it('validates the form when it opens', () => {
+    const onError = cy.stub()
+
+    mountProps({ item: { ...item, title: '' }, onError }, { 'page:save': true })
+    cy.wrap(onError).should('have.been.calledWith', true)
+    cy.get('.v-input--error').should('exist')
+  })
+
+  it('reports no error when the opened form is valid', () => {
+    const onError = cy.stub()
+
+    mountProps({ onError }, { 'page:save': true })
+    cy.wrap(onError).should('have.been.calledWith', false)
   })
 })

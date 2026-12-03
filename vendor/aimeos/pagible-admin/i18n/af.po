@@ -1,0 +1,2168 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: af\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Error transcribing file"
+msgstr "Kon nie lêer transkribeer nie"
+
+msgid "Error translating texts"
+msgstr "Kon nie tekste vertaal nie"
+
+msgid "Prompt is required for generating text"
+msgstr "'n Opdrag word benodig om teks te genereer"
+
+msgid "Error generating text"
+msgstr "Kon nie teks genereer nie"
+
+msgid "Error switching language"
+msgstr "Kon nie taal wissel nie"
+
+msgid "The chat assistant is not available."
+msgstr "Die kletsassistent is nie beskikbaar nie."
+
+msgid "A response is already being generated. Please wait for it to finish."
+msgstr "'n Antwoord word reeds gegenereer. Wag asseblief totdat dit klaar is."
+
+msgid "Too many requests. Please wait a moment and try again."
+msgstr "Te veel versoeke. Wag asseblief 'n oomblik en probeer weer."
+
+msgid "Open commands"
+msgstr "Maak opdragte oop"
+
+msgid "Confirm dialog"
+msgstr "Bevestig dialoog"
+
+msgid "Save changes"
+msgstr "Stoor veranderinge"
+
+msgid "Open publish menu"
+msgstr "Maak publiseerkieslys oop"
+
+msgid "New page, file or element"
+msgstr "Nuwe bladsy, lêer of element"
+
+msgid "Search in list"
+msgstr "Soek in lys"
+
+msgid "Previous tab"
+msgstr "Vorige oortjie"
+
+msgid "Next tab"
+msgstr "Volgende oortjie"
+
+msgid "Show or hide side panel"
+msgstr "Wys of versteek sypaneel"
+
+msgid "Back to list view"
+msgstr "Terug na lysaansig"
+
+msgid "Show keyboard shortcuts"
+msgstr "Wys kortpadsleutels"
+
+msgid "Select focused page, file or element"
+msgstr "Kies gefokusde bladsy, lêer of element"
+
+msgid "Delete focused page, file or element"
+msgstr "Skrap gefokusde bladsy, lêer of element"
+
+msgid "Copy page"
+msgstr "Kopieer bladsy"
+
+msgid "Cut page"
+msgstr "Knip bladsy"
+
+msgid "Paste page"
+msgstr "Plak bladsy"
+
+msgid "Pages"
+msgstr "Bladsye"
+
+msgid "Go to pages"
+msgstr "Gaan na bladsye"
+
+msgid "Media"
+msgstr "Media"
+
+msgid "Go to media"
+msgstr "Gaan na media"
+
+msgid "Shared elements"
+msgstr "Gedeelde elemente"
+
+msgid "Go to shared elements"
+msgstr "Gaan na gedeelde elemente"
+
+msgid "Users"
+msgstr "Gebruikers"
+
+msgid "Go to users"
+msgstr "Gaan na gebruikers"
+
+msgid "All languages"
+msgstr "Alle tale"
+
+msgid "Selected languages"
+msgstr "Gekose tale"
+
+msgid "No languages"
+msgstr "Geen tale"
+
+msgid "Access roles updated"
+msgstr "Toegangsrolle bygewerk"
+
+msgid "Backend roles updated"
+msgstr "Agterkant-rolle bygewerk"
+
+msgid "Error updating access roles"
+msgstr "Kon nie toegangsrolle bywerk nie"
+
+msgid "Error updating CMS permissions"
+msgstr "Kon nie CMS-toestemmings bywerk nie"
+
+msgid "User created"
+msgstr "Gebruiker geskep"
+
+msgid "Error creating user"
+msgstr "Kon nie gebruiker skep nie"
+
+msgid "Error fetching access roles"
+msgstr "Kon nie toegangsrolle haal nie"
+
+msgid "Error fetching user access roles"
+msgstr "Kon nie gebruiker se toegangsrolle haal nie"
+
+msgid "Create user"
+msgstr "Skep gebruiker"
+
+msgid "Email address"
+msgstr "E-posadres"
+
+msgid "Search user by email"
+msgstr "Soek gebruiker volgens e-pos"
+
+msgid "Search"
+msgstr "Soek"
+
+msgid "Save"
+msgstr "Stoor"
+
+msgid "Account"
+msgstr "Rekening"
+
+msgid "Assigned frontend roles"
+msgstr "Toegekende frontend-rolle"
+
+msgid "Roles granting access to restricted pages"
+msgstr "Rolle wat toegang tot beperkte bladsye verleen"
+
+msgid "Assigned backend roles"
+msgstr "Toegekende backend-rolle"
+
+msgid "Custom"
+msgstr "Pasgemaak"
+
+msgid "Available roles"
+msgstr "Beskikbare rolle"
+
+msgid "Roles defining what the user can do in the admin panel"
+msgstr "Rolle wat bepaal wat die gebruiker in die adminpaneel kan doen"
+
+msgid "Writable languages"
+msgstr "Skryfbare tale"
+
+msgid "Languages of the pages, elements and files the user can change"
+msgstr "Tale van die bladsye, elemente en lêers wat die gebruiker kan verander"
+
+msgid "No entries found"
+msgstr "Geen inskrywings gevind nie"
+
+msgid "Actions"
+msgstr "Aksies"
+
+msgid "Close"
+msgstr "Maak toe"
+
+msgid "What shall I do for you?"
+msgstr "Wat kan ek vir u doen?"
+
+msgid "Press Enter to open the chat"
+msgstr "Druk Enter om die klets oop te maak"
+
+msgid "Hide help"
+msgstr "Versteek hulp"
+
+msgid "Show help"
+msgstr "Wys hulp"
+
+msgid "Send"
+msgstr "Stuur"
+
+msgid "Dictate"
+msgstr "Dikteer"
+
+msgid "Help"
+msgstr "Hulp"
+
+msgid "Used elements"
+msgstr "Gebruikte elemente"
+
+msgid "Filters"
+msgstr "Filters"
+
+msgid "Reset"
+msgstr "Stel terug"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "MIME"
+msgstr "MIME"
+
+msgid "editor"
+msgstr "Redakteur"
+
+msgid "created"
+msgstr "Geskep"
+
+msgid "updated"
+msgstr "Bygewerk"
+
+msgid "deleted"
+msgstr "Geskrap"
+
+msgid "Meta data"
+msgstr "Metadata"
+
+msgid "Fields"
+msgstr "Velde"
+
+msgid "Meta tags"
+msgstr "Metamerkers"
+
+msgid "Configuration"
+msgstr "Konfigurasie"
+
+msgid "Content"
+msgstr "Inhoud"
+
+msgid "Conflicts from %{editor}"
+msgstr "Konflikte van %{editor}"
+
+msgid "%{count} / %{total}"
+msgstr "%{count} / %{total}"
+
+msgid "Revert"
+msgstr "Keer terug"
+
+msgid "Changes"
+msgstr "Veranderinge"
+
+msgid "Removed"
+msgstr "Verwyder"
+
+msgid "Added"
+msgstr "Bygevoeg"
+
+msgid "Use theirs"
+msgstr "Gebruik hulle s'n"
+
+msgid "Keep mine"
+msgstr "Behou myne"
+
+msgid "Merge both"
+msgstr "Voeg albei saam"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Die antwoord is onderbreek en is moontlik onvolledig."
+
+msgid "Sorry, something went wrong."
+msgstr "Jammer, iets het verkeerd geloop."
+
+msgid "Done"
+msgstr "Klaar"
+
+msgid "AI Assistant"
+msgstr "KI-assistent"
+
+msgid "New chat"
+msgstr "Nuwe klets"
+
+msgid "Thinking ..."
+msgstr "Dink tans ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopieer"
+
+msgid "Send a message ..."
+msgstr "Stuur 'n boodskap ..."
+
+msgid "Chat message"
+msgstr "Kletsboodskap"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Go to"
+msgstr "Gaan na"
+
+msgid "New"
+msgstr "Nuut"
+
+msgid "Commands"
+msgstr "Opdragte"
+
+msgid "Type a command or search pages, files and elements"
+msgstr "Tik 'n opdrag of soek bladsye, lêers en elemente"
+
+msgid "Command or search term"
+msgstr "Opdrag of soekterm"
+
+msgid "then"
+msgstr "dan"
+
+msgid "Search failed, please try again"
+msgstr "Soektog het misluk, probeer asseblief weer"
+
+msgid "No results"
+msgstr "Geen resultate nie"
+
+msgid "Purge"
+msgstr "Skrap permanent"
+
+msgid "The following entry will be permanently deleted and cannot be restored:"
+msgid_plural ""
+"The following %{num} entries will be permanently deleted and cannot be "
+"restored:"
+msgstr[0] ""
+"Die volgende inskrywing sal permanent geskrap word en kan nie herstel word "
+"nie:"
+msgstr[1] ""
+"Die volgende %{num} inskrywings sal permanent geskrap word en kan nie "
+"herstel word nie:"
+
+msgid "Cancel"
+msgstr "Kanselleer"
+
+msgid "Menu"
+msgstr "Kieslys"
+
+msgid "View history"
+msgstr "Bekyk geskiedenis"
+
+msgid "View merge changes"
+msgstr "Bekyk saamvoegveranderinge"
+
+msgid "Publish"
+msgstr "Publiseer"
+
+msgid "Publish & Close"
+msgstr "Publiseer en maak toe"
+
+msgid "Schedule"
+msgstr "Skeduleer"
+
+msgid "Schedule & Close"
+msgstr "Skeduleer en maak toe"
+
+msgid "Toggle side menu"
+msgstr "Wissel kantkieslys"
+
+msgid "yes"
+msgstr "Ja"
+
+msgid "no"
+msgstr "Nee"
+
+msgid "Error fetching references"
+msgstr "Kon nie verwysings haal nie"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Restricted"
+msgstr "Beperk"
+
+msgid "Elements"
+msgstr "Elemente"
+
+msgid "Type"
+msgstr "Tipe"
+
+msgid "Versions"
+msgstr "Weergawes"
+
+msgid "Published"
+msgstr "Gepubliseer"
+
+msgid "Edit properties"
+msgstr "Wysig eienskappe"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "Pas die gekose eienskappe op %{num} inskrywing toe."
+msgstr[1] "Pas die gekose eienskappe op %{num} inskrywings toe."
+
+msgid "Language"
+msgstr "Taal"
+
+msgid "Language of the content"
+msgstr "Taal van die inhoud"
+
+msgid "Apply"
+msgstr "Pas toe"
+
+msgid "Name to find the shared element in the element list"
+msgstr "Naam om die gedeelde element in die elementlys te vind"
+
+msgid "Language of the element content, choose none if used in all languages"
+msgstr ""
+"Taal van die elementinhoud, kies geen indien dit in alle tale gebruik word"
+
+msgid "Error adding shared element"
+msgstr "Kon nie gedeelde element byvoeg nie"
+
+msgid "Error trashing shared element"
+msgstr "Kon nie gedeelde element na asblik skuif nie"
+
+msgid "Error restoring shared element"
+msgstr "Kon nie gedeelde element herstel nie"
+
+msgid "Error publishing shared element"
+msgstr "Kon nie gedeelde element publiseer nie"
+
+msgid "Error purging shared element"
+msgstr "Kon nie gedeelde element permanent skrap nie"
+
+msgid "Error saving shared element"
+msgstr "Kon nie gedeelde element stoor nie"
+
+msgid "Error fetching shared elements"
+msgstr "Kon nie gedeelde elemente haal nie"
+
+msgid "Toggle selection"
+msgstr "Wissel keuse"
+
+msgid "Add element"
+msgstr "Voeg element by"
+
+msgid "Reload elements"
+msgstr "Herlaai elemente"
+
+msgid "Translate"
+msgstr "Vertaal"
+
+msgid "Generate text"
+msgstr "Genereer teks"
+
+msgid "Updated by other editor"
+msgstr "Deur 'n ander redakteur bygewerk"
+
+msgid "Overwritten"
+msgstr "Oorgeskryf"
+
+msgid "Mobile"
+msgstr "Selfoon"
+
+msgid "Tablet"
+msgstr "Tablet"
+
+msgid "Computer"
+msgstr "Rekenaar"
+
+msgid "Full width"
+msgstr "Volle breedte"
+
+msgid "Content Element"
+msgstr "Inhoudselement"
+
+msgid "Add element before"
+msgstr "Voeg element voor in"
+
+msgid "Add element after"
+msgstr "Voeg element na in"
+
+msgid "Remove element"
+msgstr "Verwyder element"
+
+msgid "Responsive preview"
+msgstr "Responsiewe voorskou"
+
+msgid "Change to"
+msgstr "Verander na"
+
+msgid "Edit"
+msgstr "Wysig"
+
+msgid "Remove"
+msgstr "Verwyder"
+
+msgid "Error adding file %{path}"
+msgstr "Kon nie lêer %{path} byvoeg nie"
+
+msgid "Error creating file"
+msgstr "Kon nie lêer skep nie"
+
+msgid "Create image"
+msgstr "Skep prent"
+
+msgid "Describe the image content"
+msgstr "Beskryf die prentinhoud"
+
+msgid "Describe the subject, style and colors of the image to generate"
+msgstr ""
+"Beskryf die onderwerp, styl en kleure van die prent wat gegenereer moet word"
+
+msgid "New image"
+msgstr "Nuwe prent"
+
+msgid "Current images"
+msgstr "Huidige prente"
+
+msgid "Images used"
+msgstr "Gebruikte prente"
+
+msgid "Select images"
+msgstr "Kies prente"
+
+msgid "Error copying to clipboard"
+msgstr "Kon nie na knipbord kopieer nie"
+
+msgid "Copied to clipboard"
+msgstr "Na knipbord gekopieer"
+
+msgid "Error describing file"
+msgstr "Kon nie lêer beskryf nie"
+
+msgid "Error saving file"
+msgstr "Kon nie lêer stoor nie"
+
+msgid "Transcription is only available for audio and video files"
+msgstr "Transkripsie is slegs vir oudio- en videolêers beskikbaar"
+
+msgid "Name to find the file in the media list"
+msgstr "Naam om die lêer in die medialys te vind"
+
+msgid "Language of the file content, choose none if used in all languages"
+msgstr ""
+"Taal van die lêerinhoud, kies geen indien dit in alle tale gebruik word"
+
+msgid "Copy URL"
+msgstr "Kopieer URL"
+
+msgid "Descriptions"
+msgstr "Beskrywings"
+
+msgid "Translate text"
+msgstr "Vertaal teks"
+
+msgid "Generate description"
+msgstr "Genereer beskrywing"
+
+msgid "Description (%{lang})"
+msgstr "Beskrywing (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Alternatiewe teks vir skermlesers en soekenjins, ook as onderskrif gebruik"
+
+msgid "Transcriptions"
+msgstr "Transkripsies"
+
+msgid "Transcribe file content"
+msgstr "Transkribeer lêerinhoud"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkripsie (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "Gesproke teks in WebVTT-formaat, as onderskrifte en transkripsie gewys"
+
+msgid "Original ratio"
+msgstr "Oorspronklike verhouding"
+
+msgid "No ratio"
+msgstr "Geen verhouding"
+
+msgid "Square"
+msgstr "Vierkantig"
+
+msgid "Error downloading image"
+msgstr "Fout met aflaai van beeld"
+
+msgid "Error editing image"
+msgstr "Kon nie prent wysig nie"
+
+msgid "Select area"
+msgstr "Kies area"
+
+msgid "Crop selected area"
+msgstr "Sny gekose area uit"
+
+msgid "Erase selected area"
+msgstr "Vee gekose area uit"
+
+msgid "Edit image"
+msgstr "Wysig prent"
+
+msgid "Describe the changes"
+msgstr "Beskryf die veranderinge"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Beskryf wat in die prent verander moet word, bv. maak die lug blou"
+
+msgid "Remove background"
+msgstr "Verwyder agtergrond"
+
+msgid "Expand image"
+msgstr "Brei prent uit"
+
+msgid "Upscale image"
+msgstr "Skaal prent op"
+
+msgid "Scale %{factor}"
+msgstr "Skaal %{factor}"
+
+msgid "Rotate counter-clockwise"
+msgstr "Draai antikloksgewys"
+
+msgid "Rotate clockwise"
+msgstr "Draai kloksgewys"
+
+msgid "Flip horizontally"
+msgstr "Spieël horisontaal"
+
+msgid "Flip vertically"
+msgstr "Spieël vertikaal"
+
+msgid "Convert to monochrome"
+msgstr "Skakel om na monochroom"
+
+msgid "Download"
+msgstr "Laai af"
+
+msgid "Undo"
+msgstr "Ontdoen"
+
+msgid "Previous edit"
+msgstr "Vorige wysiging"
+
+msgid "Original"
+msgstr "Oorspronklik"
+
+msgid "No video element found"
+msgstr "Geen video-element gevind nie"
+
+msgid "Video not loaded yet"
+msgstr "Video nog nie gelaai nie"
+
+msgid "Error saving video cover"
+msgstr "Kon nie videovoorblad stoor nie"
+
+msgid "Remove cover image"
+msgstr "Verwyder voorbladbeeld"
+
+msgid "Remove the cover image of this video?"
+msgstr "Verwyder die voorbladbeeld van hierdie video?"
+
+msgid "Error removing video cover"
+msgstr "Kon nie videovoorblad verwyder nie"
+
+msgid "No file selected"
+msgstr "Geen lêer gekies nie"
+
+msgid "Error uploading video cover"
+msgstr "Kon nie videovoorblad oplaai nie"
+
+msgid "Use as cover image"
+msgstr "Gebruik as voorbladprent"
+
+msgid "Upload cover image"
+msgstr "Laai voorbladprent op"
+
+msgid "Error trashing file"
+msgstr "Kon nie lêer na asblik skuif nie"
+
+msgid "Error restoring file"
+msgstr "Kon nie lêer herstel nie"
+
+msgid "Error publishing file"
+msgstr "Kon nie lêer publiseer nie"
+
+msgid "Error purging file"
+msgstr "Kon nie lêer permanent skrap nie"
+
+msgid "Error fetching files"
+msgstr "Kon nie lêers haal nie"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Beskrywings van %{num} lêer vertaal"
+msgstr[1] "Beskrywings van %{num} lêers vertaal"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Kon nie beskrywings vertaal nie na %{done} van %{total} lêers"
+
+msgid "Error translating descriptions"
+msgstr "Kon nie beskrywings vertaal nie"
+
+msgid "No missing descriptions to translate"
+msgstr "Geen ontbrekende beskrywings om te vertaal nie"
+
+msgid "Translate descriptions"
+msgstr "Vertaal beskrywings"
+
+msgid "Reload files"
+msgstr "Herlaai lêers"
+
+msgid "Grid view"
+msgstr "Roosteraansig"
+
+msgid "Protect access"
+msgstr "Beskerm toegang"
+
+msgid "Only visitors allowed to view the page using the file can download it"
+msgstr "Slegs besoekers wat die bladsy met die lêer mag bekyk, kan dit aflaai"
+
+msgid "Add files"
+msgstr "Voeg lêers by"
+
+msgid "At least one URL is longer than 255 characters"
+msgstr "Ten minste een URL is langer as 255 karakters"
+
+msgid "At least one file is not of type \"%{mime}*\""
+msgstr "Ten minste een lêer is nie van tipe \"%{mime}*\" nie"
+
+msgid "The file is not of type \"%{mime}*\""
+msgstr "Die lêer is nie van tipe \"%{mime}*\" nie"
+
+msgid "Add files from URLs"
+msgstr "Voeg lêers vanaf URL's by"
+
+msgid "Add file"
+msgstr "Voeg lêer by"
+
+msgid "Enter one URL per line"
+msgstr "Voer een URL per reël in"
+
+msgid "URLs"
+msgstr "URL's"
+
+msgid "Files are downloaded from these URLs and added to the media list"
+msgstr "Lêers word vanaf hierdie URL's afgelaai en by die medialys gevoeg"
+
+msgid "Enter URL"
+msgstr "Voer URL in"
+
+msgid "The file is downloaded from this URL and added to the media list"
+msgstr "Die lêer word vanaf hierdie URL afgelaai en by die medialys gevoeg"
+
+msgid "Size"
+msgstr "Grootte"
+
+msgid "Shared element"
+msgstr "Gedeelde element"
+
+msgid "Content block"
+msgstr "Inhoudsblok"
+
+msgid "Group: %{group} · Position %{num}"
+msgstr "Groep: %{group} · Posisie %{num}"
+
+msgid "Moved from position %{from} to %{to}"
+msgstr "Van posisie %{from} na %{to} geskuif"
+
+msgid "%{num} field changed"
+msgid_plural "%{num} fields changed"
+msgstr[0] "%{num} veld verander"
+msgstr[1] "%{num} velde verander"
+
+msgid "%{selected} of %{total} selected"
+msgstr "%{selected} van %{total} gekies"
+
+msgid "Unknown date"
+msgstr "Onbekende datum"
+
+msgid "Block position"
+msgstr "Blokposisie"
+
+msgid "Value"
+msgstr "Waarde"
+
+msgid "%{num} block added"
+msgid_plural "%{num} blocks added"
+msgstr[0] "%{num} blok bygevoeg"
+msgstr[1] "%{num} blokke bygevoeg"
+
+msgid "%{num} block removed"
+msgid_plural "%{num} blocks removed"
+msgstr[0] "%{num} blok verwyder"
+msgstr[1] "%{num} blokke verwyder"
+
+msgid "%{num} block changed"
+msgid_plural "%{num} blocks changed"
+msgstr[0] "%{num} blok verander"
+msgstr[1] "%{num} blokke verander"
+
+msgid "%{num} block moved"
+msgid_plural "%{num} blocks moved"
+msgstr[0] "%{num} blok geskuif"
+msgstr[1] "%{num} blokke geskuif"
+
+msgid "%{num} file changed"
+msgid_plural "%{num} files changed"
+msgstr[0] "%{num} lêer verander"
+msgstr[1] "%{num} lêers verander"
+
+msgid "No changes"
+msgstr "Geen veranderinge nie"
+
+msgid "History"
+msgstr "Geskiedenis"
+
+msgid "Loading"
+msgstr "Laai tans"
+
+msgid "Error fetching versions"
+msgstr "Kon nie weergawes haal nie"
+
+msgid "Retry"
+msgstr "Probeer weer"
+
+msgid "Current changes"
+msgstr "Huidige veranderinge"
+
+msgid "Scheduled for %{date}"
+msgstr "Geskeduleer vir %{date}"
+
+msgid "Select all"
+msgstr "Kies alles"
+
+msgid "Block added"
+msgstr "Blok bygevoeg"
+
+msgid "Block removed"
+msgstr "Blok verwyder"
+
+msgid "Keep current position"
+msgstr "Behou huidige posisie"
+
+msgid "Keep current value"
+msgstr "Behou huidige waarde"
+
+msgid "Previous version: Latest saved version"
+msgstr "Vorige weergawe: Jongste gestoorde weergawe"
+
+msgid "Previous version: %{date}"
+msgstr "Vorige weergawe: %{date}"
+
+msgid "%{selected} of %{total} selected for reverting"
+msgstr "%{selected} van %{total} gekies om terug te keer"
+
+msgid "Revert selected changes"
+msgstr "Keer gekose veranderinge terug"
+
+msgid "Restore previous version"
+msgstr "Herstel vorige weergawe"
+
+msgid "Previous value"
+msgstr "Vorige waarde"
+
+msgid "New value"
+msgstr "Nuwe waarde"
+
+msgid "Enlarge %{name}"
+msgstr "Vergroot %{name}"
+
+msgid "Loading preview"
+msgstr "Laai tans voorskou"
+
+msgid "Preview unavailable"
+msgstr "Voorskou nie beskikbaar nie"
+
+msgid "Image preview"
+msgstr "Prentvoorskou"
+
+msgid "Close preview"
+msgstr "Maak voorskou toe"
+
+msgid "Table preview"
+msgstr "Tabelvoorskou"
+
+msgid "%{num} row omitted"
+msgid_plural "%{num} rows omitted"
+msgstr[0] "%{num} ry weggelaat"
+msgstr[1] "%{num} rye weggelaat"
+
+msgid "Close navigation"
+msgstr "Maak navigasie toe"
+
+msgid "Open navigation"
+msgstr "Maak navigasie oop"
+
+msgid "Delete"
+msgstr "Skrap"
+
+msgid "Restore"
+msgstr "Herstel"
+
+msgid "Updated by another user"
+msgstr "Deur 'n ander gebruiker bygewerk"
+
+msgid "Refresh"
+msgstr "Verfris"
+
+msgid "Search for"
+msgstr "Soek na"
+
+msgctxt "editor person"
+msgid "Editor"
+msgstr "Redakteur"
+
+msgid "Latest"
+msgstr "Nuutste"
+
+msgid "Latest edit"
+msgstr "Jongste wysiging"
+
+msgid "Oldest"
+msgstr "Oudste"
+
+msgid "Oldest edit"
+msgstr "Oudste wysiging"
+
+msgid "Position"
+msgstr "Posisie"
+
+msgid "Tree"
+msgstr "Boom"
+
+msgid "Usage"
+msgstr "Gebruik"
+
+msgid "Sort by"
+msgstr "Sorteer volgens"
+
+msgid "No entries yet"
+msgstr "Nog geen inskrywings nie"
+
+msgid "Panels"
+msgstr "Panele"
+
+msgid "Keyboard shortcuts"
+msgstr "Kortpadsleutels"
+
+msgid "Error changing page access"
+msgstr "Kon nie bladsytoegang verander nie"
+
+msgid "Access changes take effect immediately after cache expiry"
+msgstr "Toegangsveranderinge tree in werking sodra die kas verval"
+
+msgid "Visibility"
+msgstr "Sigbaarheid"
+
+msgid ""
+"Public pages are visible to everyone, others only to logged in users or "
+"users with the selected roles"
+msgstr ""
+"Publieke bladsye is vir almal sigbaar, ander slegs vir aangemelde gebruikers "
+"of gebruikers met die gekose rolle"
+
+msgid "Public"
+msgstr "Publiek"
+
+msgid "Authenticated users"
+msgstr "Aangemelde gebruikers"
+
+msgid "Access"
+msgstr "Toegang"
+
+msgid "Only visitors with one of these roles can view the page"
+msgstr "Slegs besoekers met een van hierdie rolle kan die bladsy bekyk"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Grootmaatveranderinge aan bladsye is beperk tot %{count} bladsye"
+
+msgid "Apply recursively"
+msgstr "Pas rekursief toe"
+
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Pas die gekose eienskappe op %{num} bladsy toe."
+msgstr[1] "Pas die gekose eienskappe op %{num} bladsye toe."
+
+msgid "Change status"
+msgstr "Verander status"
+
+msgid "Status"
+msgstr "Status"
+
+msgid ""
+"Disabled pages are offline, hidden pages are online but not shown in the "
+"navigation"
+msgstr ""
+"Gedeaktiveerde bladsye is aflyn, versteekte bladsye is aanlyn maar word nie "
+"in die navigasie gewys nie"
+
+msgid "Change cache time"
+msgstr "Verander kastyd"
+
+msgid "Cache time"
+msgstr "Kastyd"
+
+msgid "How long the generated page is cached before it is created again"
+msgstr ""
+"Hoe lank die gegenereerde bladsy gekas word voordat dit weer geskep word"
+
+msgid "Change source language"
+msgstr "Verander brontaal"
+
+msgid "Source language"
+msgstr "Brontaal"
+
+msgid "Language of the source page content"
+msgstr "Taal van die inhoud van die bronbladsy"
+
+msgid "Change theme"
+msgstr "Verander tema"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Design used to display the page"
+msgstr "Ontwerp wat gebruik word om die bladsy te vertoon"
+
+msgid "Change page type"
+msgstr "Verander bladsytipe"
+
+msgid "Page type"
+msgstr "Bladsytipe"
+
+msgid "Template of the theme which defines the page layout"
+msgstr "Sjabloon van die tema wat die bladsyuitleg bepaal"
+
+msgid "Change tag"
+msgstr "Verander merker"
+
+msgid "Page tag"
+msgstr "Bladsymerker"
+
+msgid "Internal identifier to find the page in templates, e.g. blog"
+msgstr "Interne identifiseerder om die bladsy in sjablone te vind, bv. blog"
+
+msgid "Change domain"
+msgstr "Verander domein"
+
+msgid "Domain"
+msgstr "Domein"
+
+msgid "Domain the page is available at, e.g. example.com"
+msgstr "Domein waarop die bladsy beskikbaar is, bv. example.com"
+
+msgctxt "page status"
+msgid "Enable"
+msgstr "Aktiveer"
+
+msgctxt "page status"
+msgid "Disable"
+msgstr "Deaktiveer"
+
+msgid "Clear cache"
+msgstr "Maak kas skoon"
+
+msgid "Ignore changes"
+msgstr "Ignoreer veranderinge"
+
+msgid "Delete this language"
+msgstr "Skrap hierdie taal"
+
+msgid "Restore this language"
+msgstr "Herstel hierdie taal"
+
+msgid "Purge language"
+msgstr "Skrap taal permanent"
+
+msgid "Content element not found"
+msgstr "Inhoudselement nie gevind nie"
+
+msgid "Not available for this content element"
+msgstr "Nie beskikbaar vir hierdie inhoudselement nie"
+
+msgid "Error splitting text"
+msgstr "Kon nie teks verdeel nie"
+
+msgid "Describe the task you want to perform"
+msgstr "Beskryf die taak wat u wil uitvoer"
+
+msgid "Refining ..."
+msgstr "Verfyn tans ..."
+
+msgid "Refine content based on prompt"
+msgstr "Verfyn inhoud volgens opdrag"
+
+msgid "AI can add or improve content based on your input"
+msgstr "KI kan inhoud byvoeg of verbeter op grond van u invoer"
+
+msgid "It can take a long time depending on the task and content size"
+msgstr "Dit kan lank duur, afhangende van die taak en inhoudsgrootte"
+
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Knip"
+
+msgid "Paste"
+msgstr "Plak"
+
+msgid "Merge"
+msgstr "Voeg saam"
+
+msgid "Move element"
+msgstr "Skuif element"
+
+msgid "Paste before"
+msgstr "Plak voor"
+
+msgid "Paste after"
+msgstr "Plak na"
+
+msgid "Insert before"
+msgstr "Voeg voor in"
+
+msgid "Insert after"
+msgstr "Voeg na in"
+
+msgid "Make shared"
+msgstr "Maak gedeel"
+
+msgid "Replace with local copy"
+msgstr "Vervang met plaaslike kopie"
+
+msgctxt "text element"
+msgid "Split"
+msgstr "Verdeel"
+
+msgid "Double-click to edit"
+msgstr "Dubbelklik om te wysig"
+
+msgid "Preview mode"
+msgstr "Voorskoumodus"
+
+msgid "Not CMS content"
+msgstr "Nie CMS-inhoud nie"
+
+msgid "Detail"
+msgstr "Besonderhede"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "Config"
+msgstr "Konfigurasie"
+
+msgid "Path must not start with a slash (/)"
+msgstr "Pad mag nie met 'n skuinsstreep (/) begin nie"
+
+msgid "URL is not valid"
+msgstr "URL is nie geldig nie"
+
+msgid "Field is required"
+msgstr "Veld is verpligtend"
+
+msgid "The path is already in use by another page"
+msgstr "Die pad word reeds deur 'n ander bladsy gebruik"
+
+msgid "Language of the page content"
+msgstr "Taal van die bladsyinhoud"
+
+msgid "Page title"
+msgstr "Bladsytitel"
+
+msgid "Shown in the browser tab and search results"
+msgstr "Gewys in die blaaieroortjie en soekresultate"
+
+msgid "Page name"
+msgstr "Bladsynaam"
+
+msgid "Short name shown in the navigation menus"
+msgstr "Kort naam wat in die navigasiekieslyste gewys word"
+
+msgid "URL path"
+msgstr "URL-pad"
+
+msgid "Part of the page URL after the domain, e.g. about-us"
+msgstr "Deel van die bladsy-URL na die domein, bv. about-us"
+
+msgid "Redirect URL"
+msgstr "Herleidings-URL"
+
+msgid "Visitors are forwarded to this URL instead of seeing the page"
+msgstr ""
+"Besoekers word na hierdie URL aangestuur in plaas daarvan om die bladsy te "
+"sien"
+
+msgid "The element has already been added"
+msgstr "Die element is reeds bygevoeg"
+
+msgid "Remove content element"
+msgstr "Verwyder inhoudselement"
+
+msgid "Needs update"
+msgstr "Moet bygewerk word"
+
+msgid "Missing"
+msgstr "Ontbreek"
+
+msgid "AI draft"
+msgstr "KI-konsep"
+
+msgid "Up to date"
+msgstr "Op datum"
+
+msgid "Error fetching translation states"
+msgstr "Kon nie vertaalstatusse haal nie"
+
+msgid "Error adding root page"
+msgstr "Kon nie wortelbladsy byvoeg nie"
+
+msgid "Error translating page"
+msgstr "Kon nie bladsy vertaal nie"
+
+msgid "Error adding language"
+msgstr "Kon nie taal byvoeg nie"
+
+msgid "Error fetching pages"
+msgstr "Kon nie bladsye haal nie"
+
+msgid "Error searching pages"
+msgstr "Kon nie bladsye soek nie"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} minuut"
+msgstr[1] "%{num} minute"
+
+msgid "Translating into %{langs}"
+msgstr "Word vertaal na %{langs}"
+
+msgid "Add page"
+msgstr "Voeg bladsy by"
+
+msgid "Reload page tree"
+msgstr "Herlaai bladsyboom"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Vertaal %{done} van %{total}"
+
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Gebruik die pyltjiesleutels om te navigeer. Alt plus pyltjiesleutels om te "
+"herrangskik."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Na posisie %{position} van %{total} geskuif"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Uitgekeep na vlak %{level}, posisie %{position} van %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Ingekeep na vlak %{level}, posisie %{position} van %{total}"
+
+msgid "Toggle child nodes"
+msgstr "Wissel subnodusse"
+
+msgid "Hidden in navigation"
+msgstr "Versteek in navigasie"
+
+msgid "Create"
+msgstr "Skep"
+
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Pas toegangsinstellings op %{num} bladsy toe."
+msgstr[1] "Pas toegangsinstellings op %{num} bladsye toe."
+
+msgid "Password"
+msgstr "Wagwoord"
+
+msgid "Hide password"
+msgstr "Versteek wagwoord"
+
+msgid "Show password"
+msgstr "Wys wagwoord"
+
+msgid "You are not signed in yet"
+msgstr "U is nog nie aangemeld nie"
+
+msgid "Session expired"
+msgstr "Sessie het verval"
+
+msgid "Logout"
+msgstr "Meld af"
+
+msgid ""
+"Please sign in again in the new tab and return here to continue. Your "
+"unsaved changes are kept."
+msgstr ""
+"Meld asseblief weer aan in die nuwe oortjie en keer hierheen terug om voort "
+"te gaan. U ongestoorde veranderinge word behou."
+
+msgid "Please sign in again to continue. Your unsaved changes are kept."
+msgstr ""
+"Meld asseblief weer aan om voort te gaan. U ongestoorde veranderinge word "
+"behou."
+
+msgid "Sign in"
+msgstr "Meld aan"
+
+msgid "E-Mail"
+msgstr "E-pos"
+
+msgid "Continue"
+msgstr "Gaan voort"
+
+msgid "Login"
+msgstr "Meld aan"
+
+msgid "Content elements"
+msgstr "Inhoudselemente"
+
+msgid "New elements"
+msgstr "Nuwe elemente"
+
+msgid "Only elements in %{lang}"
+msgstr "Slegs elemente in %{lang}"
+
+msgid "Uncategorized"
+msgstr "Ongekategoriseer"
+
+msgid "Error fetching content elements"
+msgstr "Kon nie inhoudselemente haal nie"
+
+msgid "General"
+msgstr "Algemeen"
+
+msgid "Close dialog or menu"
+msgstr "Maak dialoog of kieslys toe"
+
+msgid "Move between commands and results"
+msgstr "Beweeg tussen opdragte en resultate"
+
+msgid "Run command or open result"
+msgstr "Voer opdrag uit of maak resultaat oop"
+
+msgid "Close command palette"
+msgstr "Maak opdragpalet toe"
+
+msgid "Lists"
+msgstr "Lyste"
+
+msgid "Edit views"
+msgstr "Wysigaansigte"
+
+msgid "Page content"
+msgstr "Bladsyinhoud"
+
+msgid "Move content element up or down"
+msgstr "Skuif inhoudselement op of af"
+
+msgid "Page tree"
+msgstr "Bladsyboom"
+
+msgid "Move between pages"
+msgstr "Beweeg tussen bladsye"
+
+msgid "Expand page"
+msgstr "Vou bladsy uit"
+
+msgid "Add subpage to focused page"
+msgstr "Voeg subbladsy by gefokusde bladsy"
+
+msgid "Reorder or re-nest page"
+msgstr "Herrangskik of hernes bladsy"
+
+msgid "AI chat"
+msgstr "KI-klets"
+
+msgid "Send message"
+msgstr "Stuur boodskap"
+
+msgid "New line"
+msgstr "Nuwe reël"
+
+msgid "Recall previous messages"
+msgstr "Roep vorige boodskappe op"
+
+msgid "Translate into"
+msgstr "Vertaal na"
+
+msgid "Languages"
+msgstr "Tale"
+
+msgid ""
+"Nothing to translate, the pages are up to date or already being translated"
+msgstr "Niks om te vertaal nie, die bladsye is op datum of word reeds vertaal"
+
+msgid "%{num} page selected."
+msgid_plural "%{num} pages selected."
+msgstr[0] "%{num} bladsy gekies."
+msgstr[1] "%{num} bladsye gekies."
+
+msgid ""
+"Only missing and outdated translations are created. Pages in their source "
+"language and up to date translations are skipped. The translations run in "
+"the background and are saved as drafts for review."
+msgstr ""
+"Slegs ontbrekende en verouderde vertalings word geskep. Bladsye in hul "
+"brontaal en bygewerkte vertalings word oorgeslaan. Die vertalings loop in "
+"die agtergrond en word as konsepte vir hersiening gestoor."
+
+msgid "Unsaved changes"
+msgstr "Ongestoorde veranderinge"
+
+msgid "You have unsaved changes that will be lost if you leave."
+msgstr "U het ongestoorde veranderinge wat verlore sal gaan as u weggaan."
+
+msgid "Discard"
+msgstr "Gooi weg"
+
+msgid "Save & leave"
+msgstr "Stoor en gaan weg"
+
+msgid "Failed to load user"
+msgstr "Kon nie gebruiker laai nie"
+
+msgid "Logout failed"
+msgstr "Afmelding het misluk"
+
+msgid "Toggle light/dark mode"
+msgstr "Wissel lig/donker modus"
+
+msgid "Switch language"
+msgstr "Wissel taal"
+
+msgid "User menu"
+msgstr "Gebruikerskieslys"
+
+msgid "Elements changed during the refinement were kept unchanged"
+msgstr "Elemente wat tydens die verfyning verander is, is onveranderd gelaat"
+
+msgid "Error refining content"
+msgstr "Kon nie inhoud verfyn nie"
+
+msgid "Element not found"
+msgstr "Element nie gevind nie"
+
+msgid "Element is already shared"
+msgstr "Element word reeds gedeel"
+
+msgid "Unable to make element shared"
+msgstr "Kan nie element gedeel maak nie"
+
+msgid "Element is not shared"
+msgstr "Element word nie gedeel nie"
+
+msgid "Element published successfully"
+msgstr "Element suksesvol gepubliseer"
+
+msgid "Element scheduled for publishing at %{date}"
+msgstr "Element geskeduleer vir publisering op %{date}"
+
+msgid "Error publishing element"
+msgstr "Kon nie element publiseer nie"
+
+msgid "File published successfully"
+msgstr "Lêer suksesvol gepubliseer"
+
+msgid "File scheduled for publishing at %{date}"
+msgstr "Lêer geskeduleer vir publisering op %{date}"
+
+msgid "Page published successfully"
+msgstr "Bladsy suksesvol gepubliseer"
+
+msgid "Page scheduled for publishing at %{date}"
+msgstr "Bladsy geskeduleer vir publisering op %{date}"
+
+msgid "Error publishing page"
+msgstr "Kon nie bladsy publiseer nie"
+
+msgid "Not published, please review the changes and publish again"
+msgstr ""
+"Nie gepubliseer nie, gaan asseblief die veranderinge na en publiseer weer"
+
+msgid "No data available"
+msgstr "Geen data beskikbaar nie"
+
+msgid "No version data available"
+msgstr "Geen weergawedata beskikbaar nie"
+
+msgid "There are invalid fields, please resolve the errors first"
+msgstr "Daar is ongeldige velde, los asseblief eers die foute op"
+
+msgid "Error recording audio"
+msgstr "Kon nie klank opneem nie"
+
+msgid "Value must be a hex color code"
+msgstr "Waarde moet 'n heks-kleurkode wees"
+
+msgid "File is required"
+msgstr "Lêer is verpligtend"
+
+msgid "Add file from URL"
+msgstr "Voeg lêer vanaf URL by"
+
+msgid "Create file"
+msgstr "Skep lêer"
+
+msgid "Upload file"
+msgstr "Laai lêer op"
+
+msgid "Drop file here to upload"
+msgstr "Los lêer hier om op te laai"
+
+msgid "name"
+msgstr "Naam"
+
+msgid "description"
+msgstr "Beskrywing"
+
+msgid "Drop files here"
+msgstr "Los lêers hier"
+
+msgid "Map location"
+msgstr "Kaartligging"
+
+msgid "Click the map to set the location"
+msgstr "Klik op die kaart om die ligging te stel"
+
+msgid "Clear location"
+msgstr "Vee ligging uit"
+
+msgid "Value has invalid format"
+msgstr "Waarde het 'n ongeldige formaat"
+
+msgid "Move column"
+msgstr "Skuif kolom"
+
+msgid "Column actions"
+msgstr "Kolomaksies"
+
+msgid "Move row"
+msgstr "Skuif ry"
+
+msgid "Row %{row}, column %{col}"
+msgstr "Ry %{row}, kolom %{col}"
+
+msgid "Row actions"
+msgstr "Ryaksies"
+
+msgid "None"
+msgstr "Geen"
+
+msgid "Sponsored"
+msgstr "Geborg"
+
+msgid "Nofollow"
+msgstr "Nofollow"
+
+msgid "Not a valid URL"
+msgstr "Nie 'n geldige URL nie"
+
+msgid "Invalid URL schema configuration"
+msgstr "Ongeldige URL-skemakonfigurasie"
+
+msgid "No pages found"
+msgstr "Geen bladsye gevind nie"
+
+msgid "Link attribute"
+msgstr "Skakelkenmerk"
+
+msgid "Unsupported file type"
+msgstr "Lêertipe word nie ondersteun nie"
+
+msgid "Connection failed, please try again"
+msgstr "Verbinding het misluk, probeer asseblief weer"
+
+msgid "Login failed"
+msgstr "Aanmelding het misluk"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Aantal pixels wat aan hierdie kant van die prent bygevoeg word"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Bo"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Links"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Regs"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Onder"
+
+msgid "Error erasing image part"
+msgstr "Kon nie prentdeel uitvee nie"
+
+msgid "Error editing image part"
+msgstr "Kon nie prentdeel wysig nie"
+
+msgid "Error removing background"
+msgstr "Kon nie agtergrond verwyder nie"
+
+msgid "Error uncropping image"
+msgstr "Kon nie prent uitbrei nie"
+
+msgid "Error upscaling image"
+msgstr "Kon nie prent opskaal nie"
+
+msgid "Moved to trash"
+msgid_plural "%{num} entries moved to trash"
+msgstr[0] "Na asblik geskuif"
+msgstr[1] "%{num} inskrywings na asblik geskuif"
+
+msgid "publish"
+msgstr "Publisering"
+
+msgid "All"
+msgstr "Alles"
+
+msgid "Scheduled"
+msgstr "Geskeduleer"
+
+msgid "Drafts"
+msgstr "Konsepte"
+
+msgid "trashed"
+msgstr "In asblik"
+
+msgid "Available only"
+msgstr "Slegs beskikbare"
+
+msgid "Only trashed"
+msgstr "Slegs in asblik"
+
+msgid "Edited by me"
+msgstr "Deur my gewysig"
+
+msgid "languages"
+msgstr "Tale"
+
+msgid "Merged with changes from %{editor}"
+msgstr "Saamgevoeg met veranderinge van %{editor}"
+
+msgid "No cache"
+msgstr "Geen kas"
+
+msgid "%{num} hour"
+msgid_plural "%{num} hours"
+msgstr[0] "%{num} uur"
+msgstr[1] "%{num} uur"
+
+msgid "Disabled"
+msgstr "Gedeaktiveer"
+
+msgid "Enabled"
+msgstr "Geaktiveer"
+
+msgid "Error saving page"
+msgstr "Kon nie bladsy stoor nie"
+
+msgid "Pages are deleted as whole pages in their source language only"
+msgstr "Bladsye word slegs as hele bladsye in hul brontaal geskrap"
+
+msgid "Error trashing page"
+msgstr "Kon nie bladsy na asblik skuif nie"
+
+msgid "Error restoring language"
+msgstr "Kon nie taal herstel nie"
+
+msgid "Error restoring page"
+msgstr "Kon nie bladsy herstel nie"
+
+msgid "All subpages of these pages will be purged as well."
+msgstr "Alle subbladsye van hierdie bladsye sal ook permanent geskrap word."
+
+msgid "Error purging page"
+msgstr "Kon nie bladsy permanent skrap nie"
+
+msgid "Cache cleared"
+msgstr "Kas skoongemaak"
+
+msgid "Cache cleared for %{num} page."
+msgid_plural "Cache cleared for %{num} pages."
+msgstr[0] "Kas vir %{num} bladsy skoongemaak."
+msgstr[1] "Kas vir %{num} bladsye skoongemaak."
+
+msgid "Error clearing cache"
+msgstr "Kon nie kas skoonmaak nie"
+
+msgid "%{num} page could not be updated"
+msgid_plural "%{num} pages could not be updated"
+msgstr[0] "%{num} bladsy kon nie bygewerk word nie"
+msgstr[1] "%{num} bladsye kon nie bygewerk word nie"
+
+msgid "Insert"
+msgstr "Voeg in"
+
+msgid "Before"
+msgstr "Voor"
+
+msgid "Into"
+msgstr "Binne"
+
+msgid "After"
+msgstr "Na"
+
+msgid "Error inserting page"
+msgstr "Kon nie bladsy invoeg nie"
+
+msgid "Error fetching page"
+msgstr "Kon nie bladsy haal nie"
+
+msgid "Error copying page"
+msgstr "Kon nie bladsy kopieer nie"
+
+msgid "Error moving page"
+msgstr "Kon nie bladsy skuif nie"
+
+msgid "Page moved"
+msgstr "Bladsy geskuif"
+
+msgid "Error checking the session, please try again"
+msgstr "Fout met die sessiekontrole, probeer asseblief weer"
+
+msgid "You do not have permission to access %{path}"
+msgstr "U het nie toestemming om %{path} te verkry nie"
+
+msgid "Domain name is invalid"
+msgstr "Domeinnaam is ongeldig"
+
+msgid "Value is required"
+msgstr "Waarde is verpligtend"
+
+msgid "At least %{num} entry is required"
+msgid_plural "At least %{num} entries are required"
+msgstr[0] "Ten minste %{num} inskrywing word vereis"
+msgstr[1] "Ten minste %{num} inskrywings word vereis"
+
+msgid "At most %{num} entry is allowed"
+msgid_plural "At most %{num} entries are allowed"
+msgstr[0] "Hoogstens %{num} inskrywing word toegelaat"
+msgstr[1] "Hoogstens %{num} inskrywings word toegelaat"
+
+msgid "At least %{num} character is required"
+msgid_plural "At least %{num} characters are required"
+msgstr[0] "Ten minste %{num} karakter word vereis"
+msgstr[1] "Ten minste %{num} karakters word vereis"
+
+msgid "At most %{num} character is allowed"
+msgid_plural "At most %{num} characters are allowed"
+msgstr[0] "Hoogstens %{num} karakter word toegelaat"
+msgstr[1] "Hoogstens %{num} karakters word toegelaat"
+
+msgid "At least %{num} row is required"
+msgid_plural "At least %{num} rows are required"
+msgstr[0] "Minstens %{num} ry word vereis"
+msgstr[1] "Minstens %{num} rye word vereis"
+
+msgid "At most %{num} row is allowed"
+msgid_plural "At most %{num} rows are allowed"
+msgstr[0] "Hoogstens %{num} ry word toegelaat"
+msgstr[1] "Hoogstens %{num} rye word toegelaat"
+
+msgid "Permission denied"
+msgstr "Toestemming geweier"
+
+msgid "Failed to load plugin"
+msgstr "Kon nie inprop laai nie"
+
+msgid "Failed to save user settings"
+msgstr "Kon nie gebruikersinstellings stoor nie"
+
+msgid "Error fetching translation progress"
+msgstr "Kon nie vertaalvordering haal nie"
+
+msgid "Translation is still running in the background"
+msgstr "Vertaling loop steeds in die agtergrond"
+
+msgid "%{num} translation failed"
+msgid_plural "%{num} translations failed"
+msgstr[0] "%{num} vertaling het misluk"
+msgstr[1] "%{num} vertalings het misluk"
+
+msgid "Translation finished"
+msgstr "Vertaling voltooi"
+
+msgctxt "cs"
+msgid "main"
+msgstr "Hoofinhoud"
+
+msgctxt "cs"
+msgid "header"
+msgstr "Kopstuk"
+
+msgctxt "cs"
+msgid "footer"
+msgstr "Voetstuk"
+
+msgctxt "cs"
+msgid "sidebar"
+msgstr "Sybalk"
+
+msgctxt "cs"
+msgid "aside"
+msgstr "Kantstrook"
+
+msgctxt "sg"
+msgid "basic"
+msgstr "Basies"
+
+msgctxt "sg"
+msgid "content"
+msgstr "Inhoud"
+
+msgctxt "sg"
+msgid "media"
+msgstr "Media"
+
+msgctxt "sg"
+msgid "forms"
+msgstr "Vorms"
+
+msgctxt "as"
+msgid "type"
+msgstr "Tipe"
+
+msgctxt "as"
+msgid "state"
+msgstr "Toestand"
+
+msgctxt "st"
+msgid "valid"
+msgstr "Geldig"
+
+msgctxt "st"
+msgid "changed"
+msgstr "Gewysig"
+
+msgctxt "st"
+msgid "error"
+msgstr "Fout"
+
+msgctxt "st"
+msgid "reference"
+msgstr "Verwysing"
+
+msgctxt "fn"
+msgid "files"
+msgstr "Lêers"
+
+msgctxt "fn"
+msgid "language"
+msgstr "Taal"
+
+msgctxt "fn"
+msgid "main"
+msgstr "Hoofprent"
+
+msgctxt "ai"
+msgid "Done"
+msgstr "Klaar"
+
+msgctxt "ai"
+msgid "Already exists"
+msgstr "Bestaan reeds"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Bladsye in hul brontaal word slegs as hele bladsye geskrap"
+
+msgid "Delete language"
+msgstr "Skrap taal"
+
+msgid "Move %{num} page in \"%{lang}\" to the trash?"
+msgid_plural "Move %{num} pages in \"%{lang}\" to the trash?"
+msgstr[0] "Skuif %{num} bladsy in \"%{lang}\" na die asblik?"
+msgstr[1] "Skuif %{num} bladsye in \"%{lang}\" na die asblik?"
+
+msgid "%{num} page in its source language is skipped."
+msgid_plural "%{num} pages in their source language are skipped."
+msgstr[0] "%{num} bladsy in sy brontaal word oorgeslaan."
+msgstr[1] "%{num} bladsye in hul brontaal word oorgeslaan."
+
+msgid "Error trashing language"
+msgstr "Kon nie taal na asblik skuif nie"
+
+msgid "Error purging language"
+msgstr "Kon nie taal permanent skrap nie"
+
+msgid "Error ignoring changes"
+msgstr "Kon nie veranderinge ignoreer nie"
+
+msgid "Error translating pages"
+msgstr "Kon nie bladsye vertaal nie"
+
+msgid "Translation saved as draft, review the changes"
+msgstr "Vertaling as konsep gestoor, hersien die veranderinge"
+
+msgid "Marked as up to date"
+msgstr "As op datum gemerk"
+
+msgid "Error marking as up to date"
+msgstr "Kon nie as op datum merk nie"
+
+msgid ""
+"Nothing to translate, the page is up to date or already being translated"
+msgstr "Niks om te vertaal nie, die bladsy is op datum of word reeds vertaal"
+
+msgid "Error adding access value"
+msgstr "Kon nie toegangswaarde byvoeg nie"
+
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Bestaande beperkings word nie verander nie en sal steeds na die permanent "
+"geskrapte toegangswaardes verwys."
+
+msgid "Error purging access values"
+msgstr "Kon nie toegangswaardes permanent skrap nie"
+
+msgid "Roles"
+msgstr "Rolle"
+
+msgid "Add access value"
+msgstr "Voeg toegangswaarde by"
+
+msgid "Access value"
+msgstr "Toegangswaarde"
+
+msgid "Role name which can be assigned to pages and users"
+msgstr "Rolnaam wat aan bladsye en gebruikers toegeken kan word"
+
+msgid "Add"
+msgstr "Voeg by"
+
+msgid "Error fetching element"
+msgstr "Kon nie element haal nie"
+
+msgid "Element saved successfully"
+msgstr "Element suksesvol gestoor"
+
+msgid "Error saving element"
+msgstr "Kon nie element stoor nie"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "Used by"
+msgstr "Gebruik deur"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr "KI kan gedeelde elemente vind en bestuur op grond van u invoer"
+
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr ""
+"Druk Enter of die pyltjie om die KI-assistent oop te maak en in 'n klets te "
+"verfyn"
+
+msgid "Error fetching file"
+msgstr "Kon nie lêer haal nie"
+
+msgid "File saved successfully"
+msgstr "Lêer suksesvol gestoor"
+
+msgid "File"
+msgstr "Lêer"
+
+msgid "Replace file"
+msgstr "Vervang lêer"
+
+msgid "AI can find and manage media files based on your input"
+msgstr "KI kan medialêers vind en bestuur op grond van u invoer"
+
+msgid "Invalid e-mail address"
+msgstr "Ongeldige e-posadres"
+
+msgid "Not a CMS editor"
+msgstr "Nie 'n CMS-redakteur nie"
+
+msgid "Access denied"
+msgstr "Toegang geweier"
+
+msgid "Error: %{msg}"
+msgstr "Fout: %{msg}"
+
+msgid ""
+"Score this page 1–10 per area (content quality, readability, SEO, UX, "
+"engagement) and suggest improvements"
+msgstr ""
+"Gee hierdie bladsy 'n telling van 1–10 per area (inhoudgehalte, "
+"leesbaarheid, SEO, UX, betrokkenheid) en stel verbeterings voor"
+
+msgid "Please wait until the language is switched"
+msgstr "Wag asseblief totdat die taal oorgeskakel is"
+
+msgid "Page saved successfully"
+msgstr "Bladsy suksesvol gestoor"
+
+msgid "Page"
+msgstr "Bladsy"
+
+msgid "Source"
+msgstr "Bron"
+
+msgid "Trashed"
+msgstr "In asblik"
+
+msgctxt "editing interface"
+msgid "Editor"
+msgstr "Redigeerder"
+
+msgid "view"
+msgstr "Aansig"
+
+msgid "List"
+msgstr "Lys"
+
+msgid "status"
+msgstr "Status"
+
+msgid "Hidden"
+msgstr "Versteek"
+
+msgid "cache"
+msgstr "Kas"
+
+msgid "translation"
+msgstr "Vertaling"
+
+msgid "Generate page based on prompt"
+msgstr "Genereer bladsy volgens opdrag"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"KI kan 'n bladsy en inhoud op grond van u invoer skep en dit by die "
+"bladsyboom voeg"
+
+#~ msgid "Views & Visits"
+#~ msgstr "Kyke en besoeke"
+
+#~ msgid "Views"
+#~ msgstr "Kyke"
+
+#~ msgid "Visits"
+#~ msgstr "Besoeke"
+
+#~ msgid "Conversions"
+#~ msgstr "Omskakelings"
+
+#~ msgid "Visit Durations (minutes)"
+#~ msgstr "Besoekduur (minute)"
+
+#~ msgid "Duration"
+#~ msgstr "Duur"
+
+#~ msgid "Google Search: Impressions & Clicks"
+#~ msgstr "Google-soektog: Vertonings en klikke"
+
+#~ msgid "Impressions"
+#~ msgstr "Vertonings"
+
+#~ msgid "Clicks"
+#~ msgstr "Klikke"
+
+#~ msgid "Google Search: Click-through rate"
+#~ msgstr "Google-soektog: Deurkliktempo"
+
+#~ msgid "Percentage"
+#~ msgstr "Persentasie"
+
+#~ msgid "Page Views"
+#~ msgstr "Bladsykyke"
+
+#~ msgid "Page Visits"
+#~ msgstr "Bladsybesoeke"
+
+#~ msgid "Visit Duration (minutes)"
+#~ msgstr "Besoekduur (minute)"
+
+#~ msgid "Google Impressions"
+#~ msgstr "Google-vertonings"
+
+#~ msgid "Google Clicks"
+#~ msgstr "Google-klikke"
+
+#~ msgid "Google click-through rate"
+#~ msgstr "Google-deurkliktempo"
+
+#~ msgid "Round trip time"
+#~ msgstr "Heen-en-terug-tyd"
+
+#~ msgid "Time to first byte"
+#~ msgstr "Tyd tot eerste greep"
+
+#~ msgid "First contentful paint"
+#~ msgstr "Eerste inhoudsvertoning"
+
+#~ msgid "Largest contentful paint"
+#~ msgstr "Grootste inhoudsvertoning"
+
+#~ msgid "Interaction to next paint"
+#~ msgstr "Interaksie tot volgende vertoning"
+
+#~ msgid "Cumulative layout shift"
+#~ msgstr "Kumulatiewe uitlegverskuiwing"
+
+#~ msgid "Error fetching metrics"
+#~ msgstr "Fout met die haal van statistieke"
+
+#~ msgid "Page metrics"
+#~ msgstr "Bladsymetrieke"
+
+#~ msgid "Days"
+#~ msgstr "Dae"
+
+#~ msgid "Weekly Insights"
+#~ msgstr "Weeklikse insigte"
+
+#~ msgid "Referrers"
+#~ msgstr "Verwysers"
+
+#~ msgid "Countries"
+#~ msgstr "Lande"
+
+#~ msgid "Page Speed"
+#~ msgstr "Bladsyspoed"
+
+#~ msgid "Google Search: Queries"
+#~ msgstr "Google-soektog: Navrae"
+
+#~ msgid "Percent"
+#~ msgstr "Persent"
+
+#~ msgctxt "search ranking"
+#~ msgid "Position"
+#~ msgstr "Posisie"
+
+#~ msgid "Metrics"
+#~ msgstr "Metrieke"

@@ -1,81 +1,93 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
+import { VSelect } from 'vuetify/components/VSelect'
+import { VTextField } from 'vuetify/components/VTextField'
 import CmsDialog from './Dialog.vue'
-import { useAppStore, useSchemaStore } from '../stores'
-import { locales, PAGE_BULK_LIMIT } from '../utils'
+import { useAppStore, useMessageStore, useSchemaStore } from '../stores'
+import { domain, MAX_FIELD_LENGTH } from '../rules'
+import { CACHE_MINUTES, cacheItems, localeItems, statusItems } from '../options'
+import { pageBulk } from '../pages'
 
-const DOMAIN_REGEX = /^([0-9a-z]+[.-])*[0-9a-z]+\.[a-z]{2,}$/
+// initial state of the dialog, nothing is changed by default
+const defaults = () => {
+  const values = { status: 1, cache: CACHE_MINUTES, theme: '', type: '', tag: '', lang: '', domain: '' }
+  return { enabled: Object.fromEntries(Object.keys(values).map((key) => [key, false])), values }
+}
 
 export default {
   components: {
-    CmsDialog
+    CmsDialog,
+    VSelect,
+    VTextField
   },
 
+  mixins: [pageBulk],
+
   props: {
-    modelValue: { type: Boolean, required: true },
     count: { type: Number, default: 0 },
     descendants: { type: Number, default: 0 }
   },
 
-  emits: ['apply', 'update:modelValue'],
+  // opened by ask(), "close" passes the changed properties or false if dismissed
+  emits: ['close'],
 
   data() {
-    return {
-      valid: true,
-      enabled: {
-        status: false,
-        cache: false,
-        theme: false,
-        type: false,
-        tag: false,
-        lang: false,
-        domain: false
-      },
-      values: { status: 1, cache: 5, theme: '', type: '', tag: '', lang: '', domain: '' },
-      cacheItems: [],
-      statusItems: []
-    }
+    return defaults()
   },
 
   setup() {
-    const schemas = useSchemaStore()
-    const app = useAppStore()
-
-    return { app, schemas, locales }
+    return {
+      app: useAppStore(),
+      messages: useMessageStore(),
+      schemas: useSchemaStore(),
+      localeItems,
+      cacheItems: cacheItems(),
+      statusItems: statusItems()
+    }
   },
 
   created() {
     // the page list view never loads theme schemas (only the detail view does),
     // so the theme/type dropdowns would be empty without this
-    this.schemas.load()
-
-    this.cacheItems = [
-      { key: 0, val: this.$gettext('No cache') },
-      { key: 1, val: this.$ngettext('%{num} minute', '%{num} minutes', 1, { num: 1 }) },
-      { key: 5, val: this.$ngettext('%{num} minute', '%{num} minutes', 5, { num: 5 }) },
-      { key: 15, val: this.$ngettext('%{num} minute', '%{num} minutes', 15, { num: 15 }) },
-      { key: 30, val: this.$ngettext('%{num} minute', '%{num} minutes', 30, { num: 30 }) },
-      { key: 60, val: this.$ngettext('%{num} hour', '%{num} hours', 1, { num: 1 }) },
-      { key: 180, val: this.$ngettext('%{num} hour', '%{num} hours', 3, { num: 3 }) },
-      { key: 360, val: this.$ngettext('%{num} hour', '%{num} hours', 6, { num: 6 }) },
-      { key: 720, val: this.$ngettext('%{num} hour', '%{num} hours', 12, { num: 12 }) },
-      { key: 1440, val: this.$ngettext('%{num} hour', '%{num} hours', 24, { num: 24 }) }
-    ]
-    this.statusItems = [
-      { key: 0, val: this.$gettext('Disabled') },
-      { key: 1, val: this.$gettext('Enabled') },
-      { key: 2, val: this.$gettext('Hidden in navigation') }
-    ]
+    this.schemas.load().catch((error) => this.messages.error(this.$gettext('Error fetching content elements'), error))
   },
 
   computed: {
+    bulkCount() { return this.count },
+
     domainRules() {
-      return [(v) => !v || DOMAIN_REGEX.test(v) || this.$gettext('Domain name is invalid')]
+      return [domain(this.$gettext)]
+    },
+
+    // the property fields, a label is the field name followed by its description
+    fields() {
+      const select = (key, aria, name, desc, items, attrs = {}) =>
+        ({ key, is: 'VSelect', aria, label: this.$gettext('%{label} ‒ %{hint}', { label: name, hint: desc }), attrs: { items, ...attrs } })
+      const text = (key, aria, name, desc, max, attrs = {}) =>
+        ({ key, is: 'VTextField', aria, label: this.$gettext('%{label} ‒ %{hint}', { label: name, hint: desc }), attrs: { maxlength: max, counter: max, ...attrs } })
+      const keyval = { itemTitle: 'val', itemValue: 'key' }
+
+      return [
+        select('status', this.$gettext('Change status'), this.$gettext('Status'),
+          this.$gettext('Disabled pages are offline, hidden pages are online but not shown in the navigation'), this.statusItems, keyval),
+        select('cache', this.$gettext('Change cache time'), this.$gettext('Cache time'),
+          this.$gettext('How long the generated page is cached before it is created again'), this.cacheItems, keyval),
+        select('lang', this.$gettext('Change source language'), this.$gettext('Source language'),
+          this.$gettext('Language of the source page content'), this.localeItems()),
+        select('theme', this.$gettext('Change theme'), this.$gettext('Theme'),
+          this.$gettext('Design used to display the page'), this.themeItems),
+        select('type', this.$gettext('Change page type'), this.$gettext('Page type'),
+          this.$gettext('Template of the theme which defines the page layout'), this.typeItems),
+        text('tag', this.$gettext('Change tag'), this.$gettext('Page tag'),
+          this.$gettext('Internal identifier to find the page in templates, e.g. blog'), 30),
+        this.app.multidomain && text('domain', this.$gettext('Change domain'), this.$gettext('Domain'),
+          this.$gettext('Domain the page is available at, e.g. example.com'), MAX_FIELD_LENGTH, { rules: this.domainRules, hideDetails: false })
+      ].filter(Boolean)
     },
 
     hasInput() {
-      return Object.values(this.enabled).some((val) => val)
+      return Object.keys(this.input).length > 0
     },
 
     input() {
@@ -90,12 +102,14 @@ export default {
       return input
     },
 
-    limited() {
-      return this.count > PAGE_BULK_LIMIT
+    // only the enabled fields are applied, so invalid values in unticked fields don't matter
+    valid() {
+      return !this.enabled.domain || this.domainRules.every((rule) => rule(this.values.domain) === true)
     },
 
-    recurseLimited() {
-      return this.count + this.descendants > PAGE_BULK_LIMIT
+    // schemas without page types only add elements and aren't selectable as themes
+    themeItems() {
+      return Object.keys(this.schemas.themes).filter((name) => this.schemas.themes[name].types)
     },
 
     typeItems() {
@@ -104,28 +118,6 @@ export default {
   },
 
   methods: {
-    apply(descendants) {
-      if (!this.hasInput || !this.valid) {
-        return
-      }
-
-      this.$emit('apply', { input: this.input, descendants: descendants })
-      this.$emit('update:modelValue', false)
-    },
-
-    reset() {
-      this.enabled = {
-        status: false,
-        cache: false,
-        theme: false,
-        type: false,
-        tag: false,
-        lang: false,
-        domain: false
-      }
-      this.values = { status: 1, cache: 5, theme: '', type: '', tag: '', lang: '', domain: '' }
-    },
-
     set(key, value) {
       this.values[key] = value
       this.enabled[key] = true
@@ -133,12 +125,6 @@ export default {
   },
 
   watch: {
-    modelValue(open) {
-      if (open) {
-        this.reset()
-      }
-    },
-
     'values.theme'() {
       if (!this.typeItems.includes(this.values.type)) {
         this.values.type = ''
@@ -151,9 +137,7 @@ export default {
 
 <template>
   <CmsDialog
-    :model-value="modelValue"
     :title="$gettext('Edit properties')"
-    @update:model-value="$emit('update:modelValue', $event)"
     max-width="600"
   >
     <p class="hint">
@@ -167,101 +151,24 @@ export default {
       }}
     </p>
 
-    <v-form v-model="valid">
-      <div class="prop" :class="{ on: enabled.status }">
-        <v-checkbox-btn v-model="enabled.status" :aria-label="$gettext('Change status')" />
-        <v-select
-          :items="statusItems"
-          :modelValue="values.status"
-          @update:modelValue="set('status', $event)"
-          :label="$gettext('Status') + ' ‒ ' + $gettext('Disabled pages are offline, hidden pages are online but not shown in the navigation')"
-          variant="underlined"
-          item-title="val"
-          item-value="key"
-          hide-details="auto"
-        />
-      </div>
-
-      <div class="prop" :class="{ on: enabled.cache }">
-        <v-checkbox-btn v-model="enabled.cache" :aria-label="$gettext('Change cache time')" />
-        <v-select
-          :items="cacheItems"
-          :modelValue="values.cache"
-          @update:modelValue="set('cache', $event)"
-          :label="$gettext('Cache time') + ' ‒ ' + $gettext('How long the generated page is cached before it is created again')"
-          variant="underlined"
-          item-title="val"
-          item-value="key"
-          hide-details="auto"
-        />
-      </div>
-
-      <div class="prop" :class="{ on: enabled.lang }">
-        <v-checkbox-btn v-model="enabled.lang" :aria-label="$gettext('Change language')" />
-        <v-select
-          :items="locales()"
-          :modelValue="values.lang"
-          @update:modelValue="set('lang', $event)"
-          :label="$gettext('Language') + ' ‒ ' + $gettext('Language of the page content')"
+    <v-form>
+      <div v-for="field in fields" :key="field.key" class="prop" :class="{ on: enabled[field.key] }">
+        <v-checkbox-btn v-model="enabled[field.key]" :aria-label="field.aria" />
+        <component
+          :is="field.is"
+          :modelValue="values[field.key]"
+          @update:modelValue="set(field.key, $event)"
+          :label="field.label"
           variant="underlined"
           hide-details="auto"
-        />
-      </div>
-
-      <div class="prop" :class="{ on: enabled.theme }">
-        <v-checkbox-btn v-model="enabled.theme" :aria-label="$gettext('Change theme')" />
-        <v-select
-          :items="Object.keys(schemas.themes)"
-          :modelValue="values.theme"
-          @update:modelValue="set('theme', $event)"
-          :label="$gettext('Theme') + ' ‒ ' + $gettext('Design used to display the page')"
-          variant="underlined"
-          hide-details="auto"
-        />
-      </div>
-
-      <div class="prop" :class="{ on: enabled.type }">
-        <v-checkbox-btn v-model="enabled.type" :aria-label="$gettext('Change page type')" />
-        <v-select
-          :items="typeItems"
-          :modelValue="values.type"
-          @update:modelValue="set('type', $event)"
-          :label="$gettext('Page type') + ' ‒ ' + $gettext('Template of the theme which defines the page layout')"
-          variant="underlined"
-          hide-details="auto"
-        />
-      </div>
-
-      <div class="prop" :class="{ on: enabled.tag }">
-        <v-checkbox-btn v-model="enabled.tag" :aria-label="$gettext('Change tag')" />
-        <v-text-field
-          :modelValue="values.tag"
-          @update:modelValue="set('tag', $event)"
-          :label="$gettext('Page tag') + ' ‒ ' + $gettext('Internal identifier to find the page in templates, e.g. blog')"
-          variant="underlined"
-          maxlength="30"
-          counter="30"
-          hide-details="auto"
-        />
-      </div>
-
-      <div v-if="app.multidomain" class="prop" :class="{ on: enabled.domain }">
-        <v-checkbox-btn v-model="enabled.domain" :aria-label="$gettext('Change domain')" />
-        <v-text-field
-          :rules="domainRules"
-          :modelValue="values.domain"
-          @update:modelValue="set('domain', $event)"
-          :label="$gettext('Domain') + ' ‒ ' + $gettext('Domain the page is available at, e.g. example.com')"
-          variant="underlined"
-          maxlength="255"
-          counter="255"
+          v-bind="field.attrs"
         />
       </div>
     </v-form>
 
     <template #actions>
       <v-btn
-        @click="apply(false)"
+        @click="$emit('close', { input, descendants: false })"
         :disabled="!hasInput || !valid || limited"
         data-confirm
         class="btn-apply"
@@ -271,17 +178,21 @@ export default {
       >
       <v-btn
         v-if="descendants > 0"
-        @click="apply(true)"
+        @click="$emit('close', { input, descendants: true })"
         :disabled="!hasInput || !valid || recurseLimited"
         class="btn-apply-recursive"
         variant="outlined"
-        >{{ $gettext('Apply recursively') }} ({{ count + descendants }})</v-btn
+        >{{
+          $ngettext('Apply recursively (%{num})', 'Apply recursively (%{num})', count + descendants, {
+            num: count + descendants
+          })
+        }}</v-btn
       >
     </template>
 
     <template #footer>
       <p v-if="limited || recurseLimited" class="hint limit">
-        {{ $gettext('Page bulk changes are limited to 1,000 pages') }}
+        {{ bulkHint }}
       </p>
     </template>
   </CmsDialog>

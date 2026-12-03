@@ -7,91 +7,79 @@
 
 namespace Aimeos\Cms\Tools;
 
-use Aimeos\Cms\Filter;
-use Aimeos\Cms\Permission;
-use Aimeos\Cms\Models\Page;
-use Aimeos\Cms\Models\Version;
-use Aimeos\Cms\Tools\Concerns\Metadata;
+use Aimeos\Cms\Query\Filter;
+use Aimeos\Cms\Models\PageView;
 use Aimeos\Nestedset\NestedSet;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
-use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
-use Laravel\Mcp\Response;
-use Laravel\Mcp\Request;
+use Laravel\Scout\Builder;
 
 
 #[IsReadOnly]
 #[Name('search-pages')]
 #[Title('Search for pages by keywords')]
-#[Description('Lists and searches pages. Parameters: term (full-text search), lang, domain, type, tag, theme, path, status, cache, to, trashed (without/with/only), publish (PUBLISHED/DRAFT/SCHEDULED), editor. Use term parameter if possible. Returns up to 25 matches.')]
-class SearchPages extends Tool
+#[Description('Lists and searches pages. Parameters: term (full-text search), lang, domain, type, tag, theme, path, status, cache, to, trashed (without/with/only), publish (PUBLISHED/DRAFT/SCHEDULED), editor. Pages are returned in the language passed by lang, otherwise in their source language. Use term parameter if possible. Returns up to 25 matches.')]
+class SearchPages extends SearchTool
 {
-    use Metadata;
+    protected const MODEL = PageView::class;
+    protected const COLUMNS = ['cms_page_view.id', 'cms_page_view.variant_id', 'cms_page_view.tenant_id', 'cms_page_view.lang', 'cms_page_view.source', 'cms_page_view.parent_id', 'cms_page_view.path', 'cms_page_view.created_at', 'cms_page_view.updated_at', 'cms_page_view.deleted_at', 'cms_page_view.latest_id', NestedSet::LFT, NestedSet::RGT];
+    protected const KEY = 'pages';
+    protected const PERMISSIONS = ['page:view'];
+    protected const RULES = [
+        'term' => 'string|max:255',
+        'lang' => 'string|max:10',
+        'status' => 'integer|in:0,1,2',
+        'parent_id' => 'string|max:36',
+        'type' => SavePage::RULES['type'],
+    ] + parent::FILTERS + [
+        'domain' => SavePage::RULES['domain'],
+        'tag' => SavePage::RULES['tag'],
+        'theme' => SavePage::RULES['theme'],
+        'path' => SavePage::RULES['path'],
+        'cache' => 'integer|min:0|max:525600',
+        'to' => SavePage::RULES['to'],
+    ];
 
 
     /**
-     * Handle the tool request.
+     * Creates the page list search including all page filters.
+     *
+     * @param array<string, mixed> $filter Validated filter values incl. "term"
+     * @return Builder<Model> Filtered search builder
      */
-    public function handle( Request $request ): \Laravel\Mcp\ResponseFactory
+    protected function search( array $filter ) : Builder
     {
-        if( !Permission::can( 'page:view', $request->user() ) ) {
-            throw new \Aimeos\Cms\Exception( 'Insufficient permissions' );
-        }
+        return Filter::pageList( $filter['term'] ?? '', $filter, $filter['lang'] ?? null );
+    }
 
-        $v = $request->validate([
-            'term' => 'string|max:255',
-            'lang' => 'string|max:5',
-            'status' => 'integer|in:0,1,2',
-            'parent_id' => 'string|max:36',
-            'type' => 'string|max:50',
-            'trashed' => 'string|in:without,with,only',
-            'publish' => 'string|in:PUBLISHED,DRAFT,SCHEDULED',
-            'editor' => 'string|max:255',
-            'domain' => 'string|max:255',
-            'tag' => 'string|max:50',
-            'theme' => 'string|max:50',
-            'path' => 'string|max:255',
-            'cache' => 'integer|min:0|max:525600',
-            'to' => 'string|max:2000',
-        ] );
 
-        $search = Page::search( mb_substr( trim( (string) ( $v['term'] ?? '' ) ), 0, 200 ) )
-            ->query( fn( $q ) => $q->select( 'cms_pages.id', 'cms_pages.tenant_id', 'cms_pages.parent_id', 'cms_pages.path', 'cms_pages.created_at', 'cms_pages.updated_at', 'cms_pages.deleted_at', 'cms_pages.latest_id', NestedSet::LFT, NestedSet::RGT )
-            ->with( ['latest' => fn( $q ) => $q->select( Version::SELECT_COLUMNS )] ) )
-            ->searchFields( 'draft' )
-            ->take( 25 );
+    /**
+     * Returns the search builder as is because search() already applies the page filters.
+     *
+     * @param Builder<Model> $search Scout search builder
+     * @param array<string, mixed> $filter Validated filter values
+     * @return Builder<Model> Filtered search builder
+     */
+    protected function filter( Builder $search, array $filter ) : Builder
+    {
+        return $search;
+    }
 
-        $result = [];
 
-        foreach( Filter::pages( $search, $v )->get() as $item )
-        {
-            /** @var Page $item */
-            $data = $item->latest->data ?? new \stdClass();
-            $result[] = $this->result( $item, [
-                'has_children' => $item->has,
-                'parent_id' => $item->parent_id,
-                'tag' => $data->tag ?? null,
-                'path' => $data->path ?? null,
-                'domain' => $data->domain ?? null,
-                'to' => $data->to ?? null,
-                'name' => $data->name ?? null,
-                'title' => $data->title ?? null,
-                'type' => $data->type ?? null,
-                'theme' => $data->theme ?? null,
-                'status' => $data->status ?? null,
-                'cache' => $data->cache ?? null,
-            ] ) + [
-                'url' => route( 'cms.page', ( config( 'cms.multidomain' ) ? [
-                    'domain' => ( $data->domain ?? null ) ?: request()->getHost(),
-                ] : [] ) + ['path' => $data->path ?? ''] ),
-            ];
-        }
-
-        return Response::structured( ['pages' => $result] );
+    /**
+     * Returns the data of the found page.
+     *
+     * @param Model $item Found page
+     * @return array<string, mixed> Page data
+     */
+    protected function present( Model $item ) : array
+    {
+        /** @var PageView $item */
+        return ['has_children' => $item->has] + Presenter::page( $item, false );
     }
 
 
@@ -104,7 +92,7 @@ class SearchPages extends Tool
     {
         return [
             'term' => $schema->string()
-                ->description('Search keyword, e.g., "blog", "product", or "FAQ". One word or page path only.'),
+                ->description('Search keyword, e.g., "blog", "product", or "FAQ". One word, or a path starting with "/" to list the pages whose path starts with it.'),
             'lang' => $schema->string()
                 ->description('ISO language code from the get-locales tool call, e.g., "en" or "en-US".'),
             'status' => $schema->integer()
@@ -113,12 +101,7 @@ class SearchPages extends Tool
                 ->description('Filter by parent page ID to list children of a specific page.'),
             'type' => $schema->string()
                 ->description('Filter by page type, e.g., "page", "blog", "docs".'),
-            'trashed' => $schema->string()
-                ->description('Include trashed items: "without" (default), "with" (include deleted), or "only" (only deleted).'),
-            'publish' => $schema->string()
-                ->description('Filter by publish status: "PUBLISHED", "DRAFT", or "SCHEDULED".'),
-            'editor' => $schema->string()
-                ->description('Filter by editor name.'),
+            ...$this->filters( $schema ),
             'domain' => $schema->string()
                 ->description('Filter by domain name.'),
             'tag' => $schema->string()
@@ -132,17 +115,5 @@ class SearchPages extends Tool
             'to' => $schema->string()
                 ->description('Filter by redirect URL.'),
         ];
-    }
-
-
-    /**
-     * Determine if the tool should be registered.
-     *
-     * @param Request $request The incoming request to check permissions for.
-     * @return bool TRUE if the tool should be registered, FALSE otherwise.
-     */
-    public function shouldRegister( Request $request ) : bool
-    {
-        return Permission::can( 'page:view', $request->user() );
     }
 }

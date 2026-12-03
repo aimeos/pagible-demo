@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "Просмотры и посещения"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "Просмотры"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "Посещения"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "Конверсии"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "Продолжительность посещений (минуты)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "Продолжительность"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "Google Поиск: показы и клики"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "Показы"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "Клики"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "Google Поиск: кликабельность"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "Процент"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "Просмотры страниц"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "Посещения страниц"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "Продолжительность посещения (минуты)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "Показы Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "Клики Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "Кликабельность в Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "Время приёма-передачи"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "Время до первого байта"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "Первая отрисовка контента"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "Отрисовка крупнейшего контента"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "Задержка до следующей отрисовки"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "Кумулятивный сдвиг макета"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "Ошибка при получении статистики"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "Метрики страницы"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "Дни"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "Еженедельная аналитика"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "Источники переходов"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "Страны"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "Скорость страницы"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "Google Поиск: запросы"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "Процент"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "Метрики"

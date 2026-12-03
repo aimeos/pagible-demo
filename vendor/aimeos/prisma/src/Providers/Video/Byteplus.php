@@ -5,6 +5,8 @@ namespace Aimeos\Prisma\Providers\Video;
 use Aimeos\Prisma\Concerns\CallsTools;
 use Aimeos\Prisma\Concerns\GeneratesVideo;
 use Aimeos\Prisma\Concerns\OpenaiApi;
+use Aimeos\Prisma\Contracts\Cancel;
+use Aimeos\Prisma\Contracts\Resume;
 use Aimeos\Prisma\Contracts\Video\Describe;
 use Aimeos\Prisma\Contracts\Video\Extend;
 use Aimeos\Prisma\Contracts\Video\Imagine;
@@ -18,7 +20,7 @@ use Aimeos\Prisma\Responses\FileResponse;
 use Aimeos\Prisma\Responses\TextResponse;
 
 
-class Byteplus extends Base implements Describe, Extend, Imagine, Repaint
+class Byteplus extends Base implements Cancel, Describe, Extend, Imagine, Repaint, Resume
 {
     use CallsTools;
     use GeneratesVideo;
@@ -36,17 +38,31 @@ class Byteplus extends Base implements Describe, Extend, Imagine, Repaint
     }
 
 
+    /**
+     * Cancels a queued task or deletes a finished one; running tasks can't be canceled.
+     *
+     * @param string $jobId Task ID returned by jobId()
+     * @return void
+     */
+    public function cancel( string $jobId ) : void
+    {
+        $jobId = $this->jobId( $jobId );
+
+        $response = $this->client()->delete( 'api/v3/contents/generations/tasks/' . rawurlencode( $jobId ) );
+        $this->validate( $response );
+    }
+
+
     public function describe( Video $video, ?string $lang = null, array $options = [] ) : TextResponse
     {
         $input = [[
             'role' => 'user',
             'content' => [[
                 'type' => 'input_video',
-                'video_url' => $this->mediaUrl( $video ),
+                'video_url' => $video->uri(),
             ] + $this->allowed( $options, ['fps'] ), [
                 'type' => 'input_text',
-                'text' => 'Summarize the content of the file in a few words in plain text format in the language of ISO code "'
-                    . ( $lang ?? 'en' ) . '".',
+                'text' => $this->summary( $lang ),
             ]],
         ]];
 
@@ -73,17 +89,17 @@ class Byteplus extends Base implements Describe, Extend, Imagine, Repaint
         $response = $this->client()->post( 'api/v3/contents/generations/tasks', [
             'json' => $this->request( $prompt, $media, $options ),
         ] );
-        $this->validateVideoResponse( $response );
+        $this->validate( $response );
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
         $id = $data['id'] ?? null;
 
         if( !is_string( $id ) || $id === '' ) {
-            $this->videoFailed( is_string( $data['message'] ?? null ) ? $data['message'] : null );
+            $this->videoFailed( $this->errorMessage( $data ) );
         }
 
-        return FileResponse::fromAsync( $this->poll( $id ), 5 );
+        return $this->resume( $id );
     }
 
 
@@ -92,6 +108,14 @@ class Byteplus extends Base implements Describe, Extend, Imagine, Repaint
         [$media, $options] = $this->repaintArguments( $media, $options );
 
         return $this->imagine( $prompt, ['references' => $this->repaintReferences( $video, $media )], $options );
+    }
+
+
+    public function resume( string $jobId ) : FileResponse
+    {
+        $jobId = $this->jobId( $jobId );
+
+        return $this->asyncResponse( $this->poll( $jobId ), 5, jobId: $jobId );
     }
 
 
@@ -148,7 +172,7 @@ class Byteplus extends Base implements Describe, Extend, Imagine, Repaint
 
         return [
             'type' => $type,
-            $type => ['url' => $this->mediaUrl( $file )],
+            $type => ['url' => $file->uri()],
             'role' => $role,
         ];
     }
@@ -207,14 +231,15 @@ class Byteplus extends Base implements Describe, Extend, Imagine, Repaint
     {
         return function( FileResponse $result ) use ( $id ) : bool {
             $response = $this->client()->get( 'api/v3/contents/generations/tasks/' . rawurlencode( $id ) );
-            $this->validateVideoResponse( $response );
+            $this->validate( $response );
 
             /** @var array<string, mixed> $data */
             $data = $this->fromJson( $response );
+            $result->withMeta( $data );
             $status = $data['status'] ?? null;
 
             if( in_array( $status, ['failed', 'cancelled'], true ) ) {
-                $this->videoFailed( is_string( $data['error'] ?? null ) ? $data['error'] : $status );
+                $this->videoFailed( $this->errorMessage( $data ) ?: $status );
             }
 
             if( $status !== 'succeeded' ) {
@@ -229,7 +254,7 @@ class Byteplus extends Base implements Describe, Extend, Imagine, Repaint
                 $this->videoFailed();
             }
 
-            $result->add( Video::fromUrl( $url, 'video/mp4' ) )->withMeta( $data );
+            $result->addUrl( $url, Video::class, 'video/mp4' );
             return true;
         };
     }

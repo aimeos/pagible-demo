@@ -1,0 +1,2195 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: hr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Error transcribing file"
+msgstr "Pogreška pri transkripciji datoteke"
+
+msgid "Error translating texts"
+msgstr "Pogreška pri prevođenju tekstova"
+
+msgid "Prompt is required for generating text"
+msgstr "Za generiranje teksta potreban je upit"
+
+msgid "Error generating text"
+msgstr "Pogreška pri generiranju teksta"
+
+msgid "Error switching language"
+msgstr "Pogreška pri promjeni jezika"
+
+msgid "The chat assistant is not available."
+msgstr "Asistent za chat nije dostupan."
+
+msgid "A response is already being generated. Please wait for it to finish."
+msgstr "Odgovor se već generira. Pričekajte da završi."
+
+msgid "Too many requests. Please wait a moment and try again."
+msgstr "Previše zahtjeva. Pričekajte trenutak i pokušajte ponovno."
+
+msgid "Open commands"
+msgstr "Otvori naredbe"
+
+msgid "Confirm dialog"
+msgstr "Potvrdi dijalog"
+
+msgid "Save changes"
+msgstr "Spremi promjene"
+
+msgid "Open publish menu"
+msgstr "Otvori izbornik objave"
+
+msgid "New page, file or element"
+msgstr "Nova stranica, datoteka ili element"
+
+msgid "Search in list"
+msgstr "Pretraži popis"
+
+msgid "Previous tab"
+msgstr "Prethodna kartica"
+
+msgid "Next tab"
+msgstr "Sljedeća kartica"
+
+msgid "Show or hide side panel"
+msgstr "Prikaži ili sakrij bočnu ploču"
+
+msgid "Back to list view"
+msgstr "Natrag na prikaz popisa"
+
+msgid "Show keyboard shortcuts"
+msgstr "Prikaži tipkovničke prečace"
+
+msgid "Select focused page, file or element"
+msgstr "Odaberi označenu stranicu, datoteku ili element"
+
+msgid "Delete focused page, file or element"
+msgstr "Izbriši označenu stranicu, datoteku ili element"
+
+msgid "Copy page"
+msgstr "Kopiraj stranicu"
+
+msgid "Cut page"
+msgstr "Izreži stranicu"
+
+msgid "Paste page"
+msgstr "Zalijepi stranicu"
+
+msgid "Pages"
+msgstr "Stranice"
+
+msgid "Go to pages"
+msgstr "Idi na stranice"
+
+msgid "Media"
+msgstr "Mediji"
+
+msgid "Go to media"
+msgstr "Idi na medije"
+
+msgid "Shared elements"
+msgstr "Zajednički elementi"
+
+msgid "Go to shared elements"
+msgstr "Idi na zajedničke elemente"
+
+msgid "Users"
+msgstr "Korisnici"
+
+msgid "Go to users"
+msgstr "Idi na korisnike"
+
+msgid "All languages"
+msgstr "Svi jezici"
+
+msgid "Selected languages"
+msgstr "Odabrani jezici"
+
+msgid "No languages"
+msgstr "Nema jezika"
+
+msgid "Access roles updated"
+msgstr "Pristupne uloge ažurirane"
+
+msgid "Backend roles updated"
+msgstr "Uloge pozadinskog sustava ažurirane"
+
+msgid "Error updating access roles"
+msgstr "Pogreška pri ažuriranju pristupnih uloga"
+
+msgid "Error updating CMS permissions"
+msgstr "Pogreška pri ažuriranju CMS dozvola"
+
+msgid "User created"
+msgstr "Korisnik stvoren"
+
+msgid "Error creating user"
+msgstr "Pogreška pri stvaranju korisnika"
+
+msgid "Error fetching access roles"
+msgstr "Pogreška pri dohvaćanju pristupnih uloga"
+
+msgid "Error fetching user access roles"
+msgstr "Pogreška pri dohvaćanju korisničkih pristupnih uloga"
+
+msgid "Create user"
+msgstr "Stvori korisnika"
+
+msgid "Email address"
+msgstr "Adresa e-pošte"
+
+msgid "Search user by email"
+msgstr "Traži korisnika po e-pošti"
+
+msgid "Search"
+msgstr "Traži"
+
+msgid "Save"
+msgstr "Spremi"
+
+msgid "Account"
+msgstr "Račun"
+
+msgid "Assigned frontend roles"
+msgstr "Dodijeljene frontend uloge"
+
+msgid "Roles granting access to restricted pages"
+msgstr "Uloge koje daju pristup ograničenim stranicama"
+
+msgid "Assigned backend roles"
+msgstr "Dodijeljene backend uloge"
+
+msgid "Custom"
+msgstr "Prilagođeno"
+
+msgid "Available roles"
+msgstr "Dostupne uloge"
+
+msgid "Roles defining what the user can do in the admin panel"
+msgstr "Uloge koje određuju što korisnik može raditi u administraciji"
+
+msgid "Writable languages"
+msgstr "Jezici za uređivanje"
+
+msgid "Languages of the pages, elements and files the user can change"
+msgstr "Jezici stranica, elemenata i datoteka koje korisnik može mijenjati"
+
+msgid "No entries found"
+msgstr "Nema pronađenih unosa"
+
+msgid "Actions"
+msgstr "Radnje"
+
+msgid "Close"
+msgstr "Zatvori"
+
+msgid "What shall I do for you?"
+msgstr "Što mogu učiniti za Vas?"
+
+msgid "Press Enter to open the chat"
+msgstr "Pritisnite Enter za otvaranje chata"
+
+msgid "Hide help"
+msgstr "Sakrij pomoć"
+
+msgid "Show help"
+msgstr "Prikaži pomoć"
+
+msgid "Send"
+msgstr "Pošalji"
+
+msgid "Dictate"
+msgstr "Diktiraj"
+
+msgid "Help"
+msgstr "Pomoć"
+
+msgid "Used elements"
+msgstr "Korišteni elementi"
+
+msgid "Filters"
+msgstr "Filtri"
+
+msgid "Reset"
+msgstr "Poništi"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "MIME"
+msgstr "MIME"
+
+msgid "editor"
+msgstr "Urednik"
+
+msgid "created"
+msgstr "Stvoreno"
+
+msgid "updated"
+msgstr "Ažurirano"
+
+msgid "deleted"
+msgstr "Izbrisano"
+
+msgid "Meta data"
+msgstr "Metapodaci"
+
+msgid "Fields"
+msgstr "Polja"
+
+msgid "Meta tags"
+msgstr "Meta oznake"
+
+msgid "Configuration"
+msgstr "Konfiguracija"
+
+msgid "Content"
+msgstr "Sadržaj"
+
+msgid "Conflicts from %{editor}"
+msgstr "Sukobi s promjenama korisnika %{editor}"
+
+msgid "%{count} / %{total}"
+msgstr "%{count} / %{total}"
+
+msgid "Revert"
+msgstr "Poništi promjenu"
+
+msgid "Changes"
+msgstr "Promjene"
+
+msgid "Removed"
+msgstr "Uklonjeno"
+
+msgid "Added"
+msgstr "Dodano"
+
+msgid "Use theirs"
+msgstr "Preuzmi njihovu"
+
+msgid "Keep mine"
+msgstr "Zadrži moju"
+
+msgid "Merge both"
+msgstr "Spoji obje"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "Odgovor je prekinut i možda je nepotpun."
+
+msgid "Sorry, something went wrong."
+msgstr "Nažalost, nešto je pošlo po zlu."
+
+msgid "Done"
+msgstr "Gotovo"
+
+msgid "AI Assistant"
+msgstr "AI asistent"
+
+msgid "New chat"
+msgstr "Novi chat"
+
+msgid "Thinking ..."
+msgstr "Razmišljam ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Kopiraj"
+
+msgid "Send a message ..."
+msgstr "Pošaljite poruku ..."
+
+msgid "Chat message"
+msgstr "Poruka u razgovoru"
+
+msgid "Stop"
+msgstr "Zaustavi"
+
+msgid "Go to"
+msgstr "Idi na"
+
+msgid "New"
+msgstr "Novo"
+
+msgid "Commands"
+msgstr "Naredbe"
+
+msgid "Type a command or search pages, files and elements"
+msgstr "Upišite naredbu ili pretražite stranice, datoteke i elemente"
+
+msgid "Command or search term"
+msgstr "Naredba ili pojam za pretraživanje"
+
+msgid "then"
+msgstr "zatim"
+
+msgid "Search failed, please try again"
+msgstr "Pretraživanje nije uspjelo, pokušajte ponovno"
+
+msgid "No results"
+msgstr "Nema rezultata"
+
+msgid "Purge"
+msgstr "Trajno izbriši"
+
+msgid "The following entry will be permanently deleted and cannot be restored:"
+msgid_plural ""
+"The following %{num} entries will be permanently deleted and cannot be "
+"restored:"
+msgstr[0] "Sljedeći %{num} unos bit će trajno izbrisan i ne može se vratiti:"
+msgstr[1] "Sljedeća %{num} unosa bit će trajno izbrisana i ne mogu se vratiti:"
+msgstr[2] ""
+"Sljedećih %{num} unosa bit će trajno izbrisano i ne mogu se vratiti:"
+
+msgid "Cancel"
+msgstr "Odustani"
+
+msgid "Menu"
+msgstr "Izbornik"
+
+msgid "View history"
+msgstr "Prikaži povijest"
+
+msgid "View merge changes"
+msgstr "Prikaži promjene spajanja"
+
+msgid "Publish"
+msgstr "Objavi"
+
+msgid "Publish & Close"
+msgstr "Objavi i zatvori"
+
+msgid "Schedule"
+msgstr "Zakaži"
+
+msgid "Schedule & Close"
+msgstr "Zakaži i zatvori"
+
+msgid "Toggle side menu"
+msgstr "Prikaži/sakrij bočni izbornik"
+
+msgid "yes"
+msgstr "da"
+
+msgid "no"
+msgstr "ne"
+
+msgid "Error fetching references"
+msgstr "Pogreška pri dohvaćanju referenci"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Name"
+msgstr "Naziv"
+
+msgid "Restricted"
+msgstr "Ograničeno"
+
+msgid "Elements"
+msgstr "Elementi"
+
+msgid "Type"
+msgstr "Vrsta"
+
+msgid "Versions"
+msgstr "Verzije"
+
+msgid "Published"
+msgstr "Objavljeno"
+
+msgid "Edit properties"
+msgstr "Uredi svojstva"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "Primijeni odabrana svojstva na %{num} unos."
+msgstr[1] "Primijeni odabrana svojstva na %{num} unosa."
+msgstr[2] "Primijeni odabrana svojstva na %{num} unosa."
+
+msgid "Language"
+msgstr "Jezik"
+
+msgid "Language of the content"
+msgstr "Jezik sadržaja"
+
+msgid "Apply"
+msgstr "Primijeni"
+
+msgid "Name to find the shared element in the element list"
+msgstr "Naziv za pronalaženje zajedničkog elementa na popisu elemenata"
+
+msgid "Language of the element content, choose none if used in all languages"
+msgstr ""
+"Jezik sadržaja elementa, odaberite „nijedan” ako se koristi na svim jezicima"
+
+msgid "Error adding shared element"
+msgstr "Pogreška pri dodavanju zajedničkog elementa"
+
+msgid "Error trashing shared element"
+msgstr "Pogreška pri premještanju zajedničkog elementa u smeće"
+
+msgid "Error restoring shared element"
+msgstr "Pogreška pri vraćanju zajedničkog elementa"
+
+msgid "Error publishing shared element"
+msgstr "Pogreška pri objavi zajedničkog elementa"
+
+msgid "Error purging shared element"
+msgstr "Pogreška pri trajnom brisanju zajedničkog elementa"
+
+msgid "Error saving shared element"
+msgstr "Pogreška pri spremanju zajedničkog elementa"
+
+msgid "Error fetching shared elements"
+msgstr "Pogreška pri dohvaćanju zajedničkih elemenata"
+
+msgid "Toggle selection"
+msgstr "Uključi/isključi odabir"
+
+msgid "Add element"
+msgstr "Dodaj element"
+
+msgid "Reload elements"
+msgstr "Ponovno učitaj elemente"
+
+msgid "Translate"
+msgstr "Prevedi"
+
+msgid "Generate text"
+msgstr "Generiraj tekst"
+
+msgid "Updated by other editor"
+msgstr "Ažurirao drugi urednik"
+
+msgid "Overwritten"
+msgstr "Prepisano"
+
+msgid "Mobile"
+msgstr "Mobitel"
+
+msgid "Tablet"
+msgstr "Tablet"
+
+msgid "Computer"
+msgstr "Računalo"
+
+msgid "Full width"
+msgstr "Puna širina"
+
+msgid "Content Element"
+msgstr "Element sadržaja"
+
+msgid "Add element before"
+msgstr "Dodaj element ispred"
+
+msgid "Add element after"
+msgstr "Dodaj element iza"
+
+msgid "Remove element"
+msgstr "Ukloni element"
+
+msgid "Responsive preview"
+msgstr "Responzivni pregled"
+
+msgid "Change to"
+msgstr "Promijeni u"
+
+msgid "Edit"
+msgstr "Uredi"
+
+msgid "Remove"
+msgstr "Ukloni"
+
+msgid "Error adding file %{path}"
+msgstr "Pogreška pri dodavanju datoteke %{path}"
+
+msgid "Error creating file"
+msgstr "Pogreška pri stvaranju datoteke"
+
+msgid "Create image"
+msgstr "Stvori sliku"
+
+msgid "Describe the image content"
+msgstr "Opišite sadržaj slike"
+
+msgid "Describe the subject, style and colors of the image to generate"
+msgstr "Opišite motiv, stil i boje slike koju treba generirati"
+
+msgid "New image"
+msgstr "Nova slika"
+
+msgid "Current images"
+msgstr "Trenutne slike"
+
+msgid "Images used"
+msgstr "Korištene slike"
+
+msgid "Select images"
+msgstr "Odaberi slike"
+
+msgid "Error copying to clipboard"
+msgstr "Pogreška pri kopiranju u međuspremnik"
+
+msgid "Copied to clipboard"
+msgstr "Kopirano u međuspremnik"
+
+msgid "Error describing file"
+msgstr "Pogreška pri opisivanju datoteke"
+
+msgid "Error saving file"
+msgstr "Pogreška pri spremanju datoteke"
+
+msgid "Transcription is only available for audio and video files"
+msgstr "Transkripcija je dostupna samo za audio i video datoteke"
+
+msgid "Name to find the file in the media list"
+msgstr "Naziv za pronalaženje datoteke na popisu medija"
+
+msgid "Language of the file content, choose none if used in all languages"
+msgstr ""
+"Jezik sadržaja datoteke, odaberite „nijedan” ako se koristi na svim jezicima"
+
+msgid "Copy URL"
+msgstr "Kopiraj URL"
+
+msgid "Descriptions"
+msgstr "Opisi"
+
+msgid "Translate text"
+msgstr "Prevedi tekst"
+
+msgid "Generate description"
+msgstr "Generiraj opis"
+
+msgid "Description (%{lang})"
+msgstr "Opis (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Alternativni tekst za čitače zaslona i tražilice, koristi se i kao opis slike"
+
+msgid "Transcriptions"
+msgstr "Transkripcije"
+
+msgid "Transcribe file content"
+msgstr "Transkribiraj sadržaj datoteke"
+
+msgid "Transcription (%{lang})"
+msgstr "Transkripcija (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr ""
+"Izgovoreni tekst u formatu WebVTT, prikazuje se kao titlovi i transkript"
+
+msgid "Original ratio"
+msgstr "Izvorni omjer"
+
+msgid "No ratio"
+msgstr "Bez omjera"
+
+msgid "Square"
+msgstr "Kvadrat"
+
+msgid "Error downloading image"
+msgstr "Pogreška pri preuzimanju slike"
+
+msgid "Error editing image"
+msgstr "Pogreška pri uređivanju slike"
+
+msgid "Select area"
+msgstr "Odaberi područje"
+
+msgid "Crop selected area"
+msgstr "Izreži odabrano područje"
+
+msgid "Erase selected area"
+msgstr "Izbriši odabrano područje"
+
+msgid "Edit image"
+msgstr "Uredi sliku"
+
+msgid "Describe the changes"
+msgstr "Opišite promjene"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Opišite što treba promijeniti na slici, npr. neka nebo bude plavo"
+
+msgid "Remove background"
+msgstr "Ukloni pozadinu"
+
+msgid "Expand image"
+msgstr "Proširi sliku"
+
+msgid "Upscale image"
+msgstr "Povećaj razlučivost slike"
+
+msgid "Scale %{factor}"
+msgstr "Skaliraj %{factor}"
+
+msgid "Rotate counter-clockwise"
+msgstr "Zakreni suprotno od kazaljke sata"
+
+msgid "Rotate clockwise"
+msgstr "Zakreni u smjeru kazaljke sata"
+
+msgid "Flip horizontally"
+msgstr "Zrcali vodoravno"
+
+msgid "Flip vertically"
+msgstr "Zrcali okomito"
+
+msgid "Convert to monochrome"
+msgstr "Pretvori u crno-bijelo"
+
+msgid "Download"
+msgstr "Preuzmi"
+
+msgid "Undo"
+msgstr "Poništi radnju"
+
+msgid "Previous edit"
+msgstr "Prethodna izmjena"
+
+msgid "Original"
+msgstr "Izvornik"
+
+msgid "No video element found"
+msgstr "Nije pronađen video element"
+
+msgid "Video not loaded yet"
+msgstr "Videozapis još nije učitan"
+
+msgid "Error saving video cover"
+msgstr "Pogreška pri spremanju naslovne slike videa"
+
+msgid "Remove cover image"
+msgstr "Ukloni naslovnu sliku"
+
+msgid "Remove the cover image of this video?"
+msgstr "Ukloniti naslovnu sliku ovog videozapisa?"
+
+msgid "Error removing video cover"
+msgstr "Pogreška pri uklanjanju naslovne slike videa"
+
+msgid "No file selected"
+msgstr "Nije odabrana datoteka"
+
+msgid "Error uploading video cover"
+msgstr "Pogreška pri prijenosu naslovne slike videa"
+
+msgid "Use as cover image"
+msgstr "Koristi kao naslovnu sliku"
+
+msgid "Upload cover image"
+msgstr "Prenesi naslovnu sliku"
+
+msgid "Error trashing file"
+msgstr "Pogreška pri premještanju datoteke u smeće"
+
+msgid "Error restoring file"
+msgstr "Pogreška pri vraćanju datoteke"
+
+msgid "Error publishing file"
+msgstr "Pogreška pri objavi datoteke"
+
+msgid "Error purging file"
+msgstr "Pogreška pri trajnom brisanju datoteke"
+
+msgid "Error fetching files"
+msgstr "Pogreška pri dohvaćanju datoteka"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Opisi %{num} datoteke prevedeni"
+msgstr[1] "Opisi %{num} datoteke prevedeni"
+msgstr[2] "Opisi %{num} datoteka prevedeni"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr "Pogreška pri prevođenju opisa nakon %{done} od %{total} datoteka"
+
+msgid "Error translating descriptions"
+msgstr "Pogreška pri prevođenju opisa"
+
+msgid "No missing descriptions to translate"
+msgstr "Nema opisa koji nedostaju za prijevod"
+
+msgid "Translate descriptions"
+msgstr "Prevedi opise"
+
+msgid "Reload files"
+msgstr "Ponovno učitaj datoteke"
+
+msgid "Grid view"
+msgstr "Prikaz mreže"
+
+msgid "Protect access"
+msgstr "Zaštiti pristup"
+
+msgid "Only visitors allowed to view the page using the file can download it"
+msgstr ""
+"Datoteku mogu preuzeti samo posjetitelji koji smiju vidjeti stranicu na "
+"kojoj se ona koristi"
+
+msgid "Add files"
+msgstr "Dodaj datoteke"
+
+msgid "At least one URL is longer than 255 characters"
+msgstr "Barem jedan URL dulji je od 255 znakova"
+
+msgid "At least one file is not of type \"%{mime}*\""
+msgstr "Barem jedna datoteka nije vrste \"%{mime}*\""
+
+msgid "The file is not of type \"%{mime}*\""
+msgstr "Datoteka nije vrste \"%{mime}*\""
+
+msgid "Add files from URLs"
+msgstr "Dodaj datoteke s URL-ova"
+
+msgid "Add file"
+msgstr "Dodaj datoteku"
+
+msgid "Enter one URL per line"
+msgstr "Unesite jedan URL po retku"
+
+msgid "URLs"
+msgstr "URL-ovi"
+
+msgid "Files are downloaded from these URLs and added to the media list"
+msgstr "Datoteke se preuzimaju s ovih URL-ova i dodaju na popis medija"
+
+msgid "Enter URL"
+msgstr "Unesite URL"
+
+msgid "The file is downloaded from this URL and added to the media list"
+msgstr "Datoteka se preuzima s ovog URL-a i dodaje na popis medija"
+
+msgid "Size"
+msgstr "Veličina"
+
+msgid "Shared element"
+msgstr "Zajednički element"
+
+msgid "Content block"
+msgstr "Blok sadržaja"
+
+msgid "Group: %{group} · Position %{num}"
+msgstr "Grupa: %{group} · Položaj %{num}"
+
+msgid "Moved from position %{from} to %{to}"
+msgstr "Premješteno s položaja %{from} na %{to}"
+
+msgid "%{num} field changed"
+msgid_plural "%{num} fields changed"
+msgstr[0] "%{num} polje promijenjeno"
+msgstr[1] "%{num} polja promijenjena"
+msgstr[2] "%{num} polja promijenjeno"
+
+msgid "%{selected} of %{total} selected"
+msgstr "Odabrano %{selected} od %{total}"
+
+msgid "Unknown date"
+msgstr "Nepoznat datum"
+
+msgid "Block position"
+msgstr "Položaj bloka"
+
+msgid "Value"
+msgstr "Vrijednost"
+
+msgid "%{num} block added"
+msgid_plural "%{num} blocks added"
+msgstr[0] "%{num} blok dodan"
+msgstr[1] "%{num} bloka dodana"
+msgstr[2] "%{num} blokova dodano"
+
+msgid "%{num} block removed"
+msgid_plural "%{num} blocks removed"
+msgstr[0] "%{num} blok uklonjen"
+msgstr[1] "%{num} bloka uklonjena"
+msgstr[2] "%{num} blokova uklonjeno"
+
+msgid "%{num} block changed"
+msgid_plural "%{num} blocks changed"
+msgstr[0] "%{num} blok promijenjen"
+msgstr[1] "%{num} bloka promijenjena"
+msgstr[2] "%{num} blokova promijenjeno"
+
+msgid "%{num} block moved"
+msgid_plural "%{num} blocks moved"
+msgstr[0] "%{num} blok premješten"
+msgstr[1] "%{num} bloka premještena"
+msgstr[2] "%{num} blokova premješteno"
+
+msgid "%{num} file changed"
+msgid_plural "%{num} files changed"
+msgstr[0] "%{num} datoteka promijenjena"
+msgstr[1] "%{num} datoteke promijenjene"
+msgstr[2] "%{num} datoteka promijenjeno"
+
+msgid "No changes"
+msgstr "Nema promjena"
+
+msgid "History"
+msgstr "Povijest"
+
+msgid "Loading"
+msgstr "Učitavanje"
+
+msgid "Error fetching versions"
+msgstr "Pogreška pri dohvaćanju verzija"
+
+msgid "Retry"
+msgstr "Pokušaj ponovno"
+
+msgid "Current changes"
+msgstr "Trenutne promjene"
+
+msgid "Scheduled for %{date}"
+msgstr "Zakazano za %{date}"
+
+msgid "Select all"
+msgstr "Odaberi sve"
+
+msgid "Block added"
+msgstr "Blok dodan"
+
+msgid "Block removed"
+msgstr "Blok uklonjen"
+
+msgid "Keep current position"
+msgstr "Zadrži trenutni položaj"
+
+msgid "Keep current value"
+msgstr "Zadrži trenutnu vrijednost"
+
+msgid "Previous version: Latest saved version"
+msgstr "Prethodna verzija: zadnja spremljena verzija"
+
+msgid "Previous version: %{date}"
+msgstr "Prethodna verzija: %{date}"
+
+msgid "%{selected} of %{total} selected for reverting"
+msgstr "Za poništavanje odabrano %{selected} od %{total}"
+
+msgid "Revert selected changes"
+msgstr "Poništi odabrane promjene"
+
+msgid "Restore previous version"
+msgstr "Vrati prethodnu verziju"
+
+msgid "Previous value"
+msgstr "Prethodna vrijednost"
+
+msgid "New value"
+msgstr "Nova vrijednost"
+
+msgid "Enlarge %{name}"
+msgstr "Povećaj %{name}"
+
+msgid "Loading preview"
+msgstr "Učitavanje pregleda"
+
+msgid "Preview unavailable"
+msgstr "Pregled nije dostupan"
+
+msgid "Image preview"
+msgstr "Pregled slike"
+
+msgid "Close preview"
+msgstr "Zatvori pregled"
+
+msgid "Table preview"
+msgstr "Pregled tablice"
+
+msgid "%{num} row omitted"
+msgid_plural "%{num} rows omitted"
+msgstr[0] "%{num} redak izostavljen"
+msgstr[1] "%{num} retka izostavljena"
+msgstr[2] "%{num} redaka izostavljeno"
+
+msgid "Close navigation"
+msgstr "Zatvori navigaciju"
+
+msgid "Open navigation"
+msgstr "Otvori navigaciju"
+
+msgid "Delete"
+msgstr "Izbriši"
+
+msgid "Restore"
+msgstr "Vrati"
+
+msgid "Updated by another user"
+msgstr "Ažurirao drugi korisnik"
+
+msgid "Refresh"
+msgstr "Osvježi"
+
+msgid "Search for"
+msgstr "Traži"
+
+msgctxt "editor person"
+msgid "Editor"
+msgstr "Urednik"
+
+msgid "Latest"
+msgstr "Najnovije"
+
+msgid "Latest edit"
+msgstr "Zadnja izmjena"
+
+msgid "Oldest"
+msgstr "Najstarije"
+
+msgid "Oldest edit"
+msgstr "Najstarija izmjena"
+
+msgid "Position"
+msgstr "Položaj"
+
+msgid "Tree"
+msgstr "Stablo"
+
+msgid "Usage"
+msgstr "Upotreba"
+
+msgid "Sort by"
+msgstr "Poredaj po"
+
+msgid "No entries yet"
+msgstr "Još nema unosa"
+
+msgid "Panels"
+msgstr "Ploče"
+
+msgid "Keyboard shortcuts"
+msgstr "Tipkovnički prečaci"
+
+msgid "Error changing page access"
+msgstr "Pogreška pri promjeni pristupa stranici"
+
+msgid "Access changes take effect immediately after cache expiry"
+msgstr "Promjene pristupa stupaju na snagu odmah nakon isteka predmemorije"
+
+msgid "Visibility"
+msgstr "Vidljivost"
+
+msgid ""
+"Public pages are visible to everyone, others only to logged in users or "
+"users with the selected roles"
+msgstr ""
+"Javne stranice vidljive su svima, ostale samo prijavljenim korisnicima ili "
+"korisnicima s odabranim ulogama"
+
+msgid "Public"
+msgstr "Javno"
+
+msgid "Authenticated users"
+msgstr "Prijavljeni korisnici"
+
+msgid "Access"
+msgstr "Pristup"
+
+msgid "Only visitors with one of these roles can view the page"
+msgstr "Stranicu mogu vidjeti samo posjetitelji s jednom od ovih uloga"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Skupne promjene stranica ograničene su na %{count} stranica"
+
+msgid "Apply recursively"
+msgstr "Primijeni rekurzivno"
+
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Primijeni odabrana svojstva na %{num} stranicu."
+msgstr[1] "Primijeni odabrana svojstva na %{num} stranice."
+msgstr[2] "Primijeni odabrana svojstva na %{num} stranica."
+
+msgid "Change status"
+msgstr "Promijeni status"
+
+msgid "Status"
+msgstr "Status"
+
+msgid ""
+"Disabled pages are offline, hidden pages are online but not shown in the "
+"navigation"
+msgstr ""
+"Onemogućene stranice su izvan mreže, skrivene stranice su dostupne, ali se "
+"ne prikazuju u navigaciji"
+
+msgid "Change cache time"
+msgstr "Promijeni vrijeme predmemorije"
+
+msgid "Cache time"
+msgstr "Vrijeme predmemorije"
+
+msgid "How long the generated page is cached before it is created again"
+msgstr ""
+"Koliko dugo se generirana stranica čuva u predmemoriji prije ponovnog "
+"stvaranja"
+
+msgid "Change source language"
+msgstr "Promijeni izvorni jezik"
+
+msgid "Source language"
+msgstr "Izvorni jezik"
+
+msgid "Language of the source page content"
+msgstr "Jezik sadržaja izvornog web-mjesta"
+
+msgid "Change theme"
+msgstr "Promijeni temu"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Design used to display the page"
+msgstr "Dizajn kojim se prikazuje stranica"
+
+msgid "Change page type"
+msgstr "Promijeni vrstu stranice"
+
+msgid "Page type"
+msgstr "Vrsta stranice"
+
+msgid "Template of the theme which defines the page layout"
+msgstr "Predložak teme koji određuje raspored stranice"
+
+msgid "Change tag"
+msgstr "Promijeni oznaku"
+
+msgid "Page tag"
+msgstr "Oznaka stranice"
+
+msgid "Internal identifier to find the page in templates, e.g. blog"
+msgstr ""
+"Interni identifikator za pronalaženje stranice u predlošcima, npr. blog"
+
+msgid "Change domain"
+msgstr "Promijeni domenu"
+
+msgid "Domain"
+msgstr "Domena"
+
+msgid "Domain the page is available at, e.g. example.com"
+msgstr "Domena na kojoj je stranica dostupna, npr. example.com"
+
+msgctxt "page status"
+msgid "Enable"
+msgstr "Omogući"
+
+msgctxt "page status"
+msgid "Disable"
+msgstr "Onemogući"
+
+msgid "Clear cache"
+msgstr "Očisti predmemoriju"
+
+msgid "Ignore changes"
+msgstr "Zanemari promjene"
+
+msgid "Delete this language"
+msgstr "Izbriši ovaj jezik"
+
+msgid "Restore this language"
+msgstr "Vrati ovaj jezik"
+
+msgid "Purge language"
+msgstr "Trajno izbriši jezik"
+
+msgid "Content element not found"
+msgstr "Element sadržaja nije pronađen"
+
+msgid "Not available for this content element"
+msgstr "Nije dostupno za ovaj element sadržaja"
+
+msgid "Error splitting text"
+msgstr "Pogreška pri dijeljenju teksta"
+
+msgid "Describe the task you want to perform"
+msgstr "Opišite zadatak koji želite izvršiti"
+
+msgid "Refining ..."
+msgstr "Dorađujem ..."
+
+msgid "Refine content based on prompt"
+msgstr "Doradi sadržaj prema upitu"
+
+msgid "AI can add or improve content based on your input"
+msgstr "AI može dodati ili poboljšati sadržaj na temelju Vašeg unosa"
+
+msgid "It can take a long time depending on the task and content size"
+msgstr "To može potrajati, ovisno o zadatku i opsegu sadržaja"
+
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Izreži"
+
+msgid "Paste"
+msgstr "Zalijepi"
+
+msgid "Merge"
+msgstr "Spoji"
+
+msgid "Move element"
+msgstr "Premjesti element"
+
+msgid "Paste before"
+msgstr "Zalijepi ispred"
+
+msgid "Paste after"
+msgstr "Zalijepi iza"
+
+msgid "Insert before"
+msgstr "Umetni ispred"
+
+msgid "Insert after"
+msgstr "Umetni iza"
+
+msgid "Make shared"
+msgstr "Učini zajedničkim"
+
+msgid "Replace with local copy"
+msgstr "Zamijeni lokalnom kopijom"
+
+msgctxt "text element"
+msgid "Split"
+msgstr "Podijeli"
+
+msgid "Double-click to edit"
+msgstr "Dvaput kliknite za uređivanje"
+
+msgid "Preview mode"
+msgstr "Način pregleda"
+
+msgid "Not CMS content"
+msgstr "Nije CMS sadržaj"
+
+msgid "Detail"
+msgstr "Detalji"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "Config"
+msgstr "Konfiguracija"
+
+msgid "Path must not start with a slash (/)"
+msgstr "Putanja ne smije počinjati kosom crtom (/)"
+
+msgid "URL is not valid"
+msgstr "URL nije valjan"
+
+msgid "Field is required"
+msgstr "Polje je obavezno"
+
+msgid "The path is already in use by another page"
+msgstr "Putanju već koristi druga stranica"
+
+msgid "Language of the page content"
+msgstr "Jezik sadržaja stranice"
+
+msgid "Page title"
+msgstr "Naslov stranice"
+
+msgid "Shown in the browser tab and search results"
+msgstr "Prikazuje se na kartici preglednika i u rezultatima pretraživanja"
+
+msgid "Page name"
+msgstr "Naziv stranice"
+
+msgid "Short name shown in the navigation menus"
+msgstr "Kratki naziv koji se prikazuje u navigacijskim izbornicima"
+
+msgid "URL path"
+msgstr "URL putanja"
+
+msgid "Part of the page URL after the domain, e.g. about-us"
+msgstr "Dio URL-a stranice nakon domene, npr. about-us"
+
+msgid "Redirect URL"
+msgstr "URL preusmjeravanja"
+
+msgid "Visitors are forwarded to this URL instead of seeing the page"
+msgstr "Posjetitelji se preusmjeravaju na ovaj URL umjesto da vide stranicu"
+
+msgid "The element has already been added"
+msgstr "Element je već dodan"
+
+msgid "Remove content element"
+msgstr "Ukloni element sadržaja"
+
+msgid "Needs update"
+msgstr "Potrebno ažuriranje"
+
+msgid "Missing"
+msgstr "Nedostaje"
+
+msgid "AI draft"
+msgstr "AI nacrt"
+
+msgid "Up to date"
+msgstr "Ažurno"
+
+msgid "Error fetching translation states"
+msgstr "Pogreška pri dohvaćanju stanja prijevoda"
+
+msgid "Error adding root page"
+msgstr "Pogreška pri dodavanju korijenske stranice"
+
+msgid "Error translating page"
+msgstr "Pogreška pri prevođenju stranice"
+
+msgid "Error adding language"
+msgstr "Pogreška pri dodavanju jezika"
+
+msgid "Error fetching pages"
+msgstr "Pogreška pri dohvaćanju stranica"
+
+msgid "Error searching pages"
+msgstr "Pogreška pri pretraživanju stranica"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} minuta"
+msgstr[1] "%{num} minute"
+msgstr[2] "%{num} minuta"
+
+msgid "Translating into %{langs}"
+msgstr "Prevodi se na %{langs}"
+
+msgid "Add page"
+msgstr "Dodaj stranicu"
+
+msgid "Reload page tree"
+msgstr "Ponovno učitaj stablo stranica"
+
+msgid "Translating %{done} of %{total}"
+msgstr "Prevođenje %{done} od %{total}"
+
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Za navigaciju koristite tipke sa strelicama. Alt i tipke sa strelicama "
+"mijenjaju redoslijed."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Premješteno na položaj %{position} od %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Izvučeno na razinu %{level}, položaj %{position} od %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Uvučeno na razinu %{level}, položaj %{position} od %{total}"
+
+msgid "Toggle child nodes"
+msgstr "Proširi/sažmi podređene čvorove"
+
+msgid "Hidden in navigation"
+msgstr "Skriveno u navigaciji"
+
+msgid "Create"
+msgstr "Stvori"
+
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Primijeni postavke pristupa na %{num} stranicu."
+msgstr[1] "Primijeni postavke pristupa na %{num} stranice."
+msgstr[2] "Primijeni postavke pristupa na %{num} stranica."
+
+msgid "Password"
+msgstr "Lozinka"
+
+msgid "Hide password"
+msgstr "Sakrij lozinku"
+
+msgid "Show password"
+msgstr "Prikaži lozinku"
+
+msgid "You are not signed in yet"
+msgstr "Još niste prijavljeni"
+
+msgid "Session expired"
+msgstr "Sesija je istekla"
+
+msgid "Logout"
+msgstr "Odjava"
+
+msgid ""
+"Please sign in again in the new tab and return here to continue. Your "
+"unsaved changes are kept."
+msgstr ""
+"Ponovno se prijavite u novoj kartici i vratite se ovamo za nastavak. Vaše "
+"nespremljene promjene su sačuvane."
+
+msgid "Please sign in again to continue. Your unsaved changes are kept."
+msgstr ""
+"Ponovno se prijavite za nastavak. Vaše nespremljene promjene su sačuvane."
+
+msgid "Sign in"
+msgstr "Prijavi se"
+
+msgid "E-Mail"
+msgstr "E-pošta"
+
+msgid "Continue"
+msgstr "Nastavi"
+
+msgid "Login"
+msgstr "Prijava"
+
+msgid "Content elements"
+msgstr "Elementi sadržaja"
+
+msgid "New elements"
+msgstr "Novi elementi"
+
+msgid "Only elements in %{lang}"
+msgstr "Samo elementi na jeziku %{lang}"
+
+msgid "Uncategorized"
+msgstr "Nekategorizirano"
+
+msgid "Error fetching content elements"
+msgstr "Pogreška pri dohvaćanju elemenata sadržaja"
+
+msgid "General"
+msgstr "Općenito"
+
+msgid "Close dialog or menu"
+msgstr "Zatvori dijalog ili izbornik"
+
+msgid "Move between commands and results"
+msgstr "Kretanje između naredbi i rezultata"
+
+msgid "Run command or open result"
+msgstr "Izvrši naredbu ili otvori rezultat"
+
+msgid "Close command palette"
+msgstr "Zatvori paletu naredbi"
+
+msgid "Lists"
+msgstr "Popisi"
+
+msgid "Edit views"
+msgstr "Prikazi za uređivanje"
+
+msgid "Page content"
+msgstr "Sadržaj stranice"
+
+msgid "Move content element up or down"
+msgstr "Premjesti element sadržaja gore ili dolje"
+
+msgid "Page tree"
+msgstr "Stablo stranica"
+
+msgid "Move between pages"
+msgstr "Kretanje između stranica"
+
+msgid "Expand page"
+msgstr "Proširi stranicu"
+
+msgid "Add subpage to focused page"
+msgstr "Dodaj podstranicu označenoj stranici"
+
+msgid "Reorder or re-nest page"
+msgstr "Promijeni redoslijed ili razinu stranice"
+
+msgid "AI chat"
+msgstr "AI chat"
+
+msgid "Send message"
+msgstr "Pošalji poruku"
+
+msgid "New line"
+msgstr "Novi redak"
+
+msgid "Recall previous messages"
+msgstr "Prikaži prethodne poruke"
+
+msgid "Translate into"
+msgstr "Prevedi na"
+
+msgid "Languages"
+msgstr "Jezici"
+
+msgid ""
+"Nothing to translate, the pages are up to date or already being translated"
+msgstr "Nema ništa za prevođenje, stranice su ažurne ili se već prevode"
+
+msgid "%{num} page selected."
+msgid_plural "%{num} pages selected."
+msgstr[0] "Odabrana je %{num} stranica."
+msgstr[1] "Odabrane su %{num} stranice."
+msgstr[2] "Odabrano je %{num} stranica."
+
+msgid ""
+"Only missing and outdated translations are created. Pages in their source "
+"language and up to date translations are skipped. The translations run in "
+"the background and are saved as drafts for review."
+msgstr ""
+"Izrađuju se samo nedostajući i zastarjeli prijevodi. Stranice na izvornom "
+"jeziku i ažurni prijevodi se preskaču. Prijevodi se izvode u pozadini i "
+"spremaju kao skice za pregled."
+
+msgid "Unsaved changes"
+msgstr "Nespremljene promjene"
+
+msgid "You have unsaved changes that will be lost if you leave."
+msgstr ""
+"Imate nespremljene promjene koje će se izgubiti ako napustite stranicu."
+
+msgid "Discard"
+msgstr "Odbaci"
+
+msgid "Save & leave"
+msgstr "Spremi i napusti"
+
+msgid "Failed to load user"
+msgstr "Učitavanje korisnika nije uspjelo"
+
+msgid "Logout failed"
+msgstr "Odjava nije uspjela"
+
+msgid "Toggle light/dark mode"
+msgstr "Prebaci svijetli/tamni način"
+
+msgid "Switch language"
+msgstr "Promijeni jezik"
+
+msgid "User menu"
+msgstr "Korisnički izbornik"
+
+msgid "Elements changed during the refinement were kept unchanged"
+msgstr "Elementi promijenjeni tijekom poboljšanja zadržani su nepromijenjeni"
+
+msgid "Error refining content"
+msgstr "Pogreška pri doradi sadržaja"
+
+msgid "Element not found"
+msgstr "Element nije pronađen"
+
+msgid "Element is already shared"
+msgstr "Element je već zajednički"
+
+msgid "Unable to make element shared"
+msgstr "Element nije moguće učiniti zajedničkim"
+
+msgid "Element is not shared"
+msgstr "Element nije zajednički"
+
+msgid "Element published successfully"
+msgstr "Element je uspješno objavljen"
+
+msgid "Element scheduled for publishing at %{date}"
+msgstr "Element je zakazan za objavu %{date}"
+
+msgid "Error publishing element"
+msgstr "Pogreška pri objavi elementa"
+
+msgid "File published successfully"
+msgstr "Datoteka je uspješno objavljena"
+
+msgid "File scheduled for publishing at %{date}"
+msgstr "Datoteka je zakazana za objavu %{date}"
+
+msgid "Page published successfully"
+msgstr "Stranica je uspješno objavljena"
+
+msgid "Page scheduled for publishing at %{date}"
+msgstr "Stranica je zakazana za objavu %{date}"
+
+msgid "Error publishing page"
+msgstr "Pogreška pri objavi stranice"
+
+msgid "Not published, please review the changes and publish again"
+msgstr "Nije objavljeno, pregledajte promjene i ponovno objavite"
+
+msgid "No data available"
+msgstr "Nema dostupnih podataka"
+
+msgid "No version data available"
+msgstr "Nema dostupnih podataka o verziji"
+
+msgid "There are invalid fields, please resolve the errors first"
+msgstr "Neka polja nisu valjana, najprije ispravite pogreške"
+
+msgid "Error recording audio"
+msgstr "Pogreška pri snimanju zvuka"
+
+msgid "Value must be a hex color code"
+msgstr "Vrijednost mora biti heksadecimalni kôd boje"
+
+msgid "File is required"
+msgstr "Datoteka je obavezna"
+
+msgid "Add file from URL"
+msgstr "Dodaj datoteku s URL-a"
+
+msgid "Create file"
+msgstr "Stvori datoteku"
+
+msgid "Upload file"
+msgstr "Prenesi datoteku"
+
+msgid "Drop file here to upload"
+msgstr "Ispustite datoteku ovdje za prijenos"
+
+msgid "name"
+msgstr "naziv"
+
+msgid "description"
+msgstr "opis"
+
+msgid "Drop files here"
+msgstr "Ispustite datoteke ovdje"
+
+msgid "Map location"
+msgstr "Lokacija na karti"
+
+msgid "Click the map to set the location"
+msgstr "Kliknite na kartu za postavljanje lokacije"
+
+msgid "Clear location"
+msgstr "Ukloni lokaciju"
+
+msgid "Value has invalid format"
+msgstr "Vrijednost ima nevaljan format"
+
+msgid "Move column"
+msgstr "Premjesti stupac"
+
+msgid "Column actions"
+msgstr "Radnje stupca"
+
+msgid "Move row"
+msgstr "Premjesti redak"
+
+msgid "Row %{row}, column %{col}"
+msgstr "Redak %{row}, stupac %{col}"
+
+msgid "Row actions"
+msgstr "Radnje retka"
+
+msgid "None"
+msgstr "Ništa"
+
+msgid "Sponsored"
+msgstr "Sponzorirano"
+
+msgid "Nofollow"
+msgstr "Nofollow"
+
+msgid "Not a valid URL"
+msgstr "Nije valjan URL"
+
+msgid "Invalid URL schema configuration"
+msgstr "Nevaljana konfiguracija URL sheme"
+
+msgid "No pages found"
+msgstr "Nema pronađenih stranica"
+
+msgid "Link attribute"
+msgstr "Atribut poveznice"
+
+msgid "Unsupported file type"
+msgstr "Nepodržana vrsta datoteke"
+
+msgid "Connection failed, please try again"
+msgstr "Povezivanje nije uspjelo, pokušajte ponovno"
+
+msgid "Login failed"
+msgstr "Prijava nije uspjela"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Broj piksela dodanih na ovoj strani slike"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Gore"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Lijevo"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Desno"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Dolje"
+
+msgid "Error erasing image part"
+msgstr "Pogreška pri brisanju dijela slike"
+
+msgid "Error editing image part"
+msgstr "Pogreška pri uređivanju dijela slike"
+
+msgid "Error removing background"
+msgstr "Pogreška pri uklanjanju pozadine"
+
+msgid "Error uncropping image"
+msgstr "Pogreška pri proširivanju slike"
+
+msgid "Error upscaling image"
+msgstr "Pogreška pri povećanju razlučivosti slike"
+
+msgid "Moved to trash"
+msgid_plural "%{num} entries moved to trash"
+msgstr[0] "%{num} unos premješten u smeće"
+msgstr[1] "%{num} unosa premještena u smeće"
+msgstr[2] "%{num} unosa premješteno u smeće"
+
+msgid "publish"
+msgstr "Objava"
+
+msgid "All"
+msgstr "Sve"
+
+msgid "Scheduled"
+msgstr "Zakazano"
+
+msgid "Drafts"
+msgstr "Skice"
+
+msgid "trashed"
+msgstr "Smeće"
+
+msgid "Available only"
+msgstr "Samo dostupno"
+
+msgid "Only trashed"
+msgstr "Samo u smeću"
+
+msgid "Edited by me"
+msgstr "Uredio/la sam"
+
+msgid "languages"
+msgstr "Jezici"
+
+msgid "Merged with changes from %{editor}"
+msgstr "Spojeno s promjenama korisnika %{editor}"
+
+msgid "No cache"
+msgstr "Bez predmemorije"
+
+msgid "%{num} hour"
+msgid_plural "%{num} hours"
+msgstr[0] "%{num} sat"
+msgstr[1] "%{num} sata"
+msgstr[2] "%{num} sati"
+
+msgid "Disabled"
+msgstr "Onemogućeno"
+
+msgid "Enabled"
+msgstr "Omogućeno"
+
+msgid "Error saving page"
+msgstr "Pogreška pri spremanju stranice"
+
+msgid "Pages are deleted as whole pages in their source language only"
+msgstr "Stranice se brišu kao cijele stranice samo na svom izvornom jeziku"
+
+msgid "Error trashing page"
+msgstr "Pogreška pri premještanju stranice u smeće"
+
+msgid "Error restoring language"
+msgstr "Pogreška pri vraćanju jezika"
+
+msgid "Error restoring page"
+msgstr "Pogreška pri vraćanju stranice"
+
+msgid "All subpages of these pages will be purged as well."
+msgstr "Sve podstranice ovih stranica također će biti trajno izbrisane."
+
+msgid "Error purging page"
+msgstr "Pogreška pri trajnom brisanju stranice"
+
+msgid "Cache cleared"
+msgstr "Predmemorija očišćena"
+
+msgid "Cache cleared for %{num} page."
+msgid_plural "Cache cleared for %{num} pages."
+msgstr[0] "Predmemorija očišćena za %{num} stranicu."
+msgstr[1] "Predmemorija očišćena za %{num} stranice."
+msgstr[2] "Predmemorija očišćena za %{num} stranica."
+
+msgid "Error clearing cache"
+msgstr "Pogreška pri čišćenju predmemorije"
+
+msgid "%{num} page could not be updated"
+msgid_plural "%{num} pages could not be updated"
+msgstr[0] "%{num} stranicu nije bilo moguće ažurirati"
+msgstr[1] "%{num} stranice nije bilo moguće ažurirati"
+msgstr[2] "%{num} stranica nije bilo moguće ažurirati"
+
+msgid "Insert"
+msgstr "Umetni"
+
+msgid "Before"
+msgstr "Ispred"
+
+msgid "Into"
+msgstr "Unutar"
+
+msgid "After"
+msgstr "Iza"
+
+msgid "Error inserting page"
+msgstr "Pogreška pri umetanju stranice"
+
+msgid "Error fetching page"
+msgstr "Pogreška pri dohvaćanju stranice"
+
+msgid "Error copying page"
+msgstr "Pogreška pri kopiranju stranice"
+
+msgid "Error moving page"
+msgstr "Pogreška pri premještanju stranice"
+
+msgid "Page moved"
+msgstr "Stranica premještena"
+
+msgid "Error checking the session, please try again"
+msgstr "Pogreška pri provjeri sesije, pokušajte ponovno"
+
+msgid "You do not have permission to access %{path}"
+msgstr "Nemate dozvolu za pristup %{path}"
+
+msgid "Domain name is invalid"
+msgstr "Naziv domene nije valjan"
+
+msgid "Value is required"
+msgstr "Vrijednost je obavezna"
+
+msgid "At least %{num} entry is required"
+msgid_plural "At least %{num} entries are required"
+msgstr[0] "Potreban je najmanje %{num} unos"
+msgstr[1] "Potrebna su najmanje %{num} unosa"
+msgstr[2] "Potrebno je najmanje %{num} unosa"
+
+msgid "At most %{num} entry is allowed"
+msgid_plural "At most %{num} entries are allowed"
+msgstr[0] "Dopušten je najviše %{num} unos"
+msgstr[1] "Dopuštena su najviše %{num} unosa"
+msgstr[2] "Dopušteno je najviše %{num} unosa"
+
+msgid "At least %{num} character is required"
+msgid_plural "At least %{num} characters are required"
+msgstr[0] "Potreban je najmanje %{num} znak"
+msgstr[1] "Potrebna su najmanje %{num} znaka"
+msgstr[2] "Potrebno je najmanje %{num} znakova"
+
+msgid "At most %{num} character is allowed"
+msgid_plural "At most %{num} characters are allowed"
+msgstr[0] "Dopušten je najviše %{num} znak"
+msgstr[1] "Dopuštena su najviše %{num} znaka"
+msgstr[2] "Dopušteno je najviše %{num} znakova"
+
+msgid "At least %{num} row is required"
+msgid_plural "At least %{num} rows are required"
+msgstr[0] "Potreban je najmanje %{num} redak"
+msgstr[1] "Potrebna su najmanje %{num} retka"
+msgstr[2] "Potrebno je najmanje %{num} redaka"
+
+msgid "At most %{num} row is allowed"
+msgid_plural "At most %{num} rows are allowed"
+msgstr[0] "Dopušten je najviše %{num} redak"
+msgstr[1] "Dopuštena su najviše %{num} retka"
+msgstr[2] "Dopušteno je najviše %{num} redaka"
+
+msgid "Permission denied"
+msgstr "Pristup odbijen"
+
+msgid "Failed to load plugin"
+msgstr "Učitavanje dodatka nije uspjelo"
+
+msgid "Failed to save user settings"
+msgstr "Spremanje korisničkih postavki nije uspjelo"
+
+msgid "Error fetching translation progress"
+msgstr "Pogreška pri dohvaćanju napretka prijevoda"
+
+msgid "Translation is still running in the background"
+msgstr "Prijevod se još izvodi u pozadini"
+
+msgid "%{num} translation failed"
+msgid_plural "%{num} translations failed"
+msgstr[0] "%{num} prijevod nije uspio"
+msgstr[1] "%{num} prijevoda nisu uspjela"
+msgstr[2] "%{num} prijevoda nije uspjelo"
+
+msgid "Translation finished"
+msgstr "Prijevod je završen"
+
+msgctxt "cs"
+msgid "main"
+msgstr "Glavno"
+
+msgctxt "cs"
+msgid "header"
+msgstr "Zaglavlje"
+
+msgctxt "cs"
+msgid "footer"
+msgstr "Podnožje"
+
+msgctxt "cs"
+msgid "sidebar"
+msgstr "Bočna traka"
+
+msgctxt "cs"
+msgid "aside"
+msgstr "Bočni sadržaj"
+
+msgctxt "sg"
+msgid "basic"
+msgstr "Osnovno"
+
+msgctxt "sg"
+msgid "content"
+msgstr "Sadržaj"
+
+msgctxt "sg"
+msgid "media"
+msgstr "Mediji"
+
+msgctxt "sg"
+msgid "forms"
+msgstr "Obrasci"
+
+msgctxt "as"
+msgid "type"
+msgstr "Vrsta"
+
+msgctxt "as"
+msgid "state"
+msgstr "Stanje"
+
+msgctxt "st"
+msgid "valid"
+msgstr "Valjano"
+
+msgctxt "st"
+msgid "changed"
+msgstr "Promijenjeno"
+
+msgctxt "st"
+msgid "error"
+msgstr "Pogreška"
+
+msgctxt "st"
+msgid "reference"
+msgstr "Referenca"
+
+msgctxt "fn"
+msgid "files"
+msgstr "Datoteke"
+
+msgctxt "fn"
+msgid "language"
+msgstr "Jezik"
+
+msgctxt "fn"
+msgid "main"
+msgstr "Glavna slika"
+
+msgctxt "ai"
+msgid "Done"
+msgstr "Gotovo"
+
+msgctxt "ai"
+msgid "Already exists"
+msgstr "Već postoji"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr "Stranice na izvornom jeziku brišu se samo kao cijele stranice"
+
+msgid "Delete language"
+msgstr "Izbriši jezik"
+
+msgid "Move %{num} page in \"%{lang}\" to the trash?"
+msgid_plural "Move %{num} pages in \"%{lang}\" to the trash?"
+msgstr[0] "Premjestiti %{num} stranicu na jeziku \"%{lang}\" u smeće?"
+msgstr[1] "Premjestiti %{num} stranice na jeziku \"%{lang}\" u smeće?"
+msgstr[2] "Premjestiti %{num} stranica na jeziku \"%{lang}\" u smeće?"
+
+msgid "%{num} page in its source language is skipped."
+msgid_plural "%{num} pages in their source language are skipped."
+msgstr[0] "%{num} stranica na izvornom jeziku je preskočena."
+msgstr[1] "%{num} stranice na izvornom jeziku su preskočene."
+msgstr[2] "%{num} stranica na izvornom jeziku je preskočeno."
+
+msgid "Error trashing language"
+msgstr "Pogreška pri premještanju jezika u smeće"
+
+msgid "Error purging language"
+msgstr "Pogreška pri trajnom brisanju jezika"
+
+msgid "Error ignoring changes"
+msgstr "Pogreška pri zanemarivanju promjena"
+
+msgid "Error translating pages"
+msgstr "Pogreška pri prevođenju stranica"
+
+msgid "Translation saved as draft, review the changes"
+msgstr "Prijevod je spremljen kao nacrt, pregledajte promjene"
+
+msgid "Marked as up to date"
+msgstr "Označeno kao ažurno"
+
+msgid "Error marking as up to date"
+msgstr "Pogreška pri označavanju kao ažurno"
+
+msgid ""
+"Nothing to translate, the page is up to date or already being translated"
+msgstr "Nema ništa za prevođenje, stranica je ažurna ili se već prevodi"
+
+msgid "Error adding access value"
+msgstr "Pogreška pri dodavanju pristupne vrijednosti"
+
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Postojeća ograničenja ne mijenjaju se i i dalje će upućivati na trajno "
+"izbrisane pristupne vrijednosti."
+
+msgid "Error purging access values"
+msgstr "Pogreška pri trajnom brisanju pristupnih vrijednosti"
+
+msgid "Roles"
+msgstr "Uloge"
+
+msgid "Add access value"
+msgstr "Dodaj pristupnu vrijednost"
+
+msgid "Access value"
+msgstr "Pristupna vrijednost"
+
+msgid "Role name which can be assigned to pages and users"
+msgstr "Naziv uloge koja se može dodijeliti stranicama i korisnicima"
+
+msgid "Add"
+msgstr "Dodaj"
+
+msgid "Error fetching element"
+msgstr "Pogreška pri dohvaćanju elementa"
+
+msgid "Element saved successfully"
+msgstr "Element je uspješno spremljen"
+
+msgid "Error saving element"
+msgstr "Pogreška pri spremanju elementa"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "Used by"
+msgstr "Koristi se u"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"AI može pronaći zajedničke elemente i upravljati njima na temelju Vašeg unosa"
+
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr ""
+"Pritisnite Enter ili strelicu za otvaranje AI asistenta i doradu u chatu"
+
+msgid "Error fetching file"
+msgstr "Pogreška pri dohvaćanju datoteke"
+
+msgid "File saved successfully"
+msgstr "Datoteka je uspješno spremljena"
+
+msgid "File"
+msgstr "Datoteka"
+
+msgid "Replace file"
+msgstr "Zamijeni datoteku"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"AI može pronaći medijske datoteke i upravljati njima na temelju Vašeg unosa"
+
+msgid "Invalid e-mail address"
+msgstr "Nevaljana adresa e-pošte"
+
+msgid "Not a CMS editor"
+msgstr "Niste CMS urednik"
+
+msgid "Access denied"
+msgstr "Pristup odbijen"
+
+msgid "Error: %{msg}"
+msgstr "Greška: %{msg}"
+
+msgid ""
+"Score this page 1–10 per area (content quality, readability, SEO, UX, "
+"engagement) and suggest improvements"
+msgstr ""
+"Ocijeni ovu stranicu od 1 do 10 po području (kvaliteta sadržaja, čitljivost, "
+"SEO, UX, angažman) i predloži poboljšanja"
+
+msgid "Please wait until the language is switched"
+msgstr "Pričekajte dok se jezik ne promijeni"
+
+msgid "Page saved successfully"
+msgstr "Stranica je uspješno spremljena"
+
+msgid "Page"
+msgstr "Stranica"
+
+msgid "Source"
+msgstr "Izvor"
+
+msgid "Trashed"
+msgstr "U smeću"
+
+msgctxt "editing interface"
+msgid "Editor"
+msgstr "Uređivač"
+
+msgid "view"
+msgstr "Prikaz"
+
+msgid "List"
+msgstr "Popis"
+
+msgid "status"
+msgstr "Status"
+
+msgid "Hidden"
+msgstr "Skriveno"
+
+msgid "cache"
+msgstr "Predmemorija"
+
+msgid "translation"
+msgstr "Prijevod"
+
+msgid "Generate page based on prompt"
+msgstr "Generiraj stranicu prema upitu"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"AI može stvoriti stranicu i sadržaj na temelju Vašeg unosa i dodati ih u "
+"stablo stranica"
+
+#~ msgid "Views & Visits"
+#~ msgstr "Pregledi i posjeti"
+
+#~ msgid "Views"
+#~ msgstr "Pregledi"
+
+#~ msgid "Visits"
+#~ msgstr "Posjeti"
+
+#~ msgid "Conversions"
+#~ msgstr "Konverzije"
+
+#~ msgid "Visit Durations (minutes)"
+#~ msgstr "Trajanja posjeta (minute)"
+
+#~ msgid "Duration"
+#~ msgstr "Trajanje"
+
+#~ msgid "Google Search: Impressions & Clicks"
+#~ msgstr "Google pretraživanje: prikazi i klikovi"
+
+#~ msgid "Impressions"
+#~ msgstr "Prikazi"
+
+#~ msgid "Clicks"
+#~ msgstr "Klikovi"
+
+#~ msgid "Google Search: Click-through rate"
+#~ msgstr "Google pretraživanje: Stopa klikova"
+
+#~ msgid "Percentage"
+#~ msgstr "Postotak"
+
+#~ msgid "Page Views"
+#~ msgstr "Pregledi stranice"
+
+#~ msgid "Page Visits"
+#~ msgstr "Posjeti stranici"
+
+#~ msgid "Visit Duration (minutes)"
+#~ msgstr "Trajanje posjeta (minute)"
+
+#~ msgid "Google Impressions"
+#~ msgstr "Google prikazi"
+
+#~ msgid "Google Clicks"
+#~ msgstr "Google klikovi"
+
+#~ msgid "Google click-through rate"
+#~ msgstr "Stopa klikova na Googleu"
+
+#~ msgid "Round trip time"
+#~ msgstr "Vrijeme povratnog puta"
+
+#~ msgid "Time to first byte"
+#~ msgstr "Vrijeme do prvog bajta"
+
+#~ msgid "First contentful paint"
+#~ msgstr "Prvo iscrtavanje sadržaja"
+
+#~ msgid "Largest contentful paint"
+#~ msgstr "Najveće iscrtavanje sadržaja"
+
+#~ msgid "Interaction to next paint"
+#~ msgstr "Interakcija do sljedećeg iscrtavanja"
+
+#~ msgid "Cumulative layout shift"
+#~ msgstr "Kumulativni pomak rasporeda"
+
+#~ msgid "Error fetching metrics"
+#~ msgstr "Pogreška pri dohvaćanju statistike"
+
+#~ msgid "Page metrics"
+#~ msgstr "Metrike stranice"
+
+#~ msgid "Days"
+#~ msgstr "Dani"
+
+#~ msgid "Weekly Insights"
+#~ msgstr "Tjedni pregled"
+
+#~ msgid "Referrers"
+#~ msgstr "Izvori posjeta"
+
+#~ msgid "Countries"
+#~ msgstr "Zemlje"
+
+#~ msgid "Page Speed"
+#~ msgstr "Brzina stranice"
+
+#~ msgid "Google Search: Queries"
+#~ msgstr "Google pretraživanje: upiti"
+
+#~ msgid "Percent"
+#~ msgstr "Postotak"
+
+#~ msgctxt "search ranking"
+#~ msgid "Position"
+#~ msgstr "Pozicija"
+
+#~ msgid "Metrics"
+#~ msgstr "Metrike"

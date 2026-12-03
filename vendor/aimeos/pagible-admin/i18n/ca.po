@@ -1,0 +1,2185 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Error transcribing file"
+msgstr "Error en transcriure el fitxer"
+
+msgid "Error translating texts"
+msgstr "Error en traduir els textos"
+
+msgid "Prompt is required for generating text"
+msgstr "Cal una indicació per generar text"
+
+msgid "Error generating text"
+msgstr "Error en generar el text"
+
+msgid "Error switching language"
+msgstr "Error en canviar l'idioma"
+
+msgid "The chat assistant is not available."
+msgstr "L'assistent de xat no està disponible."
+
+msgid "A response is already being generated. Please wait for it to finish."
+msgstr "Ja s'està generant una resposta. Espereu que acabi."
+
+msgid "Too many requests. Please wait a moment and try again."
+msgstr "Massa sol·licituds. Espereu un moment i torneu-ho a provar."
+
+msgid "Open commands"
+msgstr "Obre les ordres"
+
+msgid "Confirm dialog"
+msgstr "Confirma el diàleg"
+
+msgid "Save changes"
+msgstr "Desa els canvis"
+
+msgid "Open publish menu"
+msgstr "Obre el menú de publicació"
+
+msgid "New page, file or element"
+msgstr "Pàgina, fitxer o element nou"
+
+msgid "Search in list"
+msgstr "Cerca a la llista"
+
+msgid "Previous tab"
+msgstr "Pestanya anterior"
+
+msgid "Next tab"
+msgstr "Pestanya següent"
+
+msgid "Show or hide side panel"
+msgstr "Mostra o amaga el panell lateral"
+
+msgid "Back to list view"
+msgstr "Torna a la vista de llista"
+
+msgid "Show keyboard shortcuts"
+msgstr "Mostra les dreceres de teclat"
+
+msgid "Select focused page, file or element"
+msgstr "Selecciona la pàgina, el fitxer o l'element enfocat"
+
+msgid "Delete focused page, file or element"
+msgstr "Suprimeix la pàgina, el fitxer o l'element enfocat"
+
+msgid "Copy page"
+msgstr "Copia la pàgina"
+
+msgid "Cut page"
+msgstr "Retalla la pàgina"
+
+msgid "Paste page"
+msgstr "Enganxa la pàgina"
+
+msgid "Pages"
+msgstr "Pàgines"
+
+msgid "Go to pages"
+msgstr "Ves a les pàgines"
+
+msgid "Media"
+msgstr "Multimèdia"
+
+msgid "Go to media"
+msgstr "Ves a multimèdia"
+
+msgid "Shared elements"
+msgstr "Elements compartits"
+
+msgid "Go to shared elements"
+msgstr "Ves als elements compartits"
+
+msgid "Users"
+msgstr "Usuaris"
+
+msgid "Go to users"
+msgstr "Ves als usuaris"
+
+msgid "All languages"
+msgstr "Tots els idiomes"
+
+msgid "Selected languages"
+msgstr "Idiomes seleccionats"
+
+msgid "No languages"
+msgstr "Cap idioma"
+
+msgid "Access roles updated"
+msgstr "Rols d'accés actualitzats"
+
+msgid "Backend roles updated"
+msgstr "Rols del backend actualitzats"
+
+msgid "Error updating access roles"
+msgstr "Error en actualitzar els rols d'accés"
+
+msgid "Error updating CMS permissions"
+msgstr "Error en actualitzar els permisos del CMS"
+
+msgid "User created"
+msgstr "Usuari creat"
+
+msgid "Error creating user"
+msgstr "Error en crear l'usuari"
+
+msgid "Error fetching access roles"
+msgstr "Error en obtenir els rols d'accés"
+
+msgid "Error fetching user access roles"
+msgstr "Error en obtenir els rols d'accés de l'usuari"
+
+msgid "Create user"
+msgstr "Crea un usuari"
+
+msgid "Email address"
+msgstr "Adreça electrònica"
+
+msgid "Search user by email"
+msgstr "Cerca l'usuari per correu electrònic"
+
+msgid "Search"
+msgstr "Cerca"
+
+msgid "Save"
+msgstr "Desa"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Assigned frontend roles"
+msgstr "Rols de frontend assignats"
+
+msgid "Roles granting access to restricted pages"
+msgstr "Rols que donen accés a pàgines restringides"
+
+msgid "Assigned backend roles"
+msgstr "Rols de backend assignats"
+
+msgid "Custom"
+msgstr "Personalitzat"
+
+msgid "Available roles"
+msgstr "Rols disponibles"
+
+msgid "Roles defining what the user can do in the admin panel"
+msgstr "Rols que defineixen què pot fer l'usuari al panell d'administració"
+
+msgid "Writable languages"
+msgstr "Idiomes editables"
+
+msgid "Languages of the pages, elements and files the user can change"
+msgstr "Idiomes de les pàgines, elements i fitxers que l'usuari pot canviar"
+
+msgid "No entries found"
+msgstr "No s'ha trobat cap entrada"
+
+msgid "Actions"
+msgstr "Accions"
+
+msgid "Close"
+msgstr "Tanca"
+
+msgid "What shall I do for you?"
+msgstr "En què us puc ajudar?"
+
+msgid "Press Enter to open the chat"
+msgstr "Premeu Retorn per obrir el xat"
+
+msgid "Hide help"
+msgstr "Amaga l'ajuda"
+
+msgid "Show help"
+msgstr "Mostra l'ajuda"
+
+msgid "Send"
+msgstr "Envia"
+
+msgid "Dictate"
+msgstr "Dicta"
+
+msgid "Help"
+msgstr "Ajuda"
+
+msgid "Used elements"
+msgstr "Elements utilitzats"
+
+msgid "Filters"
+msgstr "Filtres"
+
+msgid "Reset"
+msgstr "Restableix"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "MIME"
+msgstr "MIME"
+
+msgid "editor"
+msgstr "Editor"
+
+msgid "created"
+msgstr "Creat"
+
+msgid "updated"
+msgstr "Actualitzat"
+
+msgid "deleted"
+msgstr "Suprimit"
+
+msgid "Meta data"
+msgstr "Metadades"
+
+msgid "Fields"
+msgstr "Camps"
+
+msgid "Meta tags"
+msgstr "Metaetiquetes"
+
+msgid "Configuration"
+msgstr "Configuració"
+
+msgid "Content"
+msgstr "Contingut"
+
+msgid "Conflicts from %{editor}"
+msgstr "Conflictes de %{editor}"
+
+msgid "%{count} / %{total}"
+msgstr "%{count} / %{total}"
+
+msgid "Revert"
+msgstr "Reverteix"
+
+msgid "Changes"
+msgstr "Canvis"
+
+msgid "Removed"
+msgstr "Eliminat"
+
+msgid "Added"
+msgstr "Afegit"
+
+msgid "Use theirs"
+msgstr "Usa la seva versió"
+
+msgid "Keep mine"
+msgstr "Mantén la meva"
+
+msgid "Merge both"
+msgstr "Combina les dues"
+
+msgid "The response was interrupted and may be incomplete."
+msgstr "La resposta s'ha interromput i pot estar incompleta."
+
+msgid "Sorry, something went wrong."
+msgstr "Ho sentim, alguna cosa ha anat malament."
+
+msgid "Done"
+msgstr "Fet"
+
+msgid "AI Assistant"
+msgstr "Assistent d'IA"
+
+msgid "New chat"
+msgstr "Xat nou"
+
+msgid "Thinking ..."
+msgstr "Pensant ..."
+
+msgctxt "clipboard"
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Send a message ..."
+msgstr "Envieu un missatge ..."
+
+msgid "Chat message"
+msgstr "Missatge de xat"
+
+msgid "Stop"
+msgstr "Atura"
+
+msgid "Go to"
+msgstr "Ves a"
+
+msgid "New"
+msgstr "Nou"
+
+msgid "Commands"
+msgstr "Ordres"
+
+msgid "Type a command or search pages, files and elements"
+msgstr "Escriviu una ordre o cerqueu pàgines, fitxers i elements"
+
+msgid "Command or search term"
+msgstr "Ordre o terme de cerca"
+
+msgid "then"
+msgstr "després"
+
+msgid "Search failed, please try again"
+msgstr "La cerca ha fallat, torneu-ho a provar"
+
+msgid "No results"
+msgstr "Cap resultat"
+
+msgid "Purge"
+msgstr "Elimina definitivament"
+
+msgid "The following entry will be permanently deleted and cannot be restored:"
+msgid_plural ""
+"The following %{num} entries will be permanently deleted and cannot be "
+"restored:"
+msgstr[0] ""
+"L'entrada següent se suprimirà definitivament i no es podrà restaurar:"
+msgstr[1] ""
+"Les %{num} entrades següents se suprimiran definitivament i no es podran "
+"restaurar:"
+
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgid "Menu"
+msgstr "Menú"
+
+msgid "View history"
+msgstr "Mostra l'historial"
+
+msgid "View merge changes"
+msgstr "Mostra els canvis de la combinació"
+
+msgid "Publish"
+msgstr "Publica"
+
+msgid "Publish & Close"
+msgstr "Publica i tanca"
+
+msgid "Schedule"
+msgstr "Programació"
+
+msgid "Schedule & Close"
+msgstr "Programa i tanca"
+
+msgid "Toggle side menu"
+msgstr "Mostra o amaga el menú lateral"
+
+msgid "yes"
+msgstr "Sí"
+
+msgid "no"
+msgstr "No"
+
+msgid "Error fetching references"
+msgstr "Error en obtenir les referències"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Restricted"
+msgstr "Restringit"
+
+msgid "Elements"
+msgstr "Elements"
+
+msgid "Type"
+msgstr "Tipus"
+
+msgid "Versions"
+msgstr "Versions"
+
+msgid "Published"
+msgstr "Publicat"
+
+msgid "Edit properties"
+msgstr "Edita les propietats"
+
+msgid "Apply the selected properties to %{num} entry."
+msgid_plural "Apply the selected properties to %{num} entries."
+msgstr[0] "Aplica les propietats seleccionades a %{num} entrada."
+msgstr[1] "Aplica les propietats seleccionades a %{num} entrades."
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Language of the content"
+msgstr "Idioma del contingut"
+
+msgid "Apply"
+msgstr "Aplica"
+
+msgid "Name to find the shared element in the element list"
+msgstr "Nom per trobar l'element compartit a la llista d'elements"
+
+msgid "Language of the element content, choose none if used in all languages"
+msgstr ""
+"Idioma del contingut de l'element; trieu «Cap» si s'utilitza en tots els "
+"idiomes"
+
+msgid "Error adding shared element"
+msgstr "Error en afegir l'element compartit"
+
+msgid "Error trashing shared element"
+msgstr "Error en moure l'element compartit a la paperera"
+
+msgid "Error restoring shared element"
+msgstr "Error en restaurar l'element compartit"
+
+msgid "Error publishing shared element"
+msgstr "Error en publicar l'element compartit"
+
+msgid "Error purging shared element"
+msgstr "Error en eliminar definitivament l'element compartit"
+
+msgid "Error saving shared element"
+msgstr "Error en desar l'element compartit"
+
+msgid "Error fetching shared elements"
+msgstr "Error en obtenir els elements compartits"
+
+msgid "Toggle selection"
+msgstr "Commuta la selecció"
+
+msgid "Add element"
+msgstr "Afegeix un element"
+
+msgid "Reload elements"
+msgstr "Torna a carregar els elements"
+
+msgid "Translate"
+msgstr "Tradueix"
+
+msgid "Generate text"
+msgstr "Genera text"
+
+msgid "Updated by other editor"
+msgstr "Actualitzat per un altre editor"
+
+msgid "Overwritten"
+msgstr "Sobreescrit"
+
+msgid "Mobile"
+msgstr "Mòbil"
+
+msgid "Tablet"
+msgstr "Tauleta"
+
+msgid "Computer"
+msgstr "Ordinador"
+
+msgid "Full width"
+msgstr "Amplada completa"
+
+msgid "Content Element"
+msgstr "Element de contingut"
+
+msgid "Add element before"
+msgstr "Afegeix un element abans"
+
+msgid "Add element after"
+msgstr "Afegeix un element després"
+
+msgid "Remove element"
+msgstr "Elimina l'element"
+
+msgid "Responsive preview"
+msgstr "Previsualització adaptable"
+
+msgid "Change to"
+msgstr "Canvia a"
+
+msgid "Edit"
+msgstr "Edita"
+
+msgid "Remove"
+msgstr "Elimina"
+
+msgid "Error adding file %{path}"
+msgstr "Error en afegir el fitxer %{path}"
+
+msgid "Error creating file"
+msgstr "Error en crear el fitxer"
+
+msgid "Create image"
+msgstr "Crea una imatge"
+
+msgid "Describe the image content"
+msgstr "Descriviu el contingut de la imatge"
+
+msgid "Describe the subject, style and colors of the image to generate"
+msgstr "Descriviu el tema, l'estil i els colors de la imatge que cal generar"
+
+msgid "New image"
+msgstr "Imatge nova"
+
+msgid "Current images"
+msgstr "Imatges actuals"
+
+msgid "Images used"
+msgstr "Imatges utilitzades"
+
+msgid "Select images"
+msgstr "Selecciona imatges"
+
+msgid "Error copying to clipboard"
+msgstr "Error en copiar al porta-retalls"
+
+msgid "Copied to clipboard"
+msgstr "Copiat al porta-retalls"
+
+msgid "Error describing file"
+msgstr "Error en descriure el fitxer"
+
+msgid "Error saving file"
+msgstr "Error en desar el fitxer"
+
+msgid "Transcription is only available for audio and video files"
+msgstr "La transcripció només està disponible per a fitxers d'àudio i vídeo"
+
+msgid "Name to find the file in the media list"
+msgstr "Nom per trobar el fitxer a la llista de multimèdia"
+
+msgid "Language of the file content, choose none if used in all languages"
+msgstr ""
+"Idioma del contingut del fitxer; trieu «Cap» si s'utilitza en tots els "
+"idiomes"
+
+msgid "Copy URL"
+msgstr "Copia l'URL"
+
+msgid "Descriptions"
+msgstr "Descripcions"
+
+msgid "Translate text"
+msgstr "Tradueix el text"
+
+msgid "Generate description"
+msgstr "Genera una descripció"
+
+msgid "Description (%{lang})"
+msgstr "Descripció (%{lang})"
+
+msgid ""
+"Alternative text for screen readers and search engines, also used as caption"
+msgstr ""
+"Text alternatiu per a lectors de pantalla i cercadors, també utilitzat com a "
+"peu d'imatge"
+
+msgid "Transcriptions"
+msgstr "Transcripcions"
+
+msgid "Transcribe file content"
+msgstr "Transcriu el contingut del fitxer"
+
+msgid "Transcription (%{lang})"
+msgstr "Transcripció (%{lang})"
+
+msgid "Spoken text in WebVTT format, shown as subtitles and transcript"
+msgstr "Text parlat en format WebVTT, mostrat com a subtítols i transcripció"
+
+msgid "Original ratio"
+msgstr "Proporció original"
+
+msgid "No ratio"
+msgstr "Sense proporció"
+
+msgid "Square"
+msgstr "Quadrat"
+
+msgid "Error downloading image"
+msgstr "Error en baixar la imatge"
+
+msgid "Error editing image"
+msgstr "Error en editar la imatge"
+
+msgid "Select area"
+msgstr "Selecciona una àrea"
+
+msgid "Crop selected area"
+msgstr "Retalla l'àrea seleccionada"
+
+msgid "Erase selected area"
+msgstr "Esborra l'àrea seleccionada"
+
+msgid "Edit image"
+msgstr "Edita la imatge"
+
+msgid "Describe the changes"
+msgstr "Descriviu els canvis"
+
+msgid "Describe what should be changed in the image, e.g. make the sky blue"
+msgstr "Descriviu què s'ha de canviar a la imatge, p. ex. fes el cel blau"
+
+msgid "Remove background"
+msgstr "Elimina el fons"
+
+msgid "Expand image"
+msgstr "Amplia la imatge"
+
+msgid "Upscale image"
+msgstr "Augmenta la resolució de la imatge"
+
+msgid "Scale %{factor}"
+msgstr "Escala %{factor}"
+
+msgid "Rotate counter-clockwise"
+msgstr "Gira en sentit antihorari"
+
+msgid "Rotate clockwise"
+msgstr "Gira en sentit horari"
+
+msgid "Flip horizontally"
+msgstr "Inverteix horitzontalment"
+
+msgid "Flip vertically"
+msgstr "Inverteix verticalment"
+
+msgid "Convert to monochrome"
+msgstr "Converteix a blanc i negre"
+
+msgid "Download"
+msgstr "Baixa"
+
+msgid "Undo"
+msgstr "Desfés"
+
+msgid "Previous edit"
+msgstr "Edició anterior"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "No video element found"
+msgstr "No s'ha trobat cap element de vídeo"
+
+msgid "Video not loaded yet"
+msgstr "El vídeo encara no s'ha carregat"
+
+msgid "Error saving video cover"
+msgstr "Error en desar la portada del vídeo"
+
+msgid "Remove cover image"
+msgstr "Elimina la imatge de portada"
+
+msgid "Remove the cover image of this video?"
+msgstr "Voleu eliminar la imatge de portada d'aquest vídeo?"
+
+msgid "Error removing video cover"
+msgstr "Error en eliminar la portada del vídeo"
+
+msgid "No file selected"
+msgstr "No s'ha seleccionat cap fitxer"
+
+msgid "Error uploading video cover"
+msgstr "Error en pujar la portada del vídeo"
+
+msgid "Use as cover image"
+msgstr "Utilitza com a imatge de portada"
+
+msgid "Upload cover image"
+msgstr "Puja una imatge de portada"
+
+msgid "Error trashing file"
+msgstr "Error en moure el fitxer a la paperera"
+
+msgid "Error restoring file"
+msgstr "Error en restaurar el fitxer"
+
+msgid "Error publishing file"
+msgstr "Error en publicar el fitxer"
+
+msgid "Error purging file"
+msgstr "Error en eliminar definitivament el fitxer"
+
+msgid "Error fetching files"
+msgstr "Error en obtenir els fitxers"
+
+msgid "Descriptions of %{num} file translated"
+msgid_plural "Descriptions of %{num} files translated"
+msgstr[0] "Descripcions de %{num} fitxer traduïdes"
+msgstr[1] "Descripcions de %{num} fitxers traduïdes"
+
+msgid "Error translating descriptions after %{done} of %{total} files"
+msgstr ""
+"Error en traduir les descripcions després de %{done} de %{total} fitxers"
+
+msgid "Error translating descriptions"
+msgstr "Error en traduir les descripcions"
+
+msgid "No missing descriptions to translate"
+msgstr "No hi ha descripcions que faltin per traduir"
+
+msgid "Translate descriptions"
+msgstr "Tradueix les descripcions"
+
+msgid "Reload files"
+msgstr "Torna a carregar els fitxers"
+
+msgid "Grid view"
+msgstr "Vista de quadrícula"
+
+msgid "Protect access"
+msgstr "Protegeix l'accés"
+
+msgid "Only visitors allowed to view the page using the file can download it"
+msgstr ""
+"Només els visitants autoritzats a veure la pàgina que utilitza el fitxer "
+"poden baixar-lo"
+
+msgid "Add files"
+msgstr "Afegeix fitxers"
+
+msgid "At least one URL is longer than 255 characters"
+msgstr "Almenys un URL té més de 255 caràcters"
+
+msgid "At least one file is not of type \"%{mime}*\""
+msgstr "Almenys un fitxer no és del tipus \"%{mime}*\""
+
+msgid "The file is not of type \"%{mime}*\""
+msgstr "El fitxer no és del tipus \"%{mime}*\""
+
+msgid "Add files from URLs"
+msgstr "Afegeix fitxers des d'URL"
+
+msgid "Add file"
+msgstr "Afegeix un fitxer"
+
+msgid "Enter one URL per line"
+msgstr "Introduïu un URL per línia"
+
+msgid "URLs"
+msgstr "URL"
+
+msgid "Files are downloaded from these URLs and added to the media list"
+msgstr ""
+"Els fitxers es baixen d'aquests URL i s'afegeixen a la llista de multimèdia"
+
+msgid "Enter URL"
+msgstr "Introduïu l'URL"
+
+msgid "The file is downloaded from this URL and added to the media list"
+msgstr "El fitxer es baixa d'aquest URL i s'afegeix a la llista de multimèdia"
+
+msgid "Size"
+msgstr "Mida"
+
+msgid "Shared element"
+msgstr "Element compartit"
+
+msgid "Content block"
+msgstr "Bloc de contingut"
+
+msgid "Group: %{group} · Position %{num}"
+msgstr "Grup: %{group} · Posició %{num}"
+
+msgid "Moved from position %{from} to %{to}"
+msgstr "Mogut de la posició %{from} a la %{to}"
+
+msgid "%{num} field changed"
+msgid_plural "%{num} fields changed"
+msgstr[0] "%{num} camp modificat"
+msgstr[1] "%{num} camps modificats"
+
+msgid "%{selected} of %{total} selected"
+msgstr "%{selected} de %{total} seleccionats"
+
+msgid "Unknown date"
+msgstr "Data desconeguda"
+
+msgid "Block position"
+msgstr "Posició del bloc"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "%{num} block added"
+msgid_plural "%{num} blocks added"
+msgstr[0] "%{num} bloc afegit"
+msgstr[1] "%{num} blocs afegits"
+
+msgid "%{num} block removed"
+msgid_plural "%{num} blocks removed"
+msgstr[0] "%{num} bloc eliminat"
+msgstr[1] "%{num} blocs eliminats"
+
+msgid "%{num} block changed"
+msgid_plural "%{num} blocks changed"
+msgstr[0] "%{num} bloc modificat"
+msgstr[1] "%{num} blocs modificats"
+
+msgid "%{num} block moved"
+msgid_plural "%{num} blocks moved"
+msgstr[0] "%{num} bloc mogut"
+msgstr[1] "%{num} blocs moguts"
+
+msgid "%{num} file changed"
+msgid_plural "%{num} files changed"
+msgstr[0] "%{num} fitxer modificat"
+msgstr[1] "%{num} fitxers modificats"
+
+msgid "No changes"
+msgstr "Cap canvi"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Loading"
+msgstr "Carregant"
+
+msgid "Error fetching versions"
+msgstr "Error en obtenir les versions"
+
+msgid "Retry"
+msgstr "Torna-ho a provar"
+
+msgid "Current changes"
+msgstr "Canvis actuals"
+
+msgid "Scheduled for %{date}"
+msgstr "Programat per a %{date}"
+
+msgid "Select all"
+msgstr "Selecciona-ho tot"
+
+msgid "Block added"
+msgstr "Bloc afegit"
+
+msgid "Block removed"
+msgstr "Bloc eliminat"
+
+msgid "Keep current position"
+msgstr "Mantén la posició actual"
+
+msgid "Keep current value"
+msgstr "Mantén el valor actual"
+
+msgid "Previous version: Latest saved version"
+msgstr "Versió anterior: darrera versió desada"
+
+msgid "Previous version: %{date}"
+msgstr "Versió anterior: %{date}"
+
+msgid "%{selected} of %{total} selected for reverting"
+msgstr "%{selected} de %{total} seleccionats per revertir"
+
+msgid "Revert selected changes"
+msgstr "Reverteix els canvis seleccionats"
+
+msgid "Restore previous version"
+msgstr "Restaura la versió anterior"
+
+msgid "Previous value"
+msgstr "Valor anterior"
+
+msgid "New value"
+msgstr "Valor nou"
+
+msgid "Enlarge %{name}"
+msgstr "Amplia %{name}"
+
+msgid "Loading preview"
+msgstr "Carregant la previsualització"
+
+msgid "Preview unavailable"
+msgstr "Previsualització no disponible"
+
+msgid "Image preview"
+msgstr "Previsualització de la imatge"
+
+msgid "Close preview"
+msgstr "Tanca la previsualització"
+
+msgid "Table preview"
+msgstr "Previsualització de la taula"
+
+msgid "%{num} row omitted"
+msgid_plural "%{num} rows omitted"
+msgstr[0] "%{num} fila omesa"
+msgstr[1] "%{num} files omeses"
+
+msgid "Close navigation"
+msgstr "Tanca la navegació"
+
+msgid "Open navigation"
+msgstr "Obre la navegació"
+
+msgid "Delete"
+msgstr "Suprimeix"
+
+msgid "Restore"
+msgstr "Restaura"
+
+msgid "Updated by another user"
+msgstr "Actualitzat per un altre usuari"
+
+msgid "Refresh"
+msgstr "Actualitza"
+
+msgid "Search for"
+msgstr "Cerca"
+
+msgctxt "editor person"
+msgid "Editor"
+msgstr "Editor"
+
+msgid "Latest"
+msgstr "Més recent"
+
+msgid "Latest edit"
+msgstr "Darrera edició"
+
+msgid "Oldest"
+msgstr "Més antic"
+
+msgid "Oldest edit"
+msgstr "Edició més antiga"
+
+msgid "Position"
+msgstr "Posició"
+
+msgid "Tree"
+msgstr "Arbre"
+
+msgid "Usage"
+msgstr "Ús"
+
+msgid "Sort by"
+msgstr "Ordena per"
+
+msgid "No entries yet"
+msgstr "Encara no hi ha cap entrada"
+
+msgid "Panels"
+msgstr "Panells"
+
+msgid "Keyboard shortcuts"
+msgstr "Dreceres de teclat"
+
+msgid "Error changing page access"
+msgstr "Error en canviar l'accés a la pàgina"
+
+msgid "Access changes take effect immediately after cache expiry"
+msgstr ""
+"Els canvis d'accés tenen efecte immediatament després que caduqui la memòria "
+"cau"
+
+msgid "Visibility"
+msgstr "Visibilitat"
+
+msgid ""
+"Public pages are visible to everyone, others only to logged in users or "
+"users with the selected roles"
+msgstr ""
+"Les pàgines públiques són visibles per a tothom; la resta, només per als "
+"usuaris que han iniciat la sessió o que tenen els rols seleccionats"
+
+msgid "Public"
+msgstr "Públic"
+
+msgid "Authenticated users"
+msgstr "Usuaris autenticats"
+
+msgid "Access"
+msgstr "Accés"
+
+msgid "Only visitors with one of these roles can view the page"
+msgstr "Només els visitants amb un d'aquests rols poden veure la pàgina"
+
+msgid "Page bulk changes are limited to %{count} pages"
+msgstr "Els canvis massius de pàgines estan limitats a %{count} pàgines"
+
+msgid "Apply recursively"
+msgstr "Aplica recursivament"
+
+msgid "Apply the selected properties to %{num} page."
+msgid_plural "Apply the selected properties to %{num} pages."
+msgstr[0] "Aplica les propietats seleccionades a %{num} pàgina."
+msgstr[1] "Aplica les propietats seleccionades a %{num} pàgines."
+
+msgid "Change status"
+msgstr "Canvia l'estat"
+
+msgid "Status"
+msgstr "Estat"
+
+msgid ""
+"Disabled pages are offline, hidden pages are online but not shown in the "
+"navigation"
+msgstr ""
+"Les pàgines desactivades estan fora de línia; les amagades estan en línia "
+"però no es mostren a la navegació"
+
+msgid "Change cache time"
+msgstr "Canvia el temps de memòria cau"
+
+msgid "Cache time"
+msgstr "Temps de memòria cau"
+
+msgid "How long the generated page is cached before it is created again"
+msgstr ""
+"Quant de temps es desa a la memòria cau la pàgina generada abans de tornar-"
+"la a crear"
+
+msgid "Change source language"
+msgstr "Canviar l'idioma de la font"
+
+msgid "Source language"
+msgstr "Llengua de font"
+
+msgid "Language of the source page content"
+msgstr "Llengua del contingut de la pàgina font"
+
+msgid "Change theme"
+msgstr "Canvia el tema"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Design used to display the page"
+msgstr "Disseny utilitzat per mostrar la pàgina"
+
+msgid "Change page type"
+msgstr "Canvia el tipus de pàgina"
+
+msgid "Page type"
+msgstr "Tipus de pàgina"
+
+msgid "Template of the theme which defines the page layout"
+msgstr "Plantilla del tema que defineix el disseny de la pàgina"
+
+msgid "Change tag"
+msgstr "Canvia l'etiqueta"
+
+msgid "Page tag"
+msgstr "Etiqueta de la pàgina"
+
+msgid "Internal identifier to find the page in templates, e.g. blog"
+msgstr ""
+"Identificador intern per trobar la pàgina a les plantilles, p. ex. blog"
+
+msgid "Change domain"
+msgstr "Canvia el domini"
+
+msgid "Domain"
+msgstr "Domini"
+
+msgid "Domain the page is available at, e.g. example.com"
+msgstr "Domini on està disponible la pàgina, p. ex. example.com"
+
+msgctxt "page status"
+msgid "Enable"
+msgstr "Activa"
+
+msgctxt "page status"
+msgid "Disable"
+msgstr "Desactiva"
+
+msgid "Clear cache"
+msgstr "Buida la memòria cau"
+
+msgid "Ignore changes"
+msgstr "Ignora els canvis"
+
+msgid "Delete this language"
+msgstr "Suprimeix aquest idioma"
+
+msgid "Restore this language"
+msgstr "Restaura aquest idioma"
+
+msgid "Purge language"
+msgstr "Elimina definitivament l'idioma"
+
+msgid "Content element not found"
+msgstr "No s'ha trobat l'element de contingut"
+
+msgid "Not available for this content element"
+msgstr "No disponible per a aquest element de contingut"
+
+msgid "Error splitting text"
+msgstr "Error en dividir el text"
+
+msgid "Describe the task you want to perform"
+msgstr "Descriviu la tasca que voleu fer"
+
+msgid "Refining ..."
+msgstr "Refinant ..."
+
+msgid "Refine content based on prompt"
+msgstr "Refina el contingut segons la indicació"
+
+msgid "AI can add or improve content based on your input"
+msgstr ""
+"La IA pot afegir o millorar contingut a partir de les vostres indicacions"
+
+msgid "It can take a long time depending on the task and content size"
+msgstr "Pot trigar molt segons la tasca i la mida del contingut"
+
+msgctxt "clipboard"
+msgid "Cut"
+msgstr "Retalla"
+
+msgid "Paste"
+msgstr "Enganxa"
+
+msgid "Merge"
+msgstr "Combina"
+
+msgid "Move element"
+msgstr "Mou l'element"
+
+msgid "Paste before"
+msgstr "Enganxa abans"
+
+msgid "Paste after"
+msgstr "Enganxa després"
+
+msgid "Insert before"
+msgstr "Insereix abans"
+
+msgid "Insert after"
+msgstr "Insereix després"
+
+msgid "Make shared"
+msgstr "Fes-lo compartit"
+
+msgid "Replace with local copy"
+msgstr "Substitueix per una còpia local"
+
+msgctxt "text element"
+msgid "Split"
+msgstr "Divideix"
+
+msgid "Double-click to edit"
+msgstr "Feu doble clic per editar"
+
+msgid "Preview mode"
+msgstr "Mode de previsualització"
+
+msgid "Not CMS content"
+msgstr "No és contingut del CMS"
+
+msgid "Detail"
+msgstr "Detall"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "Config"
+msgstr "Configuració"
+
+msgid "Path must not start with a slash (/)"
+msgstr "El camí no pot començar amb una barra (/)"
+
+msgid "URL is not valid"
+msgstr "L'URL no és vàlid"
+
+msgid "Field is required"
+msgstr "El camp és obligatori"
+
+msgid "The path is already in use by another page"
+msgstr "El camí ja l'utilitza una altra pàgina"
+
+msgid "Language of the page content"
+msgstr "Idioma del contingut de la pàgina"
+
+msgid "Page title"
+msgstr "Títol de la pàgina"
+
+msgid "Shown in the browser tab and search results"
+msgstr "Es mostra a la pestanya del navegador i als resultats de cerca"
+
+msgid "Page name"
+msgstr "Nom de la pàgina"
+
+msgid "Short name shown in the navigation menus"
+msgstr "Nom curt que es mostra als menús de navegació"
+
+msgid "URL path"
+msgstr "Camí de l'URL"
+
+msgid "Part of the page URL after the domain, e.g. about-us"
+msgstr "Part de l'URL de la pàgina després del domini, p. ex. about-us"
+
+msgid "Redirect URL"
+msgstr "URL de redirecció"
+
+msgid "Visitors are forwarded to this URL instead of seeing the page"
+msgstr "Els visitants es redirigeixen a aquest URL en lloc de veure la pàgina"
+
+msgid "The element has already been added"
+msgstr "L'element ja s'ha afegit"
+
+msgid "Remove content element"
+msgstr "Elimina l'element de contingut"
+
+msgid "Needs update"
+msgstr "Cal actualitzar"
+
+msgid "Missing"
+msgstr "Falta"
+
+msgid "AI draft"
+msgstr "Esborrany d'IA"
+
+msgid "Up to date"
+msgstr "Actualitzat"
+
+msgid "Error fetching translation states"
+msgstr "Error en obtenir els estats de traducció"
+
+msgid "Error adding root page"
+msgstr "Error en afegir la pàgina arrel"
+
+msgid "Error translating page"
+msgstr "Error en traduir la pàgina"
+
+msgid "Error adding language"
+msgstr "Error en afegir l'idioma"
+
+msgid "Error fetching pages"
+msgstr "Error en obtenir les pàgines"
+
+msgid "Error searching pages"
+msgstr "Error en cercar pàgines"
+
+msgid "%{num} minute"
+msgid_plural "%{num} minutes"
+msgstr[0] "%{num} minut"
+msgstr[1] "%{num} minuts"
+
+msgid "Translating into %{langs}"
+msgstr "S'està traduint a %{langs}"
+
+msgid "Add page"
+msgstr "Afegeix una pàgina"
+
+msgid "Reload page tree"
+msgstr "Torna a carregar l'arbre de pàgines"
+
+msgid "Translating %{done} of %{total}"
+msgstr "S'està traduint %{done} de %{total}"
+
+msgid "Use arrow keys to navigate. Alt plus arrow keys to reorder."
+msgstr ""
+"Utilitzeu les tecles de fletxa per navegar. Alt i les tecles de fletxa per "
+"reordenar."
+
+msgid "Moved to position %{position} of %{total}"
+msgstr "Mogut a la posició %{position} de %{total}"
+
+msgid "Outdented to level %{level}, position %{position} of %{total}"
+msgstr "Sagnia reduïda al nivell %{level}, posició %{position} de %{total}"
+
+msgid "Indented to level %{level}, position %{position} of %{total}"
+msgstr "Sagnat al nivell %{level}, posició %{position} de %{total}"
+
+msgid "Toggle child nodes"
+msgstr "Desplega o plega els nodes fills"
+
+msgid "Hidden in navigation"
+msgstr "Amagat a la navegació"
+
+msgid "Create"
+msgstr "Crea"
+
+msgid "Apply access settings to %{num} page."
+msgid_plural "Apply access settings to %{num} pages."
+msgstr[0] "Aplica la configuració d'accés a %{num} pàgina."
+msgstr[1] "Aplica la configuració d'accés a %{num} pàgines."
+
+msgid "Password"
+msgstr "Contrasenya"
+
+msgid "Hide password"
+msgstr "Amaga la contrasenya"
+
+msgid "Show password"
+msgstr "Mostra la contrasenya"
+
+msgid "You are not signed in yet"
+msgstr "Encara no heu iniciat la sessió"
+
+msgid "Session expired"
+msgstr "La sessió ha caducat"
+
+msgid "Logout"
+msgstr "Tanca la sessió"
+
+msgid ""
+"Please sign in again in the new tab and return here to continue. Your "
+"unsaved changes are kept."
+msgstr ""
+"Torneu a iniciar la sessió a la pestanya nova i torneu aquí per continuar. "
+"Els canvis no desats es conserven."
+
+msgid "Please sign in again to continue. Your unsaved changes are kept."
+msgstr ""
+"Torneu a iniciar la sessió per continuar. Els canvis no desats es conserven."
+
+msgid "Sign in"
+msgstr "Inicia la sessió"
+
+msgid "E-Mail"
+msgstr "Correu electrònic"
+
+msgid "Continue"
+msgstr "Continua"
+
+msgid "Login"
+msgstr "Inicia la sessió"
+
+msgid "Content elements"
+msgstr "Elements de contingut"
+
+msgid "New elements"
+msgstr "Elements nous"
+
+msgid "Only elements in %{lang}"
+msgstr "Només elements en %{lang}"
+
+msgid "Uncategorized"
+msgstr "Sense categoria"
+
+msgid "Error fetching content elements"
+msgstr "Error en obtenir els elements de contingut"
+
+msgid "General"
+msgstr "General"
+
+msgid "Close dialog or menu"
+msgstr "Tanca el diàleg o el menú"
+
+msgid "Move between commands and results"
+msgstr "Mou-te entre les ordres i els resultats"
+
+msgid "Run command or open result"
+msgstr "Executa l'ordre o obre el resultat"
+
+msgid "Close command palette"
+msgstr "Tanca la paleta d'ordres"
+
+msgid "Lists"
+msgstr "Llistes"
+
+msgid "Edit views"
+msgstr "Vistes d'edició"
+
+msgid "Page content"
+msgstr "Contingut de la pàgina"
+
+msgid "Move content element up or down"
+msgstr "Mou l'element de contingut amunt o avall"
+
+msgid "Page tree"
+msgstr "Arbre de pàgines"
+
+msgid "Move between pages"
+msgstr "Mou-te entre les pàgines"
+
+msgid "Expand page"
+msgstr "Desplega la pàgina"
+
+msgid "Add subpage to focused page"
+msgstr "Afegeix una subpàgina a la pàgina enfocada"
+
+msgid "Reorder or re-nest page"
+msgstr "Reordena o reubica la pàgina"
+
+msgid "AI chat"
+msgstr "Xat d'IA"
+
+msgid "Send message"
+msgstr "Envia el missatge"
+
+msgid "New line"
+msgstr "Línia nova"
+
+msgid "Recall previous messages"
+msgstr "Recupera els missatges anteriors"
+
+msgid "Translate into"
+msgstr "Tradueix a"
+
+msgid "Languages"
+msgstr "Idiomes"
+
+msgid ""
+"Nothing to translate, the pages are up to date or already being translated"
+msgstr ""
+"No hi ha res a traduir, les pàgines estan actualitzades o ja s'estan traduint"
+
+msgid "%{num} page selected."
+msgid_plural "%{num} pages selected."
+msgstr[0] "%{num} pàgina seleccionada."
+msgstr[1] "%{num} pàgines seleccionades."
+
+msgid ""
+"Only missing and outdated translations are created. Pages in their source "
+"language and up to date translations are skipped. The translations run in "
+"the background and are saved as drafts for review."
+msgstr ""
+"Només es creen les traduccions que falten i les desactualitzades. S'ometen "
+"les pàgines en el seu idioma d'origen i les traduccions actualitzades. Les "
+"traduccions s'executen en segon pla i es desen com a esborranys per revisar-"
+"les."
+
+msgid "Unsaved changes"
+msgstr "Canvis no desats"
+
+msgid "You have unsaved changes that will be lost if you leave."
+msgstr "Teniu canvis no desats que es perdran si sortiu."
+
+msgid "Discard"
+msgstr "Descarta"
+
+msgid "Save & leave"
+msgstr "Desa i surt"
+
+msgid "Failed to load user"
+msgstr "No s'ha pogut carregar l'usuari"
+
+msgid "Logout failed"
+msgstr "No s'ha pogut tancar la sessió"
+
+msgid "Toggle light/dark mode"
+msgstr "Commuta el mode clar/fosc"
+
+msgid "Switch language"
+msgstr "Canvia l'idioma"
+
+msgid "User menu"
+msgstr "Menú d'usuari"
+
+msgid "Elements changed during the refinement were kept unchanged"
+msgstr "Els elements modificats durant la millora s'han mantingut sense canvis"
+
+msgid "Error refining content"
+msgstr "Error en refinar el contingut"
+
+msgid "Element not found"
+msgstr "No s'ha trobat l'element"
+
+msgid "Element is already shared"
+msgstr "L'element ja està compartit"
+
+msgid "Unable to make element shared"
+msgstr "No es pot compartir l'element"
+
+msgid "Element is not shared"
+msgstr "L'element no està compartit"
+
+msgid "Element published successfully"
+msgstr "L'element s'ha publicat correctament"
+
+msgid "Element scheduled for publishing at %{date}"
+msgstr "Element programat per publicar-se el %{date}"
+
+msgid "Error publishing element"
+msgstr "Error en publicar l'element"
+
+msgid "File published successfully"
+msgstr "El fitxer s'ha publicat correctament"
+
+msgid "File scheduled for publishing at %{date}"
+msgstr "Fitxer programat per publicar-se el %{date}"
+
+msgid "Page published successfully"
+msgstr "La pàgina s'ha publicat correctament"
+
+msgid "Page scheduled for publishing at %{date}"
+msgstr "Pàgina programada per publicar-se el %{date}"
+
+msgid "Error publishing page"
+msgstr "Error en publicar la pàgina"
+
+msgid "Not published, please review the changes and publish again"
+msgstr "No publicat, reviseu els canvis i torneu a publicar"
+
+msgid "No data available"
+msgstr "No hi ha dades disponibles"
+
+msgid "No version data available"
+msgstr "No hi ha dades de versió disponibles"
+
+msgid "There are invalid fields, please resolve the errors first"
+msgstr "Hi ha camps no vàlids; corregiu primer els errors"
+
+msgid "Error recording audio"
+msgstr "Error en enregistrar l'àudio"
+
+msgid "Value must be a hex color code"
+msgstr "El valor ha de ser un codi de color hexadecimal"
+
+msgid "File is required"
+msgstr "El fitxer és obligatori"
+
+msgid "Add file from URL"
+msgstr "Afegeix un fitxer des d'un URL"
+
+msgid "Create file"
+msgstr "Crea un fitxer"
+
+msgid "Upload file"
+msgstr "Puja un fitxer"
+
+msgid "Drop file here to upload"
+msgstr "Deixeu anar el fitxer aquí per pujar-lo"
+
+msgid "name"
+msgstr "Nom"
+
+msgid "description"
+msgstr "Descripció"
+
+msgid "Drop files here"
+msgstr "Deixeu anar els fitxers aquí"
+
+msgid "Map location"
+msgstr "Ubicació al mapa"
+
+msgid "Click the map to set the location"
+msgstr "Feu clic al mapa per definir la ubicació"
+
+msgid "Clear location"
+msgstr "Esborra la ubicació"
+
+msgid "Value has invalid format"
+msgstr "El valor té un format no vàlid"
+
+msgid "Move column"
+msgstr "Mou la columna"
+
+msgid "Column actions"
+msgstr "Accions de columna"
+
+msgid "Move row"
+msgstr "Mou la fila"
+
+msgid "Row %{row}, column %{col}"
+msgstr "Fila %{row}, columna %{col}"
+
+msgid "Row actions"
+msgstr "Accions de fila"
+
+msgid "None"
+msgstr "Cap"
+
+msgid "Sponsored"
+msgstr "Patrocinat"
+
+msgid "Nofollow"
+msgstr "Nofollow"
+
+msgid "Not a valid URL"
+msgstr "No és un URL vàlid"
+
+msgid "Invalid URL schema configuration"
+msgstr "Configuració d'esquema d'URL no vàlida"
+
+msgid "No pages found"
+msgstr "No s'ha trobat cap pàgina"
+
+msgid "Link attribute"
+msgstr "Atribut de l'enllaç"
+
+msgid "Unsupported file type"
+msgstr "Tipus de fitxer no admès"
+
+msgid "Connection failed, please try again"
+msgstr "La connexió ha fallat, torneu-ho a provar"
+
+msgid "Login failed"
+msgstr "L'inici de sessió ha fallat"
+
+msgid "Number of pixels added at this side of the image"
+msgstr "Nombre de píxels afegits en aquest costat de la imatge"
+
+msgctxt "image edge"
+msgid "Top"
+msgstr "Dalt"
+
+msgctxt "image edge"
+msgid "Left"
+msgstr "Esquerra"
+
+msgctxt "image edge"
+msgid "Right"
+msgstr "Dreta"
+
+msgctxt "image edge"
+msgid "Bottom"
+msgstr "Baix"
+
+msgid "Error erasing image part"
+msgstr "Error en esborrar part de la imatge"
+
+msgid "Error editing image part"
+msgstr "Error en editar part de la imatge"
+
+msgid "Error removing background"
+msgstr "Error en eliminar el fons"
+
+msgid "Error uncropping image"
+msgstr "Error en ampliar el contingut de la imatge"
+
+msgid "Error upscaling image"
+msgstr "Error en augmentar la resolució de la imatge"
+
+msgid "Moved to trash"
+msgid_plural "%{num} entries moved to trash"
+msgstr[0] "Mogut a la paperera"
+msgstr[1] "%{num} entrades mogudes a la paperera"
+
+msgid "publish"
+msgstr "Publicació"
+
+msgid "All"
+msgstr "Tots"
+
+msgid "Scheduled"
+msgstr "Programats"
+
+msgid "Drafts"
+msgstr "Esborranys"
+
+msgid "trashed"
+msgstr "Paperera"
+
+msgid "Available only"
+msgstr "Només disponibles"
+
+msgid "Only trashed"
+msgstr "Només a la paperera"
+
+msgid "Edited by me"
+msgstr "Editats per mi"
+
+msgid "languages"
+msgstr "Idiomes"
+
+msgid "Merged with changes from %{editor}"
+msgstr "Combinat amb els canvis de %{editor}"
+
+msgid "No cache"
+msgstr "Sense memòria cau"
+
+msgid "%{num} hour"
+msgid_plural "%{num} hours"
+msgstr[0] "%{num} hora"
+msgstr[1] "%{num} hores"
+
+msgid "Disabled"
+msgstr "Desactivat"
+
+msgid "Enabled"
+msgstr "Activat"
+
+msgid "Error saving page"
+msgstr "Error en desar la pàgina"
+
+msgid "Pages are deleted as whole pages in their source language only"
+msgstr ""
+"Les pàgines només es suprimeixen com a pàgines senceres en la seva llengua "
+"d'origen"
+
+msgid "Error trashing page"
+msgstr "Error en moure la pàgina a la paperera"
+
+msgid "Error restoring language"
+msgstr "Error en restaurar l'idioma"
+
+msgid "Error restoring page"
+msgstr "Error en restaurar la pàgina"
+
+msgid "All subpages of these pages will be purged as well."
+msgstr ""
+"Totes les subpàgines d'aquestes pàgines també s'eliminaran definitivament."
+
+msgid "Error purging page"
+msgstr "Error en eliminar definitivament la pàgina"
+
+msgid "Cache cleared"
+msgstr "Memòria cau buidada"
+
+msgid "Cache cleared for %{num} page."
+msgid_plural "Cache cleared for %{num} pages."
+msgstr[0] "Memòria cau buidada per a %{num} pàgina."
+msgstr[1] "Memòria cau buidada per a %{num} pàgines."
+
+msgid "Error clearing cache"
+msgstr "Error en buidar la memòria cau"
+
+msgid "%{num} page could not be updated"
+msgid_plural "%{num} pages could not be updated"
+msgstr[0] "No s'ha pogut actualitzar %{num} pàgina"
+msgstr[1] "No s'han pogut actualitzar %{num} pàgines"
+
+msgid "Insert"
+msgstr "Insereix"
+
+msgid "Before"
+msgstr "Abans"
+
+msgid "Into"
+msgstr "Dins"
+
+msgid "After"
+msgstr "Després"
+
+msgid "Error inserting page"
+msgstr "Error en inserir la pàgina"
+
+msgid "Error fetching page"
+msgstr "Error en obtenir la pàgina"
+
+msgid "Error copying page"
+msgstr "Error en copiar la pàgina"
+
+msgid "Error moving page"
+msgstr "Error en moure la pàgina"
+
+msgid "Page moved"
+msgstr "Pàgina moguda"
+
+msgid "Error checking the session, please try again"
+msgstr "Error en comprovar la sessió, torneu-ho a provar"
+
+msgid "You do not have permission to access %{path}"
+msgstr "No teniu permís per accedir a %{path}"
+
+msgid "Domain name is invalid"
+msgstr "El nom de domini no és vàlid"
+
+msgid "Value is required"
+msgstr "El valor és obligatori"
+
+msgid "At least %{num} entry is required"
+msgid_plural "At least %{num} entries are required"
+msgstr[0] "Cal almenys %{num} entrada"
+msgstr[1] "Calen almenys %{num} entrades"
+
+msgid "At most %{num} entry is allowed"
+msgid_plural "At most %{num} entries are allowed"
+msgstr[0] "Es permet com a màxim %{num} entrada"
+msgstr[1] "Es permeten com a màxim %{num} entrades"
+
+msgid "At least %{num} character is required"
+msgid_plural "At least %{num} characters are required"
+msgstr[0] "Cal almenys %{num} caràcter"
+msgstr[1] "Calen almenys %{num} caràcters"
+
+msgid "At most %{num} character is allowed"
+msgid_plural "At most %{num} characters are allowed"
+msgstr[0] "Es permet com a màxim %{num} caràcter"
+msgstr[1] "Es permeten com a màxim %{num} caràcters"
+
+msgid "At least %{num} row is required"
+msgid_plural "At least %{num} rows are required"
+msgstr[0] "Cal com a mínim %{num} fila"
+msgstr[1] "Calen com a mínim %{num} files"
+
+msgid "At most %{num} row is allowed"
+msgid_plural "At most %{num} rows are allowed"
+msgstr[0] "S'admet com a màxim %{num} fila"
+msgstr[1] "S'admeten com a màxim %{num} files"
+
+msgid "Permission denied"
+msgstr "Permís denegat"
+
+msgid "Failed to load plugin"
+msgstr "No s'ha pogut carregar el connector"
+
+msgid "Failed to save user settings"
+msgstr "No s'ha pogut desar la configuració de l'usuari"
+
+msgid "Error fetching translation progress"
+msgstr "Error en obtenir el progrés de la traducció"
+
+msgid "Translation is still running in the background"
+msgstr "La traducció encara s'està executant en segon pla"
+
+msgid "%{num} translation failed"
+msgid_plural "%{num} translations failed"
+msgstr[0] "Ha fallat %{num} traducció"
+msgstr[1] "Han fallat %{num} traduccions"
+
+msgid "Translation finished"
+msgstr "Traducció finalitzada"
+
+msgctxt "cs"
+msgid "main"
+msgstr "Principal"
+
+msgctxt "cs"
+msgid "header"
+msgstr "Capçalera"
+
+msgctxt "cs"
+msgid "footer"
+msgstr "Peu de pàgina"
+
+msgctxt "cs"
+msgid "sidebar"
+msgstr "Barra lateral"
+
+msgctxt "cs"
+msgid "aside"
+msgstr "Lateral"
+
+msgctxt "sg"
+msgid "basic"
+msgstr "Bàsic"
+
+msgctxt "sg"
+msgid "content"
+msgstr "Contingut"
+
+msgctxt "sg"
+msgid "media"
+msgstr "Multimèdia"
+
+msgctxt "sg"
+msgid "forms"
+msgstr "Formularis"
+
+msgctxt "as"
+msgid "type"
+msgstr "Tipus"
+
+msgctxt "as"
+msgid "state"
+msgstr "Estat"
+
+msgctxt "st"
+msgid "valid"
+msgstr "Vàlid"
+
+msgctxt "st"
+msgid "changed"
+msgstr "Modificat"
+
+msgctxt "st"
+msgid "error"
+msgstr "Error"
+
+msgctxt "st"
+msgid "reference"
+msgstr "Referència"
+
+msgctxt "fn"
+msgid "files"
+msgstr "Fitxers"
+
+msgctxt "fn"
+msgid "language"
+msgstr "Idioma"
+
+msgctxt "fn"
+msgid "main"
+msgstr "Imatge principal"
+
+msgctxt "ai"
+msgid "Done"
+msgstr "Fet"
+
+msgctxt "ai"
+msgid "Already exists"
+msgstr "Ja existeix"
+
+msgid "Pages in their source language are deleted as whole pages only"
+msgstr ""
+"Les pàgines en el seu idioma d'origen només se suprimeixen com a pàgines "
+"senceres"
+
+msgid "Delete language"
+msgstr "Suprimeix l'idioma"
+
+msgid "Move %{num} page in \"%{lang}\" to the trash?"
+msgid_plural "Move %{num} pages in \"%{lang}\" to the trash?"
+msgstr[0] "Voleu moure %{num} pàgina en \"%{lang}\" a la paperera?"
+msgstr[1] "Voleu moure %{num} pàgines en \"%{lang}\" a la paperera?"
+
+msgid "%{num} page in its source language is skipped."
+msgid_plural "%{num} pages in their source language are skipped."
+msgstr[0] "S'omet %{num} pàgina en el seu idioma d'origen."
+msgstr[1] "S'ometen %{num} pàgines en el seu idioma d'origen."
+
+msgid "Error trashing language"
+msgstr "Error en moure l'idioma a la paperera"
+
+msgid "Error purging language"
+msgstr "Error en eliminar definitivament l'idioma"
+
+msgid "Error ignoring changes"
+msgstr "Error en ignorar els canvis"
+
+msgid "Error translating pages"
+msgstr "Error en traduir les pàgines"
+
+msgid "Translation saved as draft, review the changes"
+msgstr "Traducció desada com a esborrany, reviseu els canvis"
+
+msgid "Marked as up to date"
+msgstr "Marcat com a actualitzat"
+
+msgid "Error marking as up to date"
+msgstr "Error en marcar com a actualitzat"
+
+msgid ""
+"Nothing to translate, the page is up to date or already being translated"
+msgstr ""
+"No hi ha res a traduir, la pàgina està actualitzada o ja s'està traduint"
+
+msgid "Error adding access value"
+msgstr "Error en afegir el valor d'accés"
+
+msgid ""
+"Existing restrictions are not changed and will continue to reference the "
+"purged access values."
+msgstr ""
+"Les restriccions existents no es modifiquen i continuaran fent referència "
+"als valors d'accés eliminats definitivament."
+
+msgid "Error purging access values"
+msgstr "Error en eliminar definitivament els valors d'accés"
+
+msgid "Roles"
+msgstr "Rols"
+
+msgid "Add access value"
+msgstr "Afegeix un valor d'accés"
+
+msgid "Access value"
+msgstr "Valor d'accés"
+
+msgid "Role name which can be assigned to pages and users"
+msgstr "Nom del rol que es pot assignar a pàgines i usuaris"
+
+msgid "Add"
+msgstr "Afegeix"
+
+msgid "Error fetching element"
+msgstr "Error en obtenir l'element"
+
+msgid "Element saved successfully"
+msgstr "L'element s'ha desat correctament"
+
+msgid "Error saving element"
+msgstr "Error en desar l'element"
+
+msgid "Element"
+msgstr "Element"
+
+msgid "Used by"
+msgstr "Utilitzat per"
+
+msgid "AI can find and manage shared elements based on your input"
+msgstr ""
+"La IA pot trobar i gestionar elements compartits a partir de les vostres "
+"indicacions"
+
+msgid "Press Enter or the arrow to open the AI assistant and refine in a chat"
+msgstr ""
+"Premeu Retorn o la fletxa per obrir l'assistent d'IA i refinar en un xat"
+
+msgid "Error fetching file"
+msgstr "Error en obtenir el fitxer"
+
+msgid "File saved successfully"
+msgstr "El fitxer s'ha desat correctament"
+
+msgid "File"
+msgstr "Fitxer"
+
+msgid "Replace file"
+msgstr "Substitueix el fitxer"
+
+msgid "AI can find and manage media files based on your input"
+msgstr ""
+"La IA pot trobar i gestionar fitxers multimèdia a partir de les vostres "
+"indicacions"
+
+msgid "Invalid e-mail address"
+msgstr "Adreça electrònica no vàlida"
+
+msgid "Not a CMS editor"
+msgstr "No és editor del CMS"
+
+msgid "Access denied"
+msgstr "Accés denegat"
+
+msgid "Error: %{msg}"
+msgstr "Error: %{msg}"
+
+msgid ""
+"Score this page 1–10 per area (content quality, readability, SEO, UX, "
+"engagement) and suggest improvements"
+msgstr ""
+"Puntua aquesta pàgina de l'1 al 10 per àrea (qualitat del contingut, "
+"llegibilitat, SEO, UX, interacció) i suggereix millores"
+
+msgid "Please wait until the language is switched"
+msgstr "Espereu fins que es canviï l'idioma"
+
+msgid "Page saved successfully"
+msgstr "La pàgina s'ha desat correctament"
+
+msgid "Page"
+msgstr "Pàgina"
+
+msgid "Source"
+msgstr "Origen"
+
+msgid "Trashed"
+msgstr "A la paperera"
+
+msgctxt "editing interface"
+msgid "Editor"
+msgstr "Editor"
+
+msgid "view"
+msgstr "Vista"
+
+msgid "List"
+msgstr "Llista"
+
+msgid "status"
+msgstr "Estat"
+
+msgid "Hidden"
+msgstr "Amagat"
+
+msgid "cache"
+msgstr "Memòria cau"
+
+msgid "translation"
+msgstr "Traducció"
+
+msgid "Generate page based on prompt"
+msgstr "Genera una pàgina segons la indicació"
+
+msgid ""
+"AI can create a page and content based on your input and add it to the page "
+"tree"
+msgstr ""
+"La IA pot crear una pàgina i contingut a partir de les vostres indicacions i "
+"afegir-la a l'arbre de pàgines"
+
+#~ msgid "Views & Visits"
+#~ msgstr "Visualitzacions i visites"
+
+#~ msgid "Views"
+#~ msgstr "Visualitzacions"
+
+#~ msgid "Visits"
+#~ msgstr "Visites"
+
+#~ msgid "Conversions"
+#~ msgstr "Conversions"
+
+#~ msgid "Visit Durations (minutes)"
+#~ msgstr "Durades de les visites (minuts)"
+
+#~ msgid "Duration"
+#~ msgstr "Durada"
+
+#~ msgid "Google Search: Impressions & Clicks"
+#~ msgstr "Cerca de Google: impressions i clics"
+
+#~ msgid "Impressions"
+#~ msgstr "Impressions"
+
+#~ msgid "Clicks"
+#~ msgstr "Clics"
+
+#~ msgid "Google Search: Click-through rate"
+#~ msgstr "Cerca de Google: Percentatge de clics"
+
+#~ msgid "Percentage"
+#~ msgstr "Percentatge"
+
+#~ msgid "Page Views"
+#~ msgstr "Visualitzacions de pàgina"
+
+#~ msgid "Page Visits"
+#~ msgstr "Visites de pàgina"
+
+#~ msgid "Visit Duration (minutes)"
+#~ msgstr "Durada de la visita (minuts)"
+
+#~ msgid "Google Impressions"
+#~ msgstr "Impressions de Google"
+
+#~ msgid "Google Clicks"
+#~ msgstr "Clics de Google"
+
+#~ msgid "Google click-through rate"
+#~ msgstr "Percentatge de clics a Google"
+
+#~ msgid "Round trip time"
+#~ msgstr "Temps d'anada i tornada"
+
+#~ msgid "Time to first byte"
+#~ msgstr "Temps fins al primer byte"
+
+#~ msgid "First contentful paint"
+#~ msgstr "Primera pintura amb contingut"
+
+#~ msgid "Largest contentful paint"
+#~ msgstr "Pintura amb contingut més gran"
+
+#~ msgid "Interaction to next paint"
+#~ msgstr "Interacció fins a la pintura següent"
+
+#~ msgid "Cumulative layout shift"
+#~ msgstr "Desplaçament de disseny acumulat"
+
+#~ msgid "Error fetching metrics"
+#~ msgstr "Error en obtenir les mètriques"
+
+#~ msgid "Page metrics"
+#~ msgstr "Mètriques de la pàgina"
+
+#~ msgid "Days"
+#~ msgstr "Dies"
+
+#~ msgid "Weekly Insights"
+#~ msgstr "Resum setmanal"
+
+#~ msgid "Referrers"
+#~ msgstr "Referents"
+
+#~ msgid "Countries"
+#~ msgstr "Països"
+
+#~ msgid "Page Speed"
+#~ msgstr "Velocitat de la pàgina"
+
+#~ msgid "Google Search: Queries"
+#~ msgstr "Cerca de Google: consultes"
+
+#~ msgid "Percent"
+#~ msgstr "Percentatge"
+
+#~ msgctxt "search ranking"
+#~ msgid "Position"
+#~ msgstr "Posició"
+
+#~ msgid "Metrics"
+#~ msgstr "Mètriques"

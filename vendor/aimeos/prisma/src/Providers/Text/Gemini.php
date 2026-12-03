@@ -133,33 +133,6 @@ class Gemini extends Base implements Stream, Structure, Vectorize, Write
 
 
     /**
-     * Extracts text content from Gemini candidate parts.
-     *
-     * @param array<int, array<string, mixed>> $candidates Candidate response blocks
-     * @return array<int, string> Extracted texts
-     */
-    private function candidateTexts( array $candidates ) : array
-    {
-        $texts = [];
-
-        foreach( $candidates as $candidate )
-        {
-            /** @var array<int, array<string, mixed>> $parts */
-            $parts = $candidate['content']['parts'] ?? [];
-
-            foreach( $parts as $part )
-            {
-                if( !( $part['thought'] ?? false ) && ( $text = $part['text'] ?? null ) ) {
-                    $texts[] = $text;
-                }
-            }
-        }
-
-        return $texts;
-    }
-
-
-    /**
      * Runs the Gemini tool loop, drained eagerly into a TextResponse.
      *
      * @param array<int, array<string, mixed>> $contents Chat contents
@@ -167,7 +140,7 @@ class Gemini extends Base implements Stream, Structure, Vectorize, Write
      */
     private function generate( array $contents, array $options ) : TextResponse
     {
-        $endpoint = $this->generateEndpoint( $this->modelName( 'gemini-3.7-flash' ) );
+        $endpoint = $this->generateEndpoint( $this->modelName( 'gemini-flash-latest' ) );
 
         return TextResponse::fromStream( fn( TextResponse $res ) => $this->runGenerate( $res, $endpoint, $contents, $options, false, $this->toolsParam() ) )->resolve();
     }
@@ -184,7 +157,7 @@ class Gemini extends Base implements Stream, Structure, Vectorize, Write
      */
     private function streamGenerate( array $contents, array $options ) : TextResponse
     {
-        $endpoint = $this->streamEndpoint( $this->modelName( 'gemini-3.7-flash' ) );
+        $endpoint = $this->streamEndpoint( $this->modelName( 'gemini-flash-latest' ) );
         $toolsParam = $this->toolsParam();
         $system = ( $prompt = $this->systemPrompt() ) ? [
             'systemInstruction' => ['parts' => [['text' => $prompt]]]

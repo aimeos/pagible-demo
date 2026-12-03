@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "metrics"
+msgid "Views & Visits"
+msgstr "จำนวนการดูและการเข้าชม"
+
+msgctxt "metrics"
+msgid "Views"
+msgstr "จำนวนการดู"
+
+msgctxt "metrics"
+msgid "Visits"
+msgstr "การเยี่ยมชม"
+
+msgctxt "metrics"
+msgid "Conversions"
+msgstr "คอนเวอร์ชัน"
+
+msgctxt "metrics"
+msgid "Visit Durations (minutes)"
+msgstr "ระยะเวลาการเยี่ยมชม (นาที)"
+
+msgctxt "metrics"
+msgid "Duration"
+msgstr "ระยะเวลา"
+
+msgctxt "metrics"
+msgid "Google Search: Impressions & Clicks"
+msgstr "การค้นหาของ Google: การแสดงผลและการคลิก"
+
+msgctxt "metrics"
+msgid "Impressions"
+msgstr "การแสดงผล"
+
+msgctxt "metrics"
+msgid "Clicks"
+msgstr "การคลิก"
+
+msgctxt "metrics"
+msgid "Google Search: Click-through rate"
+msgstr "การค้นหาของ Google: อัตราการคลิกผ่าน"
+
+msgctxt "metrics"
+msgid "Percentage"
+msgstr "เปอร์เซ็นต์"
+
+msgctxt "metrics"
+msgid "Page Views"
+msgstr "จำนวนครั้งที่ดูหน้าเว็บ"
+
+msgctxt "metrics"
+msgid "Page Visits"
+msgstr "จำนวนครั้งที่เข้าชมหน้า"
+
+msgctxt "metrics"
+msgid "Visit Duration (minutes)"
+msgstr "ระยะเวลาการเยี่ยมชม (นาที)"
+
+msgctxt "metrics"
+msgid "Google Impressions"
+msgstr "การแสดงผลของ Google"
+
+msgctxt "metrics"
+msgid "Google Clicks"
+msgstr "การคลิกของ Google"
+
+msgctxt "metrics"
+msgid "Google click-through rate"
+msgstr "อัตราการคลิกผ่านของ Google"
+
+msgctxt "metrics"
+msgid "Round trip time"
+msgstr "เวลาไป-กลับของข้อมูล"
+
+msgctxt "metrics"
+msgid "Time to first byte"
+msgstr "เวลาที่ใช้ในการรับไบต์แรก"
+
+msgctxt "metrics"
+msgid "First contentful paint"
+msgstr "การแสดงผลเนื้อหาครั้งแรก"
+
+msgctxt "metrics"
+msgid "Largest contentful paint"
+msgstr "การแสดงผลเนื้อหาที่ใหญ่ที่สุด"
+
+msgctxt "metrics"
+msgid "Interaction to next paint"
+msgstr "การโต้ตอบจนถึงการแสดงผลถัดไป"
+
+msgctxt "metrics"
+msgid "Cumulative layout shift"
+msgstr "การเลื่อนเลย์เอาต์สะสม"
+
+msgctxt "metrics"
+msgid "Error fetching metrics"
+msgstr "เกิดข้อผิดพลาดในการดึงสถิติ"
+
+msgctxt "metrics"
+msgid "Page metrics"
+msgstr "เมตริกหน้า"
+
+msgctxt "metrics"
+msgid "Days"
+msgstr "วัน"
+
+msgctxt "metrics"
+msgid "Weekly Insights"
+msgstr "ข้อมูลเชิงลึกประจำสัปดาห์"
+
+msgctxt "metrics"
+msgid "Referrers"
+msgstr "แหล่งที่มา"
+
+msgctxt "metrics"
+msgid "Countries"
+msgstr "ประเทศ"
+
+msgctxt "metrics"
+msgid "Page Speed"
+msgstr "ความเร็วของหน้าเว็บ"
+
+msgctxt "metrics"
+msgid "Google Search: Queries"
+msgstr "การค้นหาของ Google: คำค้นหา"
+
+msgctxt "metrics"
+msgid "Percent"
+msgstr "เปอร์เซ็นต์"
+
+msgctxt "search ranking"
+msgid "Position"
+msgstr ""
+
+msgctxt "metrics"
+msgid "Metrics"
+msgstr "เมตริก"

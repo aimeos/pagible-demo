@@ -3,6 +3,7 @@
 namespace Aimeos\Prisma\Providers\Video;
 
 use Aimeos\Prisma\Concerns\GeneratesVideo;
+use Aimeos\Prisma\Contracts\Resume;
 use Aimeos\Prisma\Contracts\Video\Extend;
 use Aimeos\Prisma\Contracts\Video\Imagine;
 use Aimeos\Prisma\Contracts\Video\Repaint;
@@ -12,7 +13,7 @@ use Aimeos\Prisma\Providers\Xai as Base;
 use Aimeos\Prisma\Responses\FileResponse;
 
 
-class Xai extends Base implements Extend, Imagine, Repaint
+class Xai extends Base implements Extend, Imagine, Repaint, Resume
 {
     use GeneratesVideo;
 
@@ -44,6 +45,14 @@ class Xai extends Base implements Extend, Imagine, Repaint
     }
 
 
+    public function resume( string $jobId ) : FileResponse
+    {
+        $jobId = $this->jobId( $jobId );
+
+        return $this->asyncResponse( $this->poll( $jobId ), 5, jobId: $jobId );
+    }
+
+
     /**
      * Submits an xAI video request.
      *
@@ -54,17 +63,17 @@ class Xai extends Base implements Extend, Imagine, Repaint
     protected function submit( string $path, array $request ) : FileResponse
     {
         $response = $this->client()->post( $path, ['json' => $request] );
-        $this->validateVideoResponse( $response );
+        $this->validate( $response );
 
         /** @var array<string, mixed> $data */
         $data = $this->fromJson( $response );
         $id = $data['request_id'] ?? null;
 
         if( !is_string( $id ) || $id === '' ) {
-            $this->videoFailed( is_string( $data['message'] ?? null ) ? $data['message'] : null );
+            $this->videoFailed( $data['message'] ?? null );
         }
 
-        return FileResponse::fromAsync( $this->poll( $id ), 5 );
+        return $this->resume( $id );
     }
 
 
@@ -81,7 +90,7 @@ class Xai extends Base implements Extend, Imagine, Repaint
         $request = [
             'model' => $this->modelName( 'grok-imagine-video' ),
             'prompt' => $prompt,
-            'video' => ['url' => $this->mediaUrl( $video )],
+            'video' => ['url' => $video->uri()],
         ];
 
         if( is_array( $options['storage_options'] ?? null ) ) {
@@ -102,14 +111,15 @@ class Xai extends Base implements Extend, Imagine, Repaint
     {
         return function( FileResponse $result ) use ( $id ) : bool {
             $response = $this->client()->get( 'v1/videos/' . rawurlencode( $id ) );
-            $this->validateVideoResponse( $response );
+            $this->validate( $response );
 
             /** @var array<string, mixed> $data */
             $data = $this->fromJson( $response );
+            $result->withMeta( $data );
             $status = $data['status'] ?? null;
 
             if( $status === 'failed' || $status === 'expired' ) {
-                $this->videoFailed( is_string( $data['message'] ?? null ) ? $data['message'] : $status );
+                $this->videoFailed( $this->errorMessage( $data ) ?: $status );
             }
 
             if( $status !== 'done' ) {
@@ -124,7 +134,7 @@ class Xai extends Base implements Extend, Imagine, Repaint
                 $this->videoFailed();
             }
 
-            $result->add( Video::fromUrl( $url, 'video/mp4' ) )->withMeta( $data );
+            $result->addUrl( $url, Video::class, 'video/mp4' );
             return true;
         };
     }
@@ -159,7 +169,7 @@ class Xai extends Base implements Extend, Imagine, Repaint
         $start = $media['start'] ?? null;
 
         if( $start instanceof Image ) {
-            $request['image'] = ['url' => $this->mediaUrl( $start )];
+            $request['image'] = ['url' => $start->uri()];
             return $request;
         }
 
@@ -167,7 +177,7 @@ class Xai extends Base implements Extend, Imagine, Repaint
 
         foreach( $references as $reference ) {
             if( $reference instanceof Image && count( $request['reference_images'] ?? [] ) < 7 ) {
-                $request['reference_images'][] = ['url' => $this->mediaUrl( $reference )];
+                $request['reference_images'][] = ['url' => $reference->uri()];
             }
         }
 

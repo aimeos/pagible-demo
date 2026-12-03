@@ -7,39 +7,59 @@
 
 namespace Aimeos\Cms\Commands;
 
+use Aimeos\Cms\Concerns\Tenants;
 use Illuminate\Console\Command;
-use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
+use Aimeos\Cms\DB;
 use Aimeos\Cms\Publication;
 use Aimeos\Cms\Scout;
-use Aimeos\Cms\Tenancy;
-use Aimeos\Cms\Utils;
 use Aimeos\Cms\Models\Base;
+use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\Version;
 
 
 class Publish extends Command
 {
+    use Tenants;
+
     /**
      * Command name
      */
-    protected $signature = 'cms:publish';
+    protected $signature = 'cms:publish
+        {--tenant= : Only publish the versions of this tenant, use --tenant= for the default (empty) tenant}';
 
     /**
      * Command description
      */
     protected $description = 'Publish scheduled CMS versions';
 
+    /**
+     * Number of scheduled versions loaded at once
+     */
+    private const BATCH = 100;
+
 
     /**
      * Execute command
      */
-    public function handle(): void
+    public function handle(): int
+    {
+        $at = now();
+        $tables = ['cms_pages', 'cms_elements', 'cms_files'];
+
+        return $this->eachTenant( $tables, fn() => $this->tenant( $at ) ) ? self::SUCCESS : self::FAILURE;
+    }
+
+
+    /**
+     * Publishes the scheduled versions of the current tenant.
+     *
+     * @return bool TRUE if all due versions were published, FALSE if at least one failed
+     */
+    protected function tenant( \DateTimeInterface $at ) : bool
     {
         $last = null;
         $failed = [];
-        $at = now();
 
         do
         {
@@ -52,14 +72,17 @@ class Publish extends Command
             $candidates = $query->orderByDesc( 'publish_at' )
                 ->orderByDesc( 'created_at' )
                 ->orderByDesc( 'id' )
-                ->limit( 100 )
+                ->limit( self::BATCH )
                 ->get();
 
             if( !$candidates->isEmpty() ) {
                 $this->publish( $this->versions( $candidates, $at, $failed ), $at, $failed );
             }
         }
-        while( $last = $candidates->last() );
+        // a smaller batch is the last one, publishing never adds older due versions
+        while( $candidates->count() === self::BATCH && $last = $candidates->last() );
+
+        return $failed === [];
     }
 
 
@@ -81,16 +104,13 @@ class Publish extends Command
     protected function publish( Collection $versions, \DateTimeInterface $at, array &$failed ) : void
     {
         $changed = new Publication();
-        $conn = DB::connection( config( 'cms.db', 'sqlite' ) );
 
-        Utils::storageLock( Tenancy::value(), function() use (
-            $at, $changed, $conn, &$failed, $versions
-        ) {
-            Scout::mute( Version::TYPES, function() use ( $at, $changed, $conn, &$failed, $versions ) {
+        File::locked( function() use ( $at, $changed, &$failed, $versions ) {
+            Scout::mute( Version::TYPES, function() use ( $at, $changed, &$failed, $versions ) {
 
                 foreach( $versions as $version )
                 {
-                    if( $publication = $this->publishVersion( $conn, $version, $at, $failed ) ) {
+                    if( $publication = $this->publishVersion( $version, $at, $failed ) ) {
                         $changed->merge( $publication );
                     }
                 }
@@ -106,9 +126,9 @@ class Publish extends Command
      *
      * @param array<string, bool> $failed
      */
-    protected function publishVersion( Connection $conn, Version $version, \DateTimeInterface $at, array &$failed ) : ?Publication
+    protected function publishVersion( Version $version, \DateTimeInterface $at, array &$failed ) : ?Publication
     {
-        $model = $version->versionable;
+        $model = $version->owner();
         $id = $version->versionable_id;
         $type = (string) $version->versionable_type;
         $key = self::key( $version );
@@ -124,8 +144,8 @@ class Publish extends Command
 
         try
         {
-            $conn->transaction( function() use ( $at, $id, $model, $publication, $type, $version ) {
-                $publication->prepare( collect( [$version] ) );
+            // no retries: apply() marks the version as published in memory
+            DB::connection()->transaction( function() use ( $at, $id, $model, $publication, $type, $version ) {
                 $publication->apply( $model, $version );
 
                 Version::due( $at )->older( $version )
@@ -160,7 +180,7 @@ class Publish extends Command
         {
             $type = (string) $candidate->versionable_type;
 
-            if( !in_array( $type, Version::TYPES, true ) ) {
+            if( !isset( Version::OWNERS[$type] ) ) {
                 throw new \InvalidArgumentException( 'Invalid scheduled CMS model: ' . $type );
             }
 
@@ -171,9 +191,6 @@ class Publish extends Command
             }
         }
 
-        $versions = Version::due( $at )->whereIn( 'id', array_values( $ids ) )->get();
-        $versions->load( 'versionable' );
-
-        return $versions;
+        return Version::loadOwners( Version::due( $at )->whereIn( 'id', array_values( $ids ) )->get() );
     }
 }
