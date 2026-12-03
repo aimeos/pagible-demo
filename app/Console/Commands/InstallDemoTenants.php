@@ -13,7 +13,7 @@ class InstallDemoTenants extends Command
 {
     private const THEME_PACKAGE_PREFIX = 'pagible-themes-';
     private const DEFAULT_TENANT_ID = 'demo.pagible.com';
-    private const DEFAULT_TENANT_THEME = 'demo';
+    private const DEFAULT_TENANT_THEME = '';
 
     protected $signature = 'demo:install-tenants
         {--tenant=* : Limit the install to one or more configured tenant IDs}
